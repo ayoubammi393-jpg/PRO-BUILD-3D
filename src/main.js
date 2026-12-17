@@ -717,12 +717,6 @@ document.addEventListener('change', event => {
     if (dims) dims.textContent = `${design.length} م × ${design.width} م`;
   }
 
-  if (event.target.id === 'languageSelect') {
-    data.settings.language = event.target.value;
-    save();
-    notify('تم حفظ اختيار اللغة');
-  }
-
   if (event.target.id === 'importFile' && event.target.files?.[0]) {
     importBackup(event.target.files[0]);
   }
