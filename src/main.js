@@ -277,14 +277,14 @@ function homePage() {
     <p class="pb-services-intro">من الأساسات إلى أدق تفاصيل الديكور والتجهيزات، في منصة واحدة.</p>
     <div class="pb-service-gallery">
       ${[
-        ['الحفر والردم',serviceImage1],['الأساسات والخرسانة',serviceImage2],['الحديد والتسليح',serviceImage3],['البناء بالطوب والحجر',serviceImage4],
-        ['الأعمدة والجسور والسلالم',serviceImage5],['البلاكو والأسقف',serviceImage6],['التلييس واللياسة',serviceImage7],['الجبس والديكور',serviceImage8],
-        ['العزل المائي والحراري',serviceImage9],['السيراميك والرخام',serviceImage10],['الطلاء والدهان',serviceImage11],['الكهرباء والإنارة',serviceImage12],
-        ['السباكة والصرف الصحي',serviceImage13],['الأبواب والنوافذ والألمنيوم',serviceImage14],['الواجهات الخارجية',serviceImage15],['التدفئة والتكييف',serviceImage16]
-      ].map(([label,image]) => `
-        <button class="pb-service-tile" data-page="calculator" type="button">
+        ['الحفر والردم',serviceImage1,'excavation'],['الأساسات والخرسانة',serviceImage2,'footing_concrete'],['الحديد والتسليح',serviceImage3,'reinforcement'],['البناء بالطوب والحجر',serviceImage4,'brick_wall'],
+        ['الأعمدة والجسور والسلالم',serviceImage5,'column_concrete'],['البلاكو والأسقف',serviceImage6,'ba13_ceiling'],['التلييس واللياسة',serviceImage7,'plaster'],['الجبس والديكور',serviceImage8,'ba13_wall'],
+        ['العزل المائي والحراري',serviceImage9,'insulation'],['السيراميك والرخام',serviceImage10,'tiles'],['الطلاء والدهان',serviceImage11,'paint'],['الكهرباء والإنارة',serviceImage12,'electrical'],
+        ['السباكة والصرف الصحي',serviceImage13,'plumbing'],['الأبواب والنوافذ والألمنيوم',serviceImage14,'openings'],['الواجهات الخارجية',serviceImage15,'facade'],['التدفئة والتكييف',serviceImage16,'hvac']
+      ].map(([label,image,work]) => `
+        <button class="pb-service-tile" data-work="${work}" type="button">
           <img src="${image}" alt="${label}" loading="lazy">
-          <span>${label}</span>
+          <span>${label}</span><small>افتح ملف العمل ←</small>
         </button>`).join('')}
     </div>
     <div class="pb-note">الحاسبات والبيانات المحلية تعمل دون اتصال. تسجيل الدخول إلى Firebase يتيح مزامنة بياناتك عند توفر الإنترنت.</div>`;
@@ -306,8 +306,8 @@ function updateCalculatorFields(type) {
   });
 }
 
-function calculatorPage() {
-  return `
+function calculatorPage(workType = null) {
+  const content = `
     ${heading('حاسبة أشغال البناء', 'حساب كميات مختلف أشغال البناء والتشطيب دون نسبة هدر تلقائية.')}
     <form id="calcForm" class="pb-panel">
       <div class="pb-form-grid">
@@ -345,6 +345,16 @@ function calculatorPage() {
     </form>
     <div id="calcOutput">${calcResult || '<div class="pb-empty">اختر نوع العمل وأدخل القياسات ثم اضغط احسب الكميات.</div>'}</div>
     <div class="pb-note">لا تتم إضافة نسبة هدر تلقائياً. أدخل معدل التغطية الفعلي للمنتج عند حساب الطلاء. النتائج تقديرية حسب القياسات المدخلة.</div>`;
+  if (!workType) return content;
+  const labels = { excavation:'الحفر والردم', footing_concrete:'الأساسات والخرسانة', reinforcement:'الحديد والتسليح', brick_wall:'البناء بالطوب والحجر', column_concrete:'الأعمدة والجسور والسلالم', ba13_ceiling:'البلاكو والأسقف', plaster:'التلييس واللياسة', ba13_wall:'الجبس والديكور', insulation:'العزل المائي والحراري', tiles:'السيراميك والرخام', paint:'الطلاء والدهان', electrical:'الكهرباء والإنارة', plumbing:'السباكة والصرف الصحي', openings:'الأبواب والنوافذ والألمنيوم', facade:'الواجهات الخارجية', hvac:'التدفئة والتكييف' };
+  const title = labels[workType] || 'حساب العمل';
+  return content.replace(/<select name="type">[\\s\\S]*?<\\/select>/, '<select name="type"><option value="' + workType + '" selected>' + title + '</option></select>');
+}
+
+let selectedWork = null;
+function workPage() {
+  const labels = { excavation:'الحفر والردم', footing_concrete:'الأساسات والخرسانة', reinforcement:'الحديد والتسليح', brick_wall:'البناء بالطوب والحجر', column_concrete:'الأعمدة والجسور والسلالم', ba13_ceiling:'البلاكو والأسقف', plaster:'التلييس واللياسة', ba13_wall:'الجبس والديكور', insulation:'العزل المائي والحراري', tiles:'السيراميك والرخام', paint:'الطلاء والدهان', electrical:'الكهرباء والإنارة', plumbing:'السباكة والصرف الصحي', openings:'الأبواب والنوافذ والألمنيوم', facade:'الواجهات الخارجية', hvac:'التدفئة والتكييف' };
+  return '<button class="pb-button pb-work-back" data-page="home" type="button">← الرجوع إلى مكتبة الأعمال</button>' + calculatorPage(selectedWork);
 }
 function projectsPage() {
   return `
@@ -494,6 +504,7 @@ function render() {
   const pages = {
     home: homePage,
     calculator: calculatorPage,
+    work: workPage,
     projects: projectsPage,
     clients: () => peoplePage('clients'),
     workers: () => peoplePage('workers'),
@@ -523,6 +534,14 @@ document.addEventListener('change', event => {
 });
 
 document.addEventListener('click', event => {
+  const workButton = event.target.closest('[data-work]');
+  if (workButton) {
+    selectedWork = workButton.dataset.work;
+    calcResult = '';
+    page = 'work';
+    render();
+    return;
+  }
   const pageButton = event.target.closest('[data-page]');
   if (pageButton) {
     page = pageButton.dataset.page;
@@ -664,6 +683,11 @@ document.addEventListener('submit', async event => {
       unit = 'كغ تقريباً';
       label = 'حديد التسليح';
       detail = 'عدد القضبان: ' + barCount + '. طول القضيب: ' + length.toFixed(2) + ' م. الطول الإجمالي: ' + (barCount * length).toFixed(2) + ' م. القطر: ' + diameter + ' ملم. الوزن النظري = العدد × الطول × القطر² ÷ 162. لا يشمل التراكب أو الخطافات أو تفاصيل القص والثني.';
+    } else if (type === 'openings' || type === 'hvac') {
+      quantity = area;
+      unit = 'م² تقديري';
+      label = type === 'openings' ? 'الأبواب والنوافذ والألمنيوم' : 'التدفئة والتكييف';
+      detail = 'المساحة الهندسية المدخلة فقط. يلزم إدخال عدد الفتحات أو مخطط التوزيع والمواصفات للحصول على حصر تنفيذي دقيق.';
     } else if (type === 'electrical' || type === 'plumbing') {
       if (!(linearRate > 0)) return notify('أدخل معدل الأطوال بالمتر لكل متر مربع');
       quantity = area * linearRate;
