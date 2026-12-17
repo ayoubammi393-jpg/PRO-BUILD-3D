@@ -372,8 +372,30 @@ function calculatorPage(workType = null) {
 
 let selectedWork = null;
 function workPage() {
-  const labels = { excavation:'الحفر والردم', footing_concrete:'الأساسات والخرسانة', reinforcement:'الحديد والتسليح', brick_wall:'البناء بالطوب والحجر', column_concrete:'الأعمدة والجسور والسلالم', ba13_ceiling:'البلاكو والأسقف', plaster:'التلييس واللياسة', ba13_wall:'الجبس والديكور', insulation:'العزل المائي والحراري', tiles:'السيراميك والرخام', paint:'الطلاء والدهان', electrical:'الكهرباء والإنارة', plumbing:'السباكة والصرف الصحي', openings:'الأبواب والنوافذ والألمنيوم', facade:'الواجهات الخارجية', hvac:'التدفئة والتكييف' };
-  return '<button class="pb-button pb-work-back" data-page="home" type="button">← الرجوع إلى مكتبة الأعمال</button>' + calculatorPage(selectedWork);
+  const trades = {
+    excavation: {title:'الحفر والردم', image:serviceImage1, subtitle:'تخطيط الحفر وحساب أحجام التربة والأعمال الترابية.', tools:['حساب حجم الحفر','مراجعة العمق والمساحة','معاينة شكل منطقة العمل'], material:'التربة · الردم · طبقات الإحلال'},
+    footing_concrete: {title:'الأساسات والخرسانة', image:serviceImage2, subtitle:'حساب أحجام القواعد والخرسانة ومراجعة أبعاد العناصر.', tools:['حساب حجم الخرسانة','تحديد أبعاد القاعدة','مراجعة السماكة والعمق'], material:'الإسمنت · الرمل · الحصى · الماء'},
+    reinforcement: {title:'الحديد والتسليح', image:serviceImage3, subtitle:'حساب أطوال القضبان وأوزان الحديد حسب القطر والعدد.', tools:['حساب وزن الحديد','تغيير القطر والعدد','مراجعة الطول الإجمالي'], material:'قضبان التسليح · أسلاك الربط'},
+    brick_wall: {title:'البناء بالطوب والحجر', image:serviceImage4, subtitle:'حساب مساحة الجدران وعدد وحدات الآجر أو الحجر والمونة.', tools:['حساب عدد الآجر','تحديد أبعاد الجدار','تقدير استهلاك المونة'], material:'الآجر · الحجر · المونة'},
+    column_concrete: {title:'الأعمدة والجسور والسلالم', image:serviceImage5, subtitle:'حساب أحجام العناصر الخرسانية وفق الأبعاد المدخلة.', tools:['حساب حجم العنصر','تعديل الأبعاد','معاينة ثلاثية الأبعاد'], material:'الخرسانة · حديد التسليح · القوالب'},
+    ba13_ceiling: {title:'البلاكو والأسقف', image:serviceImage6, subtitle:'تخطيط الأسقف المستعارة وألواح BA13 والهياكل المعدنية.', tools:['حساب ألواح السقف','مراجعة مساحة السقف','معاينة السقف ثلاثي الأبعاد'], material:'ألواح BA13 · سكك · قضبان · معجون'},
+    plaster: {title:'التلييس واللياسة', image:serviceImage7, subtitle:'حساب مساحات الجدران ومعدلات استهلاك مواد اللياسة.', tools:['حساب كمية اللياسة','تحديد معدل الاستهلاك','مراجعة مساحة الجدار'], material:'الإسمنت · الرمل · الجبس · مواد التهيئة'},
+    ba13_wall: {title:'الجبس والديكور', image:serviceImage8, subtitle:'تصميم الجدران والديكورات الجبسية وحساب الألواح.', tools:['حساب ألواح الجدار','معاينة الديكور','تعديل أبعاد الجدار'], material:'ألواح BA13 · هياكل · زوايا · معجون'},
+    insulation: {title:'العزل المائي والحراري', image:serviceImage9, subtitle:'حساب مساحات العزل ومعدلات استهلاك مواد الحماية.', tools:['حساب مساحة العزل','تحديد استهلاك المادة','مراجعة السماكة'], material:'لفائف العزل · ألواح حرارية · مواد لاصقة'},
+    tiles: {title:'السيراميك والرخام', image:serviceImage10, subtitle:'حساب البلاط وتوزيع الأرضيات والجدران حسب المساحة.', tools:['حساب عدد البلاطات','تحديد مقاس البلاطة','معاينة الأرضية'], material:'السيراميك · الرخام · لاصق البلاط · الجص'},
+    paint: {title:'الطلاء والدهان', image:serviceImage11, subtitle:'حساب كميات الطلاء حسب المساحة والتغطية وعدد الطبقات.', tools:['حساب كمية الطلاء','تحديد عدد الطبقات','مراجعة مساحة الطلاء'], material:'طلاء داخلي · أساس · معجون · أدوات الدهان'},
+    electrical: {title:'الكهرباء والإنارة', image:serviceImage12, subtitle:'تقدير أطوال الكابلات وتخطيط نقاط الإنارة والتوصيلات.', tools:['تقدير أطوال الكابلات','تعديل معدل التمديد','معاينة مخطط العمل'], material:'كابلات · قواطع · مفاتيح · مقابس'},
+    plumbing: {title:'السباكة والصرف الصحي', image:serviceImage13, subtitle:'تقدير أطوال الأنابيب ومراجعة مسارات المياه والصرف.', tools:['تقدير أطوال الأنابيب','تعديل معدل التمديد','معاينة مسار الشبكة'], material:'أنابيب · وصلات · محابس · تجهيزات صحية'},
+    openings: {title:'الأبواب والنوافذ والألمنيوم', image:serviceImage14, subtitle:'حصر الفتحات ومراجعة أبعاد الأبواب والنوافذ.', tools:['مراجعة أبعاد الفتحات','حساب مساحة الفتحات','معاينة الجدار'], material:'أبواب · نوافذ · ألمنيوم · زجاج'},
+    facade: {title:'الواجهات الخارجية', image:serviceImage15, subtitle:'حساب مساحات الواجهات والطلاء الخارجي وطبقات التشطيب.', tools:['حساب مساحة الواجهة','تقدير كمية الطلاء','مراجعة أبعاد الواجهة'], material:'طلاء خارجي · عزل · كسوة · سقالات'},
+    hvac: {title:'التدفئة والتكييف', image:serviceImage16, subtitle:'تقدير أولي لمساحات العمل ومسارات تجهيزات التدفئة والتكييف.', tools:['مراجعة مساحة المكان','تقدير أطوال المسارات','معاينة منطقة العمل'], material:'أنابيب · قنوات هواء · عوازل · وحدات'}
+  };
+  const trade = trades[selectedWork] || trades.ba13_ceiling;
+  const toolCards = trade.tools.map((label, index) => '<button type="button" class="pb-trade-tool" data-work-jump="' + (index === 2 ? 'model' : 'calculator') + '"><span>0' + (index + 1) + '</span><strong>' + label + '</strong><small>فتح الأداة ←</small></button>').join('');
+  return '<button class="pb-button pb-work-back" data-page="home" type="button">← الرجوع إلى مكتبة الأعمال</button>' +
+    '<section class="pb-trade-hero"><img src="' + trade.image + '" alt="' + trade.title + '" loading="lazy"><div class="pb-trade-shade"></div><div class="pb-trade-hero-copy"><span class="pb-kicker">PRO BUILD 3D · WORKSPACE</span><h1>' + trade.title + '</h1><p>' + trade.subtitle + '</p><span class="pb-trade-materials">المواد الرئيسية: ' + trade.material + '</span></div></section>' +
+    '<section class="pb-trade-tools"><div class="pb-trade-section-title"><div><h2>أدوات ' + trade.title + '</h2><p>اختر الأداة التي تريد العمل بها.</p></div><span>مساحة عمل متخصصة</span></div><div class="pb-trade-tool-grid">' + toolCards + '</div></section>' +
+    '<div id="tradeCalculator">' + calculatorPage(selectedWork) + '</div>';
 }
 function projectsPage() {
   return `
