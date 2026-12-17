@@ -575,3 +575,26 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
 }
 .pb-outline-field textarea:focus{outline:none;border-color:var(--gold-light);box-shadow:0 0 0 3px #d6ad5525}
 @media(max-width:650px){.pb-outline-field{grid-column:1}}
+
+
+/* Dedicated workspace for each construction trade */
+.pb-work-back{margin-bottom:18px}
+.pb-trade-hero{min-height:230px;position:relative;overflow:hidden;border:1px solid #80632d;border-radius:16px;background:#17130c;margin-bottom:22px}
+.pb-trade-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.58}
+.pb-trade-shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,12,12,.95),rgba(18,16,12,.78) 55%,rgba(12,12,12,.22))}
+.pb-trade-hero-copy{position:relative;z-index:1;padding:28px 30px;max-width:760px}
+.pb-trade-hero-copy h1{font-size:clamp(25px,4vw,36px);margin:8px 0;color:#fff}
+.pb-trade-hero-copy p{color:#e0d7c6;font-size:13px;line-height:1.9;margin:0 0 14px}
+.pb-trade-materials{display:inline-block;color:#f0d18b;border:1px solid #d6ad5555;background:#17130cbf;border-radius:20px;padding:7px 12px;font-size:11px}
+.pb-trade-tools{margin:20px 0 24px}
+.pb-trade-section-title{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}
+.pb-trade-section-title h2{font-size:19px;margin:0;color:#f3d58c}
+.pb-trade-section-title p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.pb-trade-section-title>span{font-size:10px;color:#d6ad55;border:1px solid #80632d;border-radius:20px;padding:6px 10px}
+.pb-trade-tool-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.pb-trade-tool{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:right;padding:15px;background:linear-gradient(145deg,#211d16,#171717);border:1px solid #51432b;border-radius:12px;color:#f5f1e7;min-height:116px}
+.pb-trade-tool:hover{border-color:var(--gold);background:#292216}
+.pb-trade-tool>span{color:#d6ad55;font-size:11px;font-weight:900}
+.pb-trade-tool strong{font-size:12px;line-height:1.6}
+.pb-trade-tool small{color:#b9a16c;font-size:10px;margin-top:auto}
+@media(max-width:650px){.pb-trade-hero{min-height:245px}.pb-trade-hero-copy{padding:22px 17px}.pb-trade-shade{background:linear-gradient(0deg,rgba(12,12,12,.96),rgba(12,12,12,.55))}.pb-trade-tool-grid{grid-template-columns:1fr}.pb-trade-tool{min-height:85px}.pb-trade-section-title>span{display:none}}
