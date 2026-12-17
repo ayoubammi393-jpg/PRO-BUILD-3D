@@ -700,7 +700,20 @@ document.addEventListener('input', event => {
           height: ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type)
             ? Math.max(0.2, Math.min(8, Number(form.elements.namedItem('depth')?.value) || 0.5))
             : 3,
-          type: sceneType, finish
+          type: sceneType, finish,
+          onSelect: info => {
+            const editor = document.querySelector('#selectedObjectEditor');
+            if (!editor) return;
+            editor.hidden = !info;
+            if (!info) return;
+            const title = document.querySelector('#selectedObjectName');
+            if (title) title.textContent = info.name;
+            const values = { width: info.width, height: info.height, depth: info.depth, x: info.x, y: info.y, z: info.z };
+            Object.entries(values).forEach(([key,value]) => {
+              const field = editor.querySelector('[data-selected-prop="' + key + '"]');
+              if (field) field.value = Number(value).toFixed(2);
+            });
+          }
         });
       }, 320);
     }
