@@ -718,3 +718,36 @@ input,select,.pb-outline-field textarea{background:#101010;border:1px solid #665
   .pb-3d-stage{height:300px}
 }
 @media(min-width:651px){.pb-bottom-nav{display:none}}
+
+
+/* PRO BUILD 3D — approved black & gold mobile composition */
+:root{--gold:#d9ad55;--gold-light:#f5d990;--bg:#090909;--panel:#151515;--panel2:#1d1a14;--border:#49391f}
+html,body,#app{min-height:100%;background:#090909}
+body{background:radial-gradient(ellipse at 50% -10%,#352713 0%,#111 40%,#080808 78%)}
+.pb-header{background:linear-gradient(110deg,#050505 0%,#17130d 72%,#38280f 130%);border-bottom:1px solid #9c7535;box-shadow:0 7px 24px #0009}
+.pb-logo{border:1px solid #d5aa50;background:linear-gradient(145deg,#3b2c12,#0c0c0c);color:#f3d58c;box-shadow:0 0 20px #d6ad5520}
+.pb-brand strong{color:#f2d18a;letter-spacing:1px}
+.pb-main{background:transparent}
+.pb-heading h1{color:#f1d28a}
+.pb-hero{border:1px solid #80602b;border-radius:21px;overflow:hidden;background-color:#111;box-shadow:0 12px 32px #0009}
+.pb-hero h2{color:#fff0cb;text-shadow:0 2px 12px #000}
+.pb-hero .pb-button,.pb-button{background:linear-gradient(135deg,#987025,#efc66d);color:#161006;border:1px solid #f4d891;box-shadow:0 5px 16px #d6ad5526}
+.pb-panel,.pb-stat,.pb-card,.pb-service-tile{background:linear-gradient(145deg,#1b1a17,#101010);border-color:#4b3a20;box-shadow:0 7px 22px #0005}
+.pb-section-title,.pb-panel h3{color:#e9c77d}
+.pb-card-icon{background:linear-gradient(145deg,#493516,#21190c);color:#f0cc78;border:1px solid #80602e}
+.pb-service-tile{overflow:hidden;border-radius:16px}
+.pb-service-tile img{object-fit:cover}
+.pb-bottom-nav{background:#090909f5;border-top:1px solid #80612d;box-shadow:0 -8px 25px #000a}
+.pb-bottom-nav button.active{color:#f5d990}
+.pb-bottom-nav button.active span{color:#ffda78;text-shadow:0 0 12px #d6ad5577}
+.pb-input,.pb-panel input,.pb-panel select,.pb-panel textarea{background:#0d0d0d;color:#f5f0e6;border-color:#5b4829}
+.pb-3d-stage,.pb-work-model-stage{background:radial-gradient(ellipse,#493719,#101010 70%);border:1px solid #80612d;border-radius:17px}
+.pb-toast{background:#241c0e;border-color:#d6ad55}
+@media(max-width:650px){
+ .pb-hero{min-height:260px;border-radius:18px}
+ .pb-hero h2{font-size:25px}
+ .pb-service-gallery{gap:9px}
+ .pb-service-tile{border:1px solid #574426}
+ .pb-bottom-nav{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .pb-bottom-nav button{font-size:10px}
+}
