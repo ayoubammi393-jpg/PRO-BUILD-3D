@@ -1,0 +1,21 @@
+PRO BUILD 3D v2.1.2 — إعداد Firebase
+
+ما تم دمجه في التطبيق:
+- تسجيل حساب بالبريد الإلكتروني وكلمة المرور.
+- تسجيل الدخول والخروج.
+- مزامنة المشاريع والفواتير وأسعار المواد والإعدادات مع Cloud Firestore.
+- الاحتفاظ بالتخزين المحلي حتى تعمل الحاسبات دون إنترنت.
+- عند تسجيل الدخول على جهاز آخر، تُسترجع بيانات الحساب من السحابة.
+
+خطوات ضرورية مرة واحدة في Firebase Console:
+1) افتح المشروع pro-build-3d-bca21.
+2) Authentication > Sign-in method > فعّل Email/Password ثم Save.
+3) Firestore Database > Create database. اختر وضع Production وأنشئ قاعدة البيانات.
+4) من تبويب Rules، الصق محتوى الملف firestore.rules وانشر القواعد (Publish).
+5) Authentication > Settings > Authorized domains: تأكد من وجود localhost وأي نطاق ويب ستستخدمه.
+
+مهم:
+- ملف google-services.json موجود في android/app ومتوافق مع com.probuild3d.app.
+- إعداد Firebase في واجهة الويب يستخدم نفس المشروع. مفتاح Web API الظاهر داخل التطبيق ليس كلمة مرور أو مفتاحاً سرياً؛ الحماية الفعلية تكون عبر Authentication وقواعد Firestore أعلاه.
+- يلزم اتصال بالإنترنت لتسجيل الحساب والمزامنة. التطبيق والحسابات المحلية والحاسبات تبقى متاحة دون إنترنت.
+- لا يمكن إتمام اختبار تسجيل الحساب والسحابة من دون تفعيل Authentication وإنشاء Firestore في لوحة Firebase.
