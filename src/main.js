@@ -555,8 +555,26 @@ document.addEventListener('click', event => {
   const field = document.querySelector('#calcForm [name="' + chip.dataset.focusField + '"]');
   if (field && !field.closest('[hidden]')) { field.focus(); field.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });
+let workModelTimer = null;
 document.addEventListener('input', event => {
-  if (event.target.form?.id === 'calcForm' && ['length','width','depth','thickness'].includes(event.target.name)) updateWorkModelDimensions();
+  if (event.target.form?.id === 'calcForm' && ['length','width','depth','thickness'].includes(event.target.name)) {
+    updateWorkModelDimensions();
+    if (page === 'work') {
+      clearTimeout(workModelTimer);
+      workModelTimer = setTimeout(() => {
+        const form = document.querySelector('#calcForm');
+        const type = selectedWork || 'ba13_ceiling';
+        const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor' : ['ba13_wall','brick_wall','block_wall','paint','plaster'].includes(type) ? 'wall' : 'room';
+        const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13' : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
+        initConstructionScene(document.querySelector('#workConstructionCanvas'), {
+          length: Math.max(1, Math.min(30, Number(form.elements.length?.value) || 5)),
+          width: Math.max(1, Math.min(30, Number(form.elements.width?.value) || 4)),
+          height: Math.max(2, Math.min(8, Number(form.elements.depth?.value) || 3)),
+          type: sceneType, finish
+        });
+      }, 320);
+    }
+  }
 });
 
 document.addEventListener('change', event => {
