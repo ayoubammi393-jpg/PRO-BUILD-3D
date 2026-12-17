@@ -170,12 +170,45 @@ export function initConstructionScene(host, config = {}) {
           const dx = next.x - p.x, dz = next.z - p.z;
           const segmentLength = Math.hypot(dx, dz);
           if (segmentLength < 0.05) return;
-          const wall = addBox(segmentLength, height, wallThickness,
-            (p.x + next.x) / 2, height / 2, (p.z + next.z) / 2, wallMat);
-          wall.rotation.y = -Math.atan2(dz, dx);
-          const skirting = addBox(segmentLength, 0.09, wallThickness + 0.015,
-            (p.x + next.x) / 2, 0.045, (p.z + next.z) / 2, darkMat, false);
-          skirting.rotation.y = -Math.atan2(dz, dx);
+          const angle = -Math.atan2(dz, dx);
+          const midX = (p.x + next.x) / 2, midZ = (p.z + next.z) / 2;
+          const segmentBox = (w, h, d, localX, y, material) => {
+            const offsetX = localX * Math.cos(angle), offsetZ = -localX * Math.sin(angle);
+            const part = addBox(w, h, d, midX + offsetX, y, midZ + offsetZ, material);
+            part.rotation.y = angle;
+            return part;
+          };
+          if (i === 0 && segmentLength > 1.8) {
+            // Door opening with frame and a slightly recessed timber door leaf.
+            const openingW = Math.min(1.0, segmentLength * 0.34), openingH = Math.min(2.1, height * 0.78);
+            const sideW = (segmentLength - openingW) / 2;
+            segmentBox(sideW, height, wallThickness, -segmentLength/2 + sideW/2, height/2, wallMat);
+            segmentBox(sideW, height, wallThickness, segmentLength/2 - sideW/2, height/2, wallMat);
+            segmentBox(openingW, height-openingH, wallThickness, 0, openingH+(height-openingH)/2, wallMat);
+            const frameMat = new THREE.MeshStandardMaterial({color:0x68472b,roughness:0.48});
+            segmentBox(0.055, openingH, 0.08, -openingW/2, openingH/2, frameMat);
+            segmentBox(0.055, openingH, 0.08, openingW/2, openingH/2, frameMat);
+            segmentBox(openingW, 0.055, 0.08, 0, openingH, frameMat);
+            segmentBox(openingW-0.09, openingH-0.08, 0.035, 0, openingH/2, new THREE.MeshStandardMaterial({color:0x765033,roughness:0.58}));
+          } else if (i === 1 && segmentLength > 1.6 && height > 1.8) {
+            // Window opening, sill, lintel and blue-tinted glazing.
+            const openingW = Math.min(1.35, segmentLength * 0.38), openingH = Math.min(1.0, height * 0.34);
+            const sillY = Math.min(1.0, height * 0.3), openingTop = sillY + openingH;
+            const sideW = (segmentLength - openingW) / 2;
+            segmentBox(sideW, height, wallThickness, -segmentLength/2 + sideW/2, height/2, wallMat);
+            segmentBox(sideW, height, wallThickness, segmentLength/2 - sideW/2, height/2, wallMat);
+            segmentBox(openingW, sillY, wallThickness, 0, sillY/2, wallMat);
+            segmentBox(openingW, Math.max(0.05,height-openingTop), wallThickness, 0, openingTop+(height-openingTop)/2, wallMat);
+            const frameMat = new THREE.MeshStandardMaterial({color:0xd2c6aa,metalness:0.35,roughness:0.3});
+            segmentBox(0.045, openingH, 0.08, -openingW/2, sillY+openingH/2, frameMat);
+            segmentBox(0.045, openingH, 0.08, openingW/2, sillY+openingH/2, frameMat);
+            segmentBox(openingW, 0.045, 0.08, 0, sillY, frameMat);
+            segmentBox(openingW, 0.045, 0.08, 0, openingTop, frameMat);
+            segmentBox(openingW-0.1, openingH-0.1, 0.025, 0, sillY+openingH/2, new THREE.MeshPhysicalMaterial({color:0x83b7c9,transparent:true,opacity:0.42,roughness:0.12,metalness:0.1}));
+          } else {
+            segmentBox(segmentLength, height, wallThickness, 0, height/2, wallMat);
+          }
+          segmentBox(segmentLength, 0.09, wallThickness + 0.015, 0, 0.045, darkMat);
         });
         // Perimeter ceiling rails and cross members follow the user-defined footprint.
         outline.forEach((p, i) => {
