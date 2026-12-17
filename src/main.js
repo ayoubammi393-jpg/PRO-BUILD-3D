@@ -234,6 +234,13 @@ function shell(content) {
         </aside>
         <main class="pb-main">${content}</main>
       </div>
+      <nav class="pb-bottom-nav" aria-label="التنقل الرئيسي">
+        <button data-page="home" class="${page === 'home' ? 'active' : ''}"><span>⌂</span><small>الرئيسية</small></button>
+        <button data-page="projects" class="${page === 'projects' ? 'active' : ''}"><span>▤</span><small>المشاريع</small></button>
+        <button data-page="calculator" class="${page === 'calculator' || page === 'work' ? 'active' : ''}"><span>▦</span><small>الحسابات</small></button>
+        <button data-page="design" class="${page === 'design' ? 'active' : ''}"><span>◇</span><small>التصميم 3D</small></button>
+        <button id="bottomMore" type="button"><span>☰</span><small>المزيد</small></button>
+      </nav>
       <div id="toast" class="pb-toast"></div>
     </div>`;
 }
