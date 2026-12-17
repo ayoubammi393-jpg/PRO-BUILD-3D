@@ -450,7 +450,7 @@ document.addEventListener('click', event => {
   if (event.target.closest('#sceneCeiling')) document.dispatchEvent(new CustomEvent('pb3d:toggle-ceiling'));
 });
 
-document.addEventListener('submit', event => {
+document.addEventListener('submit', async event => {
   event.preventDefault();
   const form = event.target;
   const fd = new FormData(form);
