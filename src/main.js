@@ -65,7 +65,7 @@ function notify(message) {
 
 const nav = [
   ['home', 'الرئيسية', '⌂'],
-  ['calculator', 'حساب BA13', '▦'],
+  ['calculator', 'حاسبة أشغال البناء', '▦'],
   ['projects', 'المشاريع', '▤'],
   ['clients', 'الزبائن', '♙'],
   ['workers', 'العمال', '♧'],
@@ -115,11 +115,11 @@ function homePage() {
   const materials = data.materials.length;
   const docs = data.documents.length;
   return `
-    ${heading('مرحباً بك في PRO BUILD 3D', 'كل أدوات البناء والجبس والديكور في مكان واحد.')}
+    ${heading('مرحباً بك في PRO BUILD 3D', 'أدوات حساب وإدارة مختلف أشغال البناء والتشطيب والديكور.')}
     <section class="pb-hero">
       <div><span class="pb-kicker">PROFESSIONAL CONSTRUCTION</span>
         <h2>أنجز مشاريعك<br>بدقة واحترافية</h2>
-        <p>احسب الكميات، نظّم مشاريعك، وتابع المواد والتكاليف.</p>
+        <p>احسب كميات الأشغال، نظّم مشاريعك، وتابع المواد والتكاليف.</p>
         <button class="pb-button" data-page="calculator">ابدأ حساب الكميات ←</button>
       </div>
       <div class="pb-hero-mark">PB<span>3D</span></div>
@@ -143,26 +143,31 @@ function homePage() {
 
 function calculatorPage() {
   return `
-    ${heading('حساب كميات BA13', 'أدخل القياسات للحصول على تقدير أولي للمواد والتكلفة.')}
+    ${heading('حاسبة أشغال البناء', 'حساب كميات مختلف أشغال البناء والتشطيب دون نسبة هدر تلقائية.')}
     <form id="calcForm" class="pb-panel">
       <div class="pb-form-grid">
-        <label>نوع العمل
-          <select name="type">
-            <option value="ceiling">سقف مستعار</option>
-            <option value="wall">جدار</option>
-            <option value="double">جدار مزدوج</option>
-          </select>
-        </label>
-        <label>الطول بالمتر<input name="length" type="number" min="0.1" step="0.01" value="5" required></label>
-        <label>العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.1" step="0.01" value="4" required></label>
-        <label>سعر لوح BA13 بالدينار<input name="boardPrice" type="number" min="0" value="${Number(data.materials.find(m => m.name.includes('BA13'))?.price || 850)}"></label>
+        <label>نوع العمل<select name="type">
+          <option value="ba13_ceiling">بلاكو - سقف</option>
+          <option value="ba13_wall">بلاكو - جدار</option>
+          <option value="ba13_double">بلاكو - جدار مزدوج</option>
+          <option value="tiles">التبليط</option><option value="paint">الطلاء</option>
+          <option value="facade">طلاء الواجهة</option><option value="plaster">اللياسة والتلبيس</option>
+          <option value="concrete">الخرسانة</option><option value="screed">تسوية الأرضية</option>
+          <option value="insulation">العزل</option>
+        </select></label>
+        <label>الطول بالمتر<input name="length" type="number" min="0.01" step="0.01" value="5" required></label>
+        <label>العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.01" step="0.01" value="4" required></label>
+        <label>السماكة بالسنتيمتر (للخرسانة والتسوية)<input name="thickness" type="number" min="0.1" step="0.1" value="10"></label>
+        <label>معدل تغطية الطلاء م²/لتر<input name="coverage" type="number" min="0.01" step="0.01" value="10"></label>
+        <label>عدد طبقات الطلاء<input name="coats" type="number" min="1" step="1" value="2"></label>
+        <label>مساحة البلاطة الواحدة م²<input name="tileArea" type="number" min="0.01" step="0.01" value="0.36"></label>
+        <label>سعر الوحدة بالدينار (اختياري)<input name="unitPrice" type="number" min="0" step="1" value="0"></label>
       </div>
       <button class="pb-button" type="submit">احسب الكميات</button>
     </form>
-    <div id="calcOutput">${calcResult || '<div class="pb-empty">أدخل القياسات واضغط على احسب الكميات.</div>'}</div>
-    <div class="pb-note">الحساب تقديري بافتراض مساحة اللوح 2.88 م² وهامش هدر 10%. الكميات الفعلية تختلف حسب التصميم، المسافات بين الهياكل وطريقة التركيب.</div>`;
+    <div id="calcOutput">${calcResult || '<div class="pb-empty">اختر نوع العمل وأدخل القياسات ثم اضغط احسب الكميات.</div>'}</div>
+    <div class="pb-note">لا تتم إضافة نسبة هدر تلقائياً. أدخل معدل التغطية الفعلي للمنتج عند حساب الطلاء. النتائج تقديرية حسب القياسات المدخلة.</div>`;
 }
-
 function projectsPage() {
   return `
     ${heading('إدارة المشاريع', 'أنشئ مشاريعك وتابع معلوماتها.')}
@@ -357,31 +362,48 @@ document.addEventListener('submit', event => {
     const length = Number(fd.get('length'));
     const width = Number(fd.get('width'));
     const type = fd.get('type');
-    const price = Math.max(0, Number(fd.get('boardPrice')) || 0);
-    if (!(length > 0 && width > 0)) return notify('أدخل قياسات صحيحة');
-
     const area = length * width;
-    const boardArea = 2.88;
-    const boards = Math.ceil(area * 1.10 / boardArea);
-    const multiplier = type === 'double' ? 2 : 1;
-    const totalBoards = boards * multiplier;
-    const label = type === 'ceiling' ? 'سقف مستعار' : type === 'double' ? 'جدار مزدوج' : 'جدار';
-    calcResult = `
-      <div class="pb-result">
-        <h2>نتيجة الحساب · ${label}</h2>
-        <div class="pb-stats">
-          ${stat('المساحة', area.toFixed(2) + ' م²', '▦')}
-          ${stat('ألواح BA13', totalBoards + ' لوح', '▤')}
-          ${stat('تكلفة الألواح فقط', money(totalBoards * price), 'دج')}
-        </div>
-        <p>المساحة مع هامش هدر 10%: ${(area * 1.10).toFixed(2)} م².</p>
-        ${type === 'double' ? '<p>تم احتساب طبقتين من الألواح.</p>' : ''}
-        <p class="pb-note">هذه النتيجة لا تشمل الهيكل المعدني أو البراغي أو المعجون أو اليد العاملة. يلزم ضبط مخطط التركيب لحسابها بدقة.</p>
-      </div>`;
+    const thickness = Number(fd.get('thickness')) || 0;
+    const coverage = Number(fd.get('coverage')) || 0;
+    const coats = Math.max(1, Math.floor(Number(fd.get('coats')) || 1));
+    const tileArea = Number(fd.get('tileArea')) || 0;
+    const unitPrice = Math.max(0, Number(fd.get('unitPrice')) || 0);
+    if (!(length > 0 && width > 0)) return notify('أدخل قياسات صحيحة');
+    let quantity = area, unit = 'م²', label = '', detail = '';
+    if (type.startsWith('ba13_')) {
+      const layers = type === 'ba13_double' ? 2 : 1;
+      quantity = Math.ceil(area / 2.88) * layers;
+      unit = 'لوح BA13';
+      label = type === 'ba13_ceiling' ? 'بلاكو سقف' : type === 'ba13_double' ? 'بلاكو جدار مزدوج' : 'بلاكو جدار';
+      detail = 'مساحة العمل: ' + area.toFixed(2) + ' م². مساحة اللوح: 2.88 م². عدد الطبقات: ' + layers + '. دون نسبة هدر.';
+    } else if (type === 'tiles') {
+      if (!(tileArea > 0)) return notify('أدخل مساحة صحيحة للبلاطة');
+      quantity = Math.ceil(area / tileArea);
+      unit = 'بلاطة'; label = 'التبليط';
+      detail = 'مساحة البلاطة: ' + tileArea.toFixed(2) + ' م². دون نسبة هدر أو احتياط.';
+    } else if (type === 'paint' || type === 'facade') {
+      if (!(coverage > 0)) return notify('أدخل معدل تغطية صحيح');
+      quantity = area * coats / coverage;
+      unit = 'لتر تقريباً'; label = type === 'facade' ? 'طلاء الواجهة' : 'الطلاء';
+      detail = 'المساحة: ' + area.toFixed(2) + ' م². الطبقات: ' + coats + '. التغطية: ' + coverage + ' م²/لتر.';
+    } else if (type === 'concrete' || type === 'screed') {
+      if (!(thickness > 0)) return notify('أدخل السماكة بالسنتيمتر');
+      quantity = area * thickness / 100;
+      unit = 'م³'; label = type === 'concrete' ? 'الخرسانة' : 'تسوية الأرضية';
+      detail = 'المساحة: ' + area.toFixed(2) + ' م². السماكة: ' + thickness + ' سم.';
+    } else {
+      label = type === 'plaster' ? 'اللياسة والتلبيس' : 'العزل';
+      detail = 'الكمية محسوبة بالمساحة. استهلاك المنتج بالكيلوغرام أو اللتر يختلف حسب الشركة والسماكة.';
+    }
+    const cost = quantity * unitPrice;
+    calcResult = '<div class="pb-result"><h2>نتيجة الحساب · ' + label + '</h2><div class="pb-stats">' +
+      stat('مساحة العمل', area.toFixed(2) + ' م²', '▦') +
+      stat('الكمية المطلوبة', (Number.isInteger(quantity) ? quantity : quantity.toFixed(2)) + ' ' + unit, '▤') +
+      stat('التكلفة التقديرية', unitPrice > 0 ? money(cost) : 'لم يُدخل السعر', 'دج') +
+      '</div><p>' + detail + '</p><p class="pb-note">لا تشمل النتيجة تلقائياً مواد التثبيت أو اللواصق أو الإكسسوارات أو اليد العاملة. أدخل الأسعار والاستهلاك الفعلي للحصول على تقدير أدق.</p></div>';
     render();
     return;
   }
-
   if (form.id === 'projectForm') {
     data.projects.push({ id: id(), name: fd.get('name').trim(), location: fd.get('location').trim(), area: Number(fd.get('area')) || 0 });
     save(); render(); notify('تمت إضافة المشروع');
