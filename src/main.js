@@ -567,9 +567,9 @@ document.addEventListener('input', event => {
         const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor' : ['ba13_wall','brick_wall','block_wall','paint','plaster'].includes(type) ? 'wall' : 'room';
         const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13' : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
         initConstructionScene(document.querySelector('#workConstructionCanvas'), {
-          length: Math.max(1, Math.min(30, Number(form.elements.length?.value) || 5)),
-          width: Math.max(1, Math.min(30, Number(form.elements.width?.value) || 4)),
-          height: Math.max(2, Math.min(8, Number(form.elements.depth?.value) || 3)),
+          length: Math.max(1, Math.min(30, Number(form.elements.namedItem('length')?.value) || 5)),
+          width: Math.max(1, Math.min(30, Number(form.elements.namedItem('width')?.value) || 4)),
+          height: Math.max(2, Math.min(8, Number(form.elements.namedItem('depth')?.value) || 3)),
           type: sceneType, finish
         });
       }, 320);
