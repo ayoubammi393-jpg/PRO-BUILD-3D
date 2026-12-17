@@ -184,7 +184,11 @@ function homePage() {
         <p>احسب كميات الأشغال، نظّم مشاريعك، وتابع المواد والتكاليف.</p>
         <button class="pb-button" data-page="calculator">ابدأ حساب الكميات ←</button>
       </div>
-      <div class="pb-hero-mark">PB<span>3D</span></div>
+      <div class="pb-hero-visual">
+        <div class="pb-hero-visual-label"><span class="pb-live-dot"></span> معاينة بناء ثلاثية الأبعاد</div>
+        <div class="pb-hero-scene" id="homeConstruction3d"><div class="pb-3d-loading">جارٍ تجهيز المشهد ثلاثي الأبعاد…</div></div>
+        <div class="pb-hero-visual-foot"><span>تصميم · بناء · تشطيب</span><strong>PRO BUILD <b>3D</b></strong></div>
+      </div>
     </section>
     <div class="pb-stats">
       ${stat('المشاريع', total, '▤')}
@@ -393,6 +397,7 @@ function render() {
   };
   shell((pages[page] || homePage)());
   updateNetworkStatus();
+  if (page === 'home') initConstructionScene(document.querySelector('#homeConstruction3d'), { length: 5, width: 4, height: 3, type: 'room', finish: 'tile' });
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
 }
 
@@ -489,10 +494,10 @@ document.addEventListener('submit', async event => {
     let quantity = area, unit = 'م²', label = '', detail = '';
     if (type.startsWith('ba13_')) {
       const layers = type === 'ba13_double' ? 2 : 1;
-      quantity = Math.ceil(area / 2.88) * layers;
+      quantity = Math.ceil(area / 3.6) * layers;
       unit = 'لوح BA13';
       label = type === 'ba13_ceiling' ? 'بلاكو سقف' : type === 'ba13_double' ? 'بلاكو جدار مزدوج' : 'بلاكو جدار';
-      detail = 'مساحة العمل: ' + area.toFixed(2) + ' م². مساحة اللوح: 2.88 م². عدد الطبقات: ' + layers + '. دون نسبة هدر.';
+      detail = 'مساحة العمل: ' + area.toFixed(2) + ' م². مساحة اللوح المعتمدة: 3.6 م². عدد الطبقات: ' + layers + '. دون إضافة نسبة هدر.';
     } else if (type === 'tiles') {
       if (!(tileArea > 0)) return notify('أدخل مساحة صحيحة للبلاطة');
       quantity = Math.ceil(area / tileArea);
