@@ -16,7 +16,7 @@ const serviceImage13 = "https://www.goafricaonline.com/uploads/media/cms/0008/12
 const serviceImage14 = "https://art.jsviat.edu.cn/_upload/article/images/ef/61/fb6e553a4170807a1a97eacccf50/4d183fe2-9cdc-4d47-84e4-5f30c7de5065.png";
 const serviceImage15 = "https://www.maisonactu.fr/assets/photos/gros-oeuvre/panel-3.png";
 const serviceImage16 = "https://www.sujeetengineering.solutions/image/finishing-works.webp";
-import { initConstructionScene } from './construction3d.js';
+import { initConstructionScene, updateSelectedConstructionObject } from './construction3d.js';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -358,6 +358,18 @@ function calculatorPage(workType = null) {
         <button type="button" class="pb-dimension-chip pb-dim-height" data-focus-field="thickness">السماكة/العمق <b id="modelDepthValue">0.50 م</b></button>
         <button type="button" class="pb-dimension-chip pb-dim-angle" data-focus-field="angle">الزاوية <b id="modelAngleChip">90°</b></button>
       </div>
+      <div class="pb-model-editor" id="selectedObjectEditor" hidden>
+        <div class="pb-model-editor-head"><strong>تعديل العنصر المحدد</strong><span id="selectedObjectName">لم يتم تحديد عنصر</span></div>
+        <div class="pb-model-editor-grid">
+          <label>العرض (م)<input type="number" min="0.02" step="0.01" data-selected-prop="width" value="1"></label>
+          <label>الارتفاع (م)<input type="number" min="0.02" step="0.01" data-selected-prop="height" value="1"></label>
+          <label>السماكة/العمق (م)<input type="number" min="0.02" step="0.01" data-selected-prop="depth" value="0.2"></label>
+          <label>الموقع X<input type="number" step="0.01" data-selected-prop="x" value="0"></label>
+          <label>الموقع Y<input type="number" step="0.01" data-selected-prop="y" value="0"></label>
+          <label>الموقع Z<input type="number" step="0.01" data-selected-prop="z" value="0"></label>
+        </div>
+        <p class="pb-3d-hint">اختر عنصراً من المجسّم لتعديل حجمه وموقعه. التعديلات الحالية للمعاينة.</p>
+      </div>
       <div class="pb-model-angle"><span>زاوية الركن</span><strong id="modelAngleValue">90°</strong><small>عدّل زاوية الركن من خانة الزاوية؛ المعاينة تقديرية وليست مخططاً تنفيذياً.</small></div>
     </section>
     <div id="calcOutput">${calcResult || '<div class="pb-empty">أدخل القياسات ثم اضغط احسب الكميات.</div>'}</div>
@@ -611,7 +623,22 @@ function render() {
     const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13'
       : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
     const modelHeight = ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 0.5 : 3;
-    initConstructionScene(document.querySelector('#workConstructionCanvas'), { length: 5, width: 4, height: modelHeight, type: sceneType, finish, angle: 90 });
+    initConstructionScene(document.querySelector('#workConstructionCanvas'), {
+      length: 5, width: 4, height: modelHeight, type: sceneType, finish, angle: 90,
+      onSelect: info => {
+        const editor = document.querySelector('#selectedObjectEditor');
+        if (!editor) return;
+        editor.hidden = !info;
+        if (!info) return;
+        const title = document.querySelector('#selectedObjectName');
+        if (title) title.textContent = info.name;
+        const values = { width: info.width, height: info.height, depth: info.depth, x: info.x, y: info.y, z: info.z };
+        Object.entries(values).forEach(([key,value]) => {
+          const field = editor.querySelector('[data-selected-prop="' + key + '"]');
+          if (field) field.value = Number(value).toFixed(2);
+        });
+      }
+    });
     updateWorkModelDimensions();
   }
   if (page === 'design') updateDesignPreview();
@@ -639,6 +666,16 @@ document.addEventListener('click', event => {
 });
 let workModelTimer = null;
 document.addEventListener('input', event => {
+  const selectedField = event.target.closest('#selectedObjectEditor [data-selected-prop]');
+  if (selectedField) {
+    const editor = document.querySelector('#selectedObjectEditor');
+    const read = key => Number(editor?.querySelector('[data-selected-prop="' + key + '"]')?.value);
+    updateSelectedConstructionObject({
+      width: read('width'), height: read('height'), depth: read('depth'),
+      x: read('x'), y: read('y'), z: read('z')
+    });
+    return;
+  }
   if (event.target.form?.id === 'calcForm' && ['length','width','depth','thickness','angle'].includes(event.target.name)) {
     updateWorkModelDimensions();
     if (page === 'work') {
