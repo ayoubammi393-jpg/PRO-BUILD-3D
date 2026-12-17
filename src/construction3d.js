@@ -78,8 +78,9 @@ export function initConstructionScene(host, config = {}) {
   host.innerHTML = '';
   const width = Math.max(1, Math.min(30, Number(config.width) || 5));
   const length = Math.max(1, Math.min(30, Number(config.length) || 4));
-  const height = Math.max(2, Math.min(8, Number(config.height) || 3));
   const type = config.type || 'room';
+  const shallowTypes = ['footing','column','beam','excavation'];
+  const height = Math.max(shallowTypes.includes(type) ? 0.2 : 2, Math.min(8, Number(config.height) || 3));
   const finish = finishes[config.finish] ? config.finish : 'plaster';
   const cornerAngle = Math.max(45, Math.min(135, Number(config.angle) || 90));
 
