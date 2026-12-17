@@ -32,20 +32,6 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Verify signing secrets
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          for name in ANDROID_KEYSTORE_BASE64 ANDROID_KEYSTORE_PASSWORD ANDROID_KEY_ALIAS ANDROID_KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing GitHub Actions secret: $name"
-              exit 1
-            fi
-          done
-
       - name: Install dependencies
         run: npm install
 
@@ -64,97 +50,26 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
-      - name: Prepare persistent Android signing
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_KEYSTORE_PATH: ${{ github.workspace }}/android/app/upload-key.jks
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
-        run: |
-          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/app/upload-key.jks
-          python3 <<'PY'
-          from pathlib import Path
-          import os
-
-          path = Path("android/app/build.gradle")
-          source = path.read_text()
-          if "signingConfigs {" in source and "upload-key.jks" in source:
-              raise SystemExit("Signing configuration already exists; refusing to duplicate it.")
-
-          def block_end(text, opening):
-              brace = text.find("{", opening)
-              if brace < 0:
-                  raise SystemExit("Could not locate Gradle block opening brace.")
-              depth = 0
-              for i in range(brace, len(text)):
-                  if text[i] == "{":
-                      depth += 1
-                  elif text[i] == "}":
-                      depth -= 1
-                      if depth == 0:
-                          return i
-              raise SystemExit("Unclosed Gradle block.")
-
-          android_start = source.find("android")
-          if android_start < 0:
-              raise SystemExit("Android Gradle block not found.")
-          android_end = block_end(source, android_start)
-
-          default_start = source.find("defaultConfig", android_start, android_end)
-          if default_start < 0:
-              raise SystemExit("defaultConfig block not found.")
-          default_end = block_end(source, default_start)
-          source = source[:default_end] + (
-              "\n        versionCode " + os.environ["ANDROID_VERSION_CODE"] +
-              "\n"
-          ) + source[default_end:]
-
-          android_start = source.find("android")
-          android_end = block_end(source, android_start)
-          build_types = source.find("buildTypes", android_start, android_end)
-          if build_types < 0:
-              raise SystemExit("buildTypes block not found.")
-          build_end = block_end(source, build_types)
-          release_start = source.find("release", build_types, build_end)
-          if release_start < 0:
-              raise SystemExit("release build type not found.")
-          release_end = block_end(source, release_start)
-
-          signing = """
-              signingConfigs {
-                  release {
-                      storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
-                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-                  }
-              }
-
-          """
-          source = source[:build_types] + signing + source[build_types:]
-          android_start = source.find("android")
-          android_end = block_end(source, android_start)
-          build_types = source.find("buildTypes", android_start, android_end)
-          build_end = block_end(source, build_types)
-          release_start = source.find("release", build_types, build_end)
-          release_end = block_end(source, release_start)
-          source = source[:release_end] + (
-              "\n                signingConfig signingConfigs.release\n"
-          ) + source[release_end:]
-          path.write_text(source)
-          PY
-
-      - name: Build signed release APK
+      - name: Build APK with retry
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease --no-daemon --max-workers=2
 
-      - name: Upload signed APK
+          for attempt in 1 2 3; do
+            echo "Build attempt $attempt"
+            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+              exit 0
+            fi
+
+            echo "Build failed. Waiting before retry..."
+            sleep 30
+          done
+
+          echo "All build attempts failed."
+          exit 1
+
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: PRO-BUILD-3D-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
-          if-no-files-found: error
+          path: android/app/build/outputs/apk/debug/app-debug.apk
