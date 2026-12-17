@@ -559,7 +559,7 @@ document.addEventListener('click', event => {
   const chip = event.target.closest('[data-focus-field]');
   if (!chip) return;
   let field = document.querySelector('#calcForm [name="' + chip.dataset.focusField + '"]');
-  if (field?.closest('[hidden]')) field = document.querySelector('#calcForm [name="depth"]:not([hidden])') || document.querySelector('#calcForm [name="thickness"]:not([hidden])') || document.querySelector('#calcForm [name="width"]:not([hidden])');
+  if (field?.closest('[hidden]')) field = document.querySelector('#calcForm [data-calc-field="depth"]:not([hidden]) input') || document.querySelector('#calcForm [data-calc-field="thickness"]:not([hidden]) input') || document.querySelector('#calcForm [data-calc-field="width"]:not([hidden]) input');
   if (field && !field.closest('[hidden]')) { field.focus(); field.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 });
 let workModelTimer = null;
