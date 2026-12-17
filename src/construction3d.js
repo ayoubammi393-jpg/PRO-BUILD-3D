@@ -1,0 +1,202 @@
+import * as THREE from 'three';
+
+let active = null;
+
+const finishes = {
+  plaster: 0xd8d2c6,
+  concrete: 0x888783,
+  tile: 0xb9b1a2,
+  wood: 0x8b5c35,
+  ba13: 0xe4e0d5
+};
+
+export function initConstructionScene(host, config = {}) {
+  if (!host) return;
+  if (active?.dispose) active.dispose();
+  host.innerHTML = '';
+  const width = Math.max(1, Math.min(30, Number(config.width) || 5));
+  const length = Math.max(1, Math.min(30, Number(config.length) || 4));
+  const height = Math.max(2, Math.min(8, Number(config.height) || 3));
+  const type = config.type || 'room';
+  const finish = finishes[config.finish] ? config.finish : 'plaster';
+
+  let renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  } catch {
+    host.innerHTML = '<div class="pb-3d-error">تعذر تشغيل الرسوم ثلاثية الأبعاد على هذا الجهاز أو المتصفح. جرّب تفعيل تسريع الرسوم.</div>';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+  renderer.setSize(host.clientWidth || 640, host.clientHeight || 380);
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  host.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x17191d);
+  scene.fog = new THREE.Fog(0x17191d, 18, 42);
+  const camera = new THREE.PerspectiveCamera(42, (host.clientWidth || 640) / (host.clientHeight || 380), 0.1, 100);
+  const target = new THREE.Vector3(0, height * 0.42, 0);
+  let radius = Math.max(length, width) * 1.85 + 4;
+  let theta = Math.PI / 4;
+  let phi = Math.PI / 3.1;
+  const updateCamera = () => {
+    camera.position.set(
+      target.x + radius * Math.sin(phi) * Math.sin(theta),
+      target.y + radius * Math.cos(phi),
+      target.z + radius * Math.sin(phi) * Math.cos(theta)
+    );
+    camera.lookAt(target);
+  };
+  updateCamera();
+
+  scene.add(new THREE.HemisphereLight(0xe7efff, 0x55432d, 2.0));
+  const sun = new THREE.DirectionalLight(0xffe2ad, 3.0);
+  sun.position.set(-5, 10, 7);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  scene.add(sun);
+  const fill = new THREE.PointLight(0xd3e0ff, 35, 30);
+  fill.position.set(3, height + 1, -2);
+  scene.add(fill);
+
+  const floorMat = new THREE.MeshStandardMaterial({ color: finish === 'tile' ? finishes.tile : 0xaaa397, roughness: 0.78 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: finishes[finish], roughness: finish === 'tile' ? 0.35 : 0.88 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x34363b, roughness: 0.9 });
+  const goldMat = new THREE.MeshStandardMaterial({ color: 0xcaa34f, metalness: 0.62, roughness: 0.3 });
+  const group = new THREE.Group();
+  scene.add(group);
+
+  const addBox = (w, h, d, x, y, z, material, cast = true) => {
+    const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), material);
+    mesh.position.set(x, y, z);
+    mesh.castShadow = cast;
+    mesh.receiveShadow = true;
+    group.add(mesh);
+    return mesh;
+  };
+  const addGrid = (w, d, y) => {
+    const grid = new THREE.GridHelper(Math.max(w, d) * 1.4, Math.max(10, Math.round(Math.max(w, d) * 2)), 0x92763d, 0x44464a);
+    grid.position.y = y;
+    group.add(grid);
+  };
+
+  if (type === 'room' || type === 'floor') {
+    addBox(length, 0.12, width, 0, -0.06, 0, floorMat);
+    if (type === 'room') {
+      const t = 0.13;
+      addBox(length, height, t, 0, height / 2, -width / 2, wallMat);
+      addBox(t, height, width, -length / 2, height / 2, 0, wallMat);
+      addBox(t, height, width, length / 2, height / 2, 0, wallMat);
+      addBox(length, height, t, 0, height / 2, width / 2, wallMat);
+      // Ceiling grid and suspended panels are real, individually modelled geometry.
+      const panelCount = Math.max(2, Math.round(length / 0.6));
+      const panelWidth = length / panelCount;
+      for (let i = 0; i <= panelCount; i++) {
+        const x = -length / 2 + i * panelWidth;
+        addBox(0.035, 0.045, width, x, height - 0.12, 0, goldMat, false);
+      }
+      const crossCount = Math.max(2, Math.round(width / 0.6));
+      for (let i = 0; i <= crossCount; i++) {
+        const z = -width / 2 + i * width / crossCount;
+        addBox(length, 0.035, 0.035, 0, height - 0.12, z, goldMat, false);
+      }
+      addBox(length, 0.09, width, 0, height - 0.2, 0, new THREE.MeshStandardMaterial({ color: 0xe8e4db, roughness: 0.9 }), false);
+    }
+    if (finish === 'tile' || type === 'floor') {
+      const tile = Math.min(0.6, Math.max(0.3, Math.min(length, width) / 8));
+      for (let x = -length / 2 + tile; x < length / 2; x += tile) {
+        addBox(0.012, 0.012, width, x, 0.012, 0, goldMat, false);
+      }
+      for (let z = -width / 2 + tile; z < width / 2; z += tile) {
+        addBox(length, 0.012, 0.012, 0, 0.012, z, goldMat, false);
+      }
+    }
+  } else if (type === 'ceiling') {
+    addBox(length, 0.16, width, 0, 0, 0, darkMat);
+    const nx = Math.max(2, Math.round(length / 0.6));
+    const nz = Math.max(2, Math.round(width / 0.6));
+    for (let i = 0; i <= nx; i++) addBox(0.035, 0.06, width, -length/2 + i*length/nx, 0.12, 0, goldMat, false);
+    for (let i = 0; i <= nz; i++) addBox(length, 0.06, 0.035, 0, 0.12, -width/2 + i*width/nz, goldMat, false);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nz; j++) {
+      const panel = new THREE.Mesh(new THREE.BoxGeometry(length/nx - 0.045, 0.035, width/nz - 0.045), wallMat);
+      panel.position.set(-length/2 + (i+0.5)*length/nx, 0.17, -width/2 + (j+0.5)*width/nz);
+      panel.receiveShadow = true;
+      group.add(panel);
+    }
+  } else {
+    addBox(length, height, 0.18, 0, height/2, 0, wallMat);
+    const count = Math.max(2, Math.round(length / 0.6));
+    for (let i = 0; i <= count; i++) addBox(0.035, height, 0.24, -length/2 + i*length/count, height/2, 0.02, goldMat, false);
+    addBox(length, 0.035, 0.24, 0, height*0.33, 0.02, goldMat, false);
+    addBox(length, 0.035, 0.24, 0, height*0.66, 0.02, goldMat, false);
+  }
+  addGrid(length, width, -0.13);
+
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 200), new THREE.MeshStandardMaterial({ color: 0x24262a, roughness: 1 }));
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.y = -0.2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  let dragging = false, lastX = 0, lastY = 0;
+  const down = e => { dragging = true; lastX = e.clientX; lastY = e.clientY; renderer.domElement.setPointerCapture?.(e.pointerId); };
+  const move = e => {
+    if (!dragging) return;
+    theta -= (e.clientX - lastX) * 0.008;
+    phi = Math.max(0.25, Math.min(1.48, phi + (e.clientY - lastY) * 0.008));
+    lastX = e.clientX; lastY = e.clientY; updateCamera();
+  };
+  const up = () => { dragging = false; };
+  const wheel = e => { e.preventDefault(); radius = Math.max(2, Math.min(55, radius + e.deltaY * 0.012)); updateCamera(); };
+  renderer.domElement.addEventListener('pointerdown', down);
+  renderer.domElement.addEventListener('pointermove', move);
+  renderer.domElement.addEventListener('pointerup', up);
+  renderer.domElement.addEventListener('pointercancel', up);
+  renderer.domElement.addEventListener('wheel', wheel, { passive: false });
+
+  const reset = () => { theta = Math.PI/4; phi = Math.PI/3.1; radius = Math.max(length, width)*1.85+4; updateCamera(); };
+  const toggleCeiling = () => {
+    const ceilingMeshes = group.children.filter(m => m.userData.ceilingPart);
+    if (ceilingMeshes.length) ceilingMeshes.forEach(m => { m.visible = !m.visible; });
+  };
+  // Tag the top ceiling slab and suspended grid so the user can inspect the room.
+  if (type === 'room') group.children.slice(-1).forEach(m => { m.userData.ceilingPart = true; });
+  const resetListener = () => reset();
+  const ceilingListener = () => toggleCeiling();
+  document.addEventListener('pb3d:reset', resetListener);
+  document.addEventListener('pb3d:toggle-ceiling', ceilingListener);
+
+  let frame;
+  const animate = () => { frame = requestAnimationFrame(animate); renderer.render(scene, camera); };
+  animate();
+  const resize = () => {
+    const w = host.clientWidth || 640, h = host.clientHeight || 380;
+    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+  };
+  const observer = new ResizeObserver(resize);
+  observer.observe(host);
+  active = {
+    dispose() {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      document.removeEventListener('pb3d:reset', resetListener);
+      document.removeEventListener('pb3d:toggle-ceiling', ceilingListener);
+      renderer.domElement.removeEventListener('pointerdown', down);
+      renderer.domElement.removeEventListener('pointermove', move);
+      renderer.domElement.removeEventListener('pointerup', up);
+      renderer.domElement.removeEventListener('pointercancel', up);
+      renderer.domElement.removeEventListener('wheel', wheel);
+      scene.traverse(obj => {
+        obj.geometry?.dispose();
+        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+        else obj.material?.dispose();
+      });
+      renderer.dispose();
+    }
+  };
+}
