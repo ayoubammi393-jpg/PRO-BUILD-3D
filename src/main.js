@@ -425,18 +425,55 @@ function documentsPage() {
       <button class="pb-danger" data-delete="documents" data-id="${d.id}">حذف</button></div></article>`).join('') : '<div class="pb-empty">لا توجد فواتير أو عروض أسعار.</div>'}</div>`;
 }
 
+function makeFootprint(shape, length, width) {
+  const x = length / 2, z = width / 2;
+  const presets = {
+    rectangle: [[-x,-z],[x,-z],[x,z],[-x,z]],
+    l: [[-x,-z],[x/3,-z],[x/3,0],[x,0],[x,z],[-x,z]],
+    u: [[-x,-z],[x,-z],[x,z],[x/3,z],[x/3,-z/3],[-x/3,-z/3],[-x/3,z],[-x,z]],
+    t: [[-x,-z],[-x/3,-z],[-x/3,-z/3],[x/3,-z/3],[x/3,-z],[x,-z],[x,z/3],[x/3,z/3],[x/3,z],[-x/3,z],[-x/3,z/3],[-x,z/3]],
+    hexagon: [[-x/2,-z],[x/2,-z],[x,0],[x/2,z],[-x/2,z],[-x,0]]
+  };
+  return (presets[shape] || presets.rectangle).map(([px,pz]) => ({x:px,z:pz}));
+}
+function parseFootprint(value) {
+  const points = String(value || '').split(';').map(pair => pair.trim().split(/[，,]/).map(Number))
+    .filter(pair => pair.length === 2 && pair.every(Number.isFinite))
+    .map(([x,z]) => ({x,z}));
+  if (points.length < 3 || points.length > 32) throw new Error('أدخل من 3 إلى 32 نقطة بالشكل: x,z; x,z; x,z');
+  return points;
+}
+function updateDesignPreview() {
+  const length = Math.min(30, Math.max(1, Number(document.querySelector('#sceneLength')?.value) || 5));
+  const width = Math.min(30, Math.max(1, Number(document.querySelector('#sceneWidth')?.value) || 4));
+  const height = Math.min(8, Math.max(2, Number(document.querySelector('#sceneHeight')?.value) || 3));
+  const finish = document.querySelector('#sceneFinish')?.value || 'plaster';
+  let outline;
+  try { outline = parseFootprint(document.querySelector('#sceneOutline')?.value); }
+  catch (error) { notify(error.message); return; }
+  design.length = length; design.width = width;
+  initConstructionScene(document.querySelector('#construction3d'), { length, width, height, type: 'room', finish, outline });
+  const dims = document.querySelector('#sceneDimensions');
+  if (dims) dims.textContent = length + ' م × ' + width + ' م · ' + outline.length + ' أضلاع';
+}
+
 function designPage() {
+  const defaultOutline = makeFootprint('rectangle', design.length, design.width).map(p => p.x + ',' + p.z).join('; ');
   return `
-    ${heading('التصميم ثلاثي الأبعاد', 'أنشئ معاينة تفاعلية لغرفة أو سقف أو جدار، وغيّر القياسات والخامات.')}
+    ${heading('التصميم ثلاثي الأبعاد', 'شكّل المسقط كما تريد: مستطيل، L، U، T، سداسي أو مخطط حر.') }
     <section class="pb-panel">
       <div class="pb-form-grid pb-3d-controls">
-        <label>نوع النموذج<select id="sceneType">
-          <option value="room">غرفة كاملة</option><option value="ceiling">سقف مستعار</option>
-          <option value="wall">جدار</option><option value="floor">أرضية</option>
+        <label>شكل المسقط<select id="sceneShape">
+          <option value="rectangle">مستطيل</option><option value="l">شكل L</option>
+          <option value="u">شكل U</option><option value="t">شكل T</option><option value="hexagon">سداسي</option>
+          <option value="custom">شكل حر (نقاط يدوية)</option>
         </select></label>
         <label>الطول بالمتر<input id="sceneLength" type="number" min="1" max="30" step="0.1" value="${design.length}"></label>
         <label>العرض بالمتر<input id="sceneWidth" type="number" min="1" max="30" step="0.1" value="${design.width}"></label>
         <label>ارتفاع الجدار بالمتر<input id="sceneHeight" type="number" min="2" max="8" step="0.1" value="3"></label>
+        <label class="pb-outline-field">نقاط الشكل (X,Z) بالمتر
+          <textarea id="sceneOutline" rows="3" spellcheck="false">${defaultOutline}</textarea>
+        </label>
         <label>الخامة<select id="sceneFinish">
           <option value="plaster">لياسة بيضاء</option><option value="concrete">خرسانة</option>
           <option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">ألواح BA13</option>
@@ -449,7 +486,7 @@ function designPage() {
       </div>
       <div class="pb-3d-stage" id="construction3d"><div class="pb-3d-loading">جارٍ تجهيز النموذج ثلاثي الأبعاد…</div></div>
       <div class="pb-3d-caption"><strong>معاينة هندسية تفاعلية</strong><span id="sceneDimensions">${design.length} م × ${design.width} م</span></div>
-      <p class="pb-note">النموذج ثلاثي الأبعاد للمعاينة والتصور الأولي، وليس مخططاً إنشائياً أو وثيقة تنفيذية معتمدة. القياسات والخامات قابلة للتعديل.</p>
+      <p class="pb-note">يمكنك رسم أي مسقط مغلق بإدخال 3 إلى 32 نقطة مفصولة بفاصلة منقوطة؛ كل نقطة X,Z بالمتر. مثال: -2,-2; 2,-2; 2,2; -2,2. المجسم للمعاينة وليس مخططاً إنشائياً معتمداً.</p>
     </section>`;
 }
 
@@ -524,7 +561,7 @@ function render() {
     initConstructionScene(document.querySelector('#workConstructionCanvas'), { length: 5, width: 4, height: 3, type: sceneType, finish, angle: 90 });
     updateWorkModelDimensions();
   }
-  if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
+  if (page === 'design') updateDesignPreview();
 }
 
 function updateWorkModelDimensions() {
@@ -570,6 +607,19 @@ document.addEventListener('input', event => {
 });
 
 document.addEventListener('change', event => {
+  if (event.target.id === 'sceneShape') {
+    const shape = event.target.value;
+    const outline = document.querySelector('#sceneOutline');
+    if (shape !== 'custom' && outline) {
+      outline.value = makeFootprint(shape, design.length, design.width).map(p => p.x + ',' + p.z).join('; ');
+      updateDesignPreview();
+    }
+    return;
+  }
+  if (['sceneLength','sceneWidth','sceneHeight','sceneFinish','sceneOutline'].includes(event.target.id)) {
+    updateDesignPreview();
+    return;
+  }
   if (event.target.id === 'languageSelect') {
     const selected = event.target.value;
     if (!LANGUAGES[selected]) return;
