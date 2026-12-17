@@ -545,11 +545,11 @@ function render() {
 function updateWorkModelDimensions() {
   const form = document.querySelector('#calcForm');
   if (!form) return;
-  const read = name => Number(form.elements[name]?.value) || 0;
+  const read = name => Number(form.elements.namedItem(name)?.value) || 0;
   const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value.toFixed(2) + ' م'; };
   set('modelLengthValue', read('length'));
   set('modelWidthValue', read('width'));
-  set('modelDepthValue', read('depth') || (Number(form.elements.thickness?.value) / 100) || 0.5);
+  set('modelDepthValue', read('depth') || (Number(form.elements.namedItem('thickness')?.value) / 100) || 0.5);
   const angle = document.getElementById('modelAngleValue');
   const angleChip = document.getElementById('modelAngleChip');
   if (angle) angle.textContent = Math.max(45, Math.min(135, read('angle') || 90)) + '°';
