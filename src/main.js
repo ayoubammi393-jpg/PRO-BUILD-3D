@@ -1,5 +1,6 @@
 
 import './style.css';
+import { initConstructionScene } from './construction3d.js';
 
 const KEY = 'pro-build-3d-data-v1';
 
@@ -248,34 +249,30 @@ function documentsPage() {
 
 function designPage() {
   return `
-    ${heading('التصميم الهندسي', 'معاينة تخطيطية ثنائية الأبعاد للمساحة.')}
-    <div class="pb-panel">
-      <div class="pb-form-grid">
-        <label>نوع التصميم<select id="designType">
-          <option value="ceiling" ${design.type === 'ceiling' ? 'selected' : ''}>سقف</option>
-          <option value="wall" ${design.type === 'wall' ? 'selected' : ''}>جدار</option>
+    ${heading('التصميم ثلاثي الأبعاد', 'أنشئ معاينة تفاعلية لغرفة أو سقف أو جدار، وغيّر القياسات والخامات.')}
+    <section class="pb-panel">
+      <div class="pb-form-grid pb-3d-controls">
+        <label>نوع النموذج<select id="sceneType">
+          <option value="room">غرفة كاملة</option><option value="ceiling">سقف مستعار</option>
+          <option value="wall">جدار</option><option value="floor">أرضية</option>
         </select></label>
-        <label>الطول بالمتر<input id="designLength" type="number" min="0.1" step="0.1" value="${design.length}"></label>
-        <label>العرض بالمتر<input id="designWidth" type="number" min="0.1" step="0.1" value="${design.width}"></label>
+        <label>الطول بالمتر<input id="sceneLength" type="number" min="1" max="30" step="0.1" value="${design.length}"></label>
+        <label>العرض بالمتر<input id="sceneWidth" type="number" min="1" max="30" step="0.1" value="${design.width}"></label>
+        <label>ارتفاع الجدار بالمتر<input id="sceneHeight" type="number" min="2" max="8" step="0.1" value="3"></label>
+        <label>الخامة<select id="sceneFinish">
+          <option value="plaster">لياسة بيضاء</option><option value="concrete">خرسانة</option>
+          <option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">ألواح BA13</option>
+        </select></label>
       </div>
-      <div class="pb-blueprint">
-        <div class="pb-blueprint-shape" id="blueprintShape"></div>
-        <div class="pb-blueprint-label" id="blueprintLabel"></div>
+      <div class="pb-3d-toolbar">
+        <button class="pb-button pb-small" id="sceneReset" type="button">إعادة ضبط الكاميرا</button>
+        <button class="pb-button pb-small" id="sceneCeiling" type="button">إظهار/إخفاء السقف</button>
+        <span class="pb-3d-hint">اسحب لتدوير المشهد · قرّب وأبعد بعجلة الفأرة</span>
       </div>
-      <p class="pb-note">هذه معاينة تخطيطية وليست نموذجاً ثلاثي الأبعاد تنفيذياً. سيتم تطوير محرّك التصميم ثلاثي الأبعاد في مرحلة لاحقة.</p>
-    </div>`;
-}
-
-function updateBlueprint() {
-  const shape = document.querySelector('#blueprintShape');
-  const label = document.querySelector('#blueprintLabel');
-  if (!shape || !label) return;
-  const w = Math.max(0.1, Number(design.width) || 1);
-  const l = Math.max(0.1, Number(design.length) || 1);
-  const ratio = Math.min(2.5, Math.max(0.45, w / l));
-  shape.style.width = `${Math.round(75 * ratio)}%`;
-  shape.style.height = '150px';
-  label.textContent = `${design.type === 'ceiling' ? 'سقف' : 'جدار'} · ${l} م × ${w} م · ${ (l*w).toFixed(2) } م²`;
+      <div class="pb-3d-stage" id="construction3d"><div class="pb-3d-loading">جارٍ تجهيز النموذج ثلاثي الأبعاد…</div></div>
+      <div class="pb-3d-caption"><strong>معاينة هندسية تفاعلية</strong><span id="sceneDimensions">${design.length} م × ${design.width} م</span></div>
+      <p class="pb-note">النموذج ثلاثي الأبعاد للمعاينة والتصور الأولي، وليس مخططاً إنشائياً أو وثيقة تنفيذية معتمدة. القياسات والخامات قابلة للتعديل.</p>
+    </section>`;
 }
 
 function backupPage() {
@@ -322,7 +319,7 @@ function render() {
     settings: settingsPage
   };
   shell((pages[page] || homePage)());
-  if (page === 'design') updateBlueprint();
+  if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
 }
 
 document.addEventListener('click', event => {
@@ -358,6 +355,8 @@ document.addEventListener('click', event => {
   }
 
   if (event.target.closest('#exportBtn')) exportBackup();
+  if (event.target.closest('#sceneReset')) document.dispatchEvent(new CustomEvent('pb3d:reset'));
+  if (event.target.closest('#sceneCeiling')) document.dispatchEvent(new CustomEvent('pb3d:toggle-ceiling'));
 });
 
 document.addEventListener('submit', event => {
@@ -444,10 +443,19 @@ document.addEventListener('submit', event => {
 });
 
 document.addEventListener('change', event => {
-  if (event.target.id === 'designType') design.type = event.target.value;
-  if (event.target.id === 'designLength') design.length = Number(event.target.value) || 1;
-  if (event.target.id === 'designWidth') design.width = Number(event.target.value) || 1;
-  if (['designType', 'designLength', 'designWidth'].includes(event.target.id)) updateBlueprint();
+  if (['sceneType', 'sceneLength', 'sceneWidth', 'sceneHeight', 'sceneFinish'].includes(event.target.id)) {
+    if (event.target.id === 'sceneLength') design.length = Math.min(30, Math.max(1, Number(event.target.value) || 1));
+    if (event.target.id === 'sceneWidth') design.width = Math.min(30, Math.max(1, Number(event.target.value) || 1));
+    const stage = document.querySelector('#construction3d');
+    if (stage) initConstructionScene(stage, {
+      length: design.length, width: design.width,
+      height: Math.min(8, Math.max(2, Number(document.querySelector('#sceneHeight')?.value) || 3)),
+      type: document.querySelector('#sceneType')?.value || 'room',
+      finish: document.querySelector('#sceneFinish')?.value || 'plaster'
+    });
+    const dims = document.querySelector('#sceneDimensions');
+    if (dims) dims.textContent = `${design.length} م × ${design.width} م`;
+  }
 
   if (event.target.id === 'languageSelect') {
     data.settings.language = event.target.value;
