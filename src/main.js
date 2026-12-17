@@ -159,7 +159,7 @@ function calculatorPage() {
           <option value="ba13_ceiling">بلاكو - سقف</option>
           <option value="ba13_wall">بلاكو - جدار</option>
           <option value="ba13_double">بلاكو - جدار مزدوج</option>
-          <option value="tiles">التبليط</option><option value="paint">الطلاء</option>
+          <option value="tiles">التبليط</option><option value="brick_wall">بناء جدار بالآجر</option><option value="block_wall">بناء جدار بالبلوك</option><option value="paint">الطلاء</option>
           <option value="facade">طلاء الواجهة</option><option value="plaster">اللياسة والتلبيس</option>
           <option value="concrete">الخرسانة</option><option value="screed">تسوية الأرضية</option>
           <option value="insulation">العزل</option>
@@ -170,6 +170,8 @@ function calculatorPage() {
         <label>معدل تغطية الطلاء م²/لتر<input name="coverage" type="number" min="0.01" step="0.01" value="10"></label>
         <label>عدد طبقات الطلاء<input name="coats" type="number" min="1" step="1" value="2"></label>
         <label>مساحة البلاطة الواحدة م²<input name="tileArea" type="number" min="0.01" step="0.01" value="0.36"></label>
+        <label>عدد الآجر أو البلوك في المتر²<input name="unitsPerM2" type="number" min="1" step="1" value="25"></label>
+        <label>استهلاك المادة كغ/م² (للياسة والعزل والمونة)<input name="consumption" type="number" min="0.1" step="0.1" value="12"></label>
         <label>سعر الوحدة بالدينار (اختياري)<input name="unitPrice" type="number" min="0" step="1" value="0"></label>
       </div>
       <button class="pb-button" type="submit">احسب الكميات</button>
@@ -223,7 +225,7 @@ function materialsPage() {
       <thead><tr><th>المادة</th><th>الوحدة</th><th>السعر</th><th>إجراء</th></tr></thead>
       <tbody>${data.materials.map(m => `<tr>
         <td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td>${money(m.price)}</td>
-        <td><button class="pb-danger" data-delete="materials" data-id="${m.id}">حذف</button></td>
+        <td><div class="pb-actions"><button class="pb-button pb-small" data-edit-material="${m.id}">تعديل السعر</button><button class="pb-danger" data-delete="materials" data-id="${m.id}">حذف</button></div></td>
       </tr>`).join('')}</tbody>
     </table></div>`;
 }
@@ -361,6 +363,19 @@ document.addEventListener('click', event => {
     return;
   }
 
+  const editMaterial = event.target.closest('[data-edit-material]');
+  if (editMaterial) {
+    const material = data.materials.find(item => item.id === Number(editMaterial.dataset.editMaterial));
+    if (!material) return;
+    const entered = prompt('أدخل السعر الجديد بالدينار للمادة: ' + material.name, String(material.price));
+    if (entered === null) return;
+    const price = Number(entered);
+    if (!Number.isFinite(price) || price < 0) return notify('السعر غير صحيح');
+    material.price = price;
+    save(); render(); notify('تم تحديث سعر المادة');
+    return;
+  }
+
   const print = event.target.closest('[data-print]');
   if (print) {
     const doc = data.documents.find(d => d.id === Number(print.dataset.print));
@@ -401,6 +416,14 @@ document.addEventListener('submit', event => {
       quantity = Math.ceil(area / tileArea);
       unit = 'بلاطة'; label = 'التبليط';
       detail = 'مساحة البلاطة: ' + tileArea.toFixed(2) + ' م². دون نسبة هدر أو احتياط.';
+    } else if (type === 'brick_wall' || type === 'block_wall') {
+      const unitsPerM2 = Number(fd.get('unitsPerM2')) || 0;
+      const mortarRate = Number(fd.get('consumption')) || 0;
+      if (!(unitsPerM2 > 0 && mortarRate > 0)) return notify('أدخل معدل الوحدات واستهلاك المونة بشكل صحيح');
+      quantity = Math.ceil(area * unitsPerM2);
+      unit = type === 'brick_wall' ? 'حبة آجر' : 'حبة بلوك';
+      label = type === 'brick_wall' ? 'بناء جدار بالآجر' : 'بناء جدار بالبلوك';
+      detail = 'المساحة: ' + area.toFixed(2) + ' م². عدد الوحدات: ' + quantity + '. تقدير المونة: ' + (area * mortarRate).toFixed(1) + ' كغ حسب معدل الاستهلاك المدخل، دون هدر.';
     } else if (type === 'paint' || type === 'facade') {
       if (!(coverage > 0)) return notify('أدخل معدل تغطية صحيح');
       quantity = area * coats / coverage;
@@ -412,8 +435,12 @@ document.addEventListener('submit', event => {
       unit = 'م³'; label = type === 'concrete' ? 'الخرسانة' : 'تسوية الأرضية';
       detail = 'المساحة: ' + area.toFixed(2) + ' م². السماكة: ' + thickness + ' سم.';
     } else {
+      const consumption = Number(fd.get('consumption')) || 0;
+      if (!(consumption > 0)) return notify('أدخل معدل استهلاك المادة');
+      quantity = area * consumption;
+      unit = 'كغ تقريباً';
       label = type === 'plaster' ? 'اللياسة والتلبيس' : 'العزل';
-      detail = 'الكمية محسوبة بالمساحة. استهلاك المنتج بالكيلوغرام أو اللتر يختلف حسب الشركة والسماكة.';
+      detail = 'المساحة: ' + area.toFixed(2) + ' م². معدل الاستهلاك: ' + consumption + ' كغ/م². الكمية تقديرية وتتغير حسب نوع المنتج والسماكة وتعليمات الشركة.';
     }
     const cost = quantity * unitPrice;
     calcResult = '<div class="pb-result"><h2>نتيجة الحساب · ' + label + '</h2><div class="pb-stats">' +
