@@ -343,7 +343,16 @@ function calculatorPage(workType = null) {
       </div>
       <button class="pb-button" type="submit">احسب الكميات</button>
     </form>
-    <div id="calcOutput">${calcResult || '<div class="pb-empty">اختر نوع العمل وأدخل القياسات ثم اضغط احسب الكميات.</div>'}</div>
+    <section class="pb-panel pb-work-model">
+      <div class="pb-work-model-head"><div><h3>المجسّم التفاعلي للعمل</h3><p>اضغط على أي قياس في المجسّم لتعديله من لوحة الأرقام.</p></div><span class="pb-model-live">3D LIVE</span></div>
+      <div class="pb-work-model-stage" id="workConstruction3d"><div class="pb-3d-loading">جارٍ تجهيز المجسّم…</div>
+        <button type="button" class="pb-dimension-chip pb-dim-length" data-focus-field="length">الطول <b id="modelLengthValue">5.00 م</b></button>
+        <button type="button" class="pb-dimension-chip pb-dim-width" data-focus-field="width">العرض <b id="modelWidthValue">4.00 م</b></button>
+        <button type="button" class="pb-dimension-chip pb-dim-height" data-focus-field="depth">الارتفاع/العمق <b id="modelDepthValue">0.50 م</b></button>
+      </div>
+      <div class="pb-model-angle"><span>زاوية الركن المرجعية</span><strong>90°</strong><small>تُعرض الزوايا القائمة في المعاينة؛ تعديل الزوايا الحرة سيضاف ضمن محرر الهندسة المتقدم.</small></div>
+    </section>
+    <div id="calcOutput">${calcResult || '<div class="pb-empty">أدخل القياسات ثم اضغط احسب الكميات.</div>'}</div>
     <div class="pb-note">لا تتم إضافة نسبة هدر تلقائياً. أدخل معدل التغطية الفعلي للمنتج عند حساب الطلاء. النتائج تقديرية حسب القياسات المدخلة.</div>`;
   if (!workType) return content;
   const labels = { excavation:'الحفر والردم', footing_concrete:'الأساسات والخرسانة', reinforcement:'الحديد والتسليح', brick_wall:'البناء بالطوب والحجر', column_concrete:'الأعمدة والجسور والسلالم', ba13_ceiling:'البلاكو والأسقف', plaster:'التلييس واللياسة', ba13_wall:'الجبس والديكور', insulation:'العزل المائي والحراري', tiles:'السيراميك والرخام', paint:'الطلاء والدهان', electrical:'الكهرباء والإنارة', plumbing:'السباكة والصرف الصحي', openings:'الأبواب والنوافذ والألمنيوم', facade:'الواجهات الخارجية', hvac:'التدفئة والتكييف' };
@@ -521,8 +530,34 @@ function render() {
   applyLanguage();
   if (page === 'home') initConstructionScene(document.querySelector('#homeConstruction3d'), { length: 5, width: 4, height: 3, type: 'room', finish: 'tile' });
   if (page === 'calculator' || page === 'work') updateCalculatorFields(document.querySelector('#calcForm [name="type"]')?.value || selectedWork || 'ba13_ceiling');
+  if (page === 'work') {
+    const type = selectedWork || 'ba13_ceiling';
+    const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor' : type === 'ba13_wall' || type === 'brick_wall' || type === 'block_wall' || type === 'paint' || type === 'plaster' ? 'wall' : 'room';
+    const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13' : type.includes('concrete') || type === 'excavation' ? 'concrete' : type === 'paint' ? 'plaster' : 'plaster';
+    initConstructionScene(document.querySelector('#workConstruction3d'), { length: 5, width: 4, height: 3, type: sceneType, finish });
+    updateWorkModelDimensions();
+  }
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
 }
+
+function updateWorkModelDimensions() {
+  const form = document.querySelector('#calcForm');
+  if (!form) return;
+  const read = name => Number(form.elements[name]?.value) || 0;
+  const set = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = value.toFixed(2) + ' م'; };
+  set('modelLengthValue', read('length'));
+  set('modelWidthValue', read('width'));
+  set('modelDepthValue', read('depth') || (Number(form.elements.thickness?.value) / 100) || 0.5);
+}
+document.addEventListener('click', event => {
+  const chip = event.target.closest('[data-focus-field]');
+  if (!chip) return;
+  const field = document.querySelector('#calcForm [name="' + chip.dataset.focusField + '"]');
+  if (field && !field.closest('[hidden]')) { field.focus(); field.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+});
+document.addEventListener('input', event => {
+  if (event.target.form?.id === 'calcForm' && ['length','width','depth','thickness'].includes(event.target.name)) updateWorkModelDimensions();
+});
 
 document.addEventListener('change', event => {
   if (event.target.id === 'languageSelect') {
