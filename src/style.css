@@ -624,3 +624,15 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
 .pb-dimension-icon{width:31px;height:31px;display:grid;place-items:center;border:1px solid #d6ad5555;border-radius:9px;background:#d6ad5515;flex:none}
 .pb-dimension-icon svg{width:22px;height:22px;fill:none;stroke:#f0cc7c;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:650px){.pb-room-gallery{grid-template-columns:1fr 1fr;gap:8px}.pb-room-gallery figure:first-child{grid-column:1/-1}.pb-room-gallery img{height:125px}.pb-room-gallery figure:first-child img{height:175px}.pb-room-gallery figcaption{padding:8px;font-size:10px}.pb-room-photo-meta{font-size:10px}.pb-dimension-chip{padding:7px 9px;gap:6px}.pb-dimension-icon{width:27px;height:27px}.pb-dimension-chip b{font-size:12px}}
+
+
+/* Touch-first freehand room footprint editor */
+.pb-drawing-panel{display:flex;flex-direction:column;gap:13px}
+.pb-drawing-toolbar{display:flex;flex-wrap:wrap;gap:8px}
+.pb-drawing-help{padding:10px 13px;border:1px solid #715a32;border-radius:9px;background:#211c12;color:#e6d4a9;font-size:12px;line-height:1.8}
+.pb-footprint-canvas-wrap{height:390px;min-height:260px;overflow:hidden;border:1px solid #8a6a35;border-radius:13px;background:#111820;touch-action:none}
+#footprintDrawCanvas{width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.pb-drawing-dimensions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.pb-drawing-dimensions label{font-size:11px}
+.pb-drawing-dimensions input{min-height:44px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.pb-footprint-canvas-wrap{height:330px}.pb-drawing-dimensions{grid-template-columns:1fr 1fr}.pb-drawing-dimensions #applyEdgeLengthBtn{grid-column:1/-1}.pb-drawing-toolbar button{flex:1 1 auto}}
