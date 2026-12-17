@@ -48,7 +48,7 @@ jobs:
         run: |
           python3 - <<'PY'
           from pathlib import Path
-          mirror = "        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n        maven { url 'https://repo1.maven.org/maven2' }"
+          mirror = "        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\n        maven { url 'https://repo1.maven.org/maven2' }"
           for name in ('android/build.gradle', 'android/settings.gradle'):
               path = Path(name)
               if path.exists():
