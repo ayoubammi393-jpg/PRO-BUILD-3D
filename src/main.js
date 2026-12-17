@@ -169,28 +169,13 @@ const LANGUAGES = {
   }}
 };
 function applyLanguage() {
-  const lang = LANGUAGES[data.settings.language] ? data.settings.language : 'ar';
-  const config = LANGUAGES[lang];
-  document.documentElement.lang = lang;
-  document.documentElement.dir = config.dir;
+  // Keep the complete interface in its authored Arabic; avoid partial,
+  // destructive text-node translations that caused mixed-language screens.
+  data.settings.language = 'ar';
+  document.documentElement.lang = 'ar';
+  document.documentElement.dir = 'rtl';
   const root = document.querySelector('.pb-app');
-  if (!root) return;
-  root.dir = config.dir;
-  const dict = config.strings;
-  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-  const nodes = [];
-  while (walker.nextNode()) nodes.push(walker.currentNode);
-  nodes.forEach(node => {
-    const original = node.nodeValue;
-    const trimmed = original.trim();
-    if (dict[trimmed]) node.nodeValue = original.replace(trimmed, dict[trimmed]);
-  });
-  root.querySelectorAll('[placeholder]').forEach(el => {
-    if (dict[el.placeholder]) el.placeholder = dict[el.placeholder];
-  });
-  root.querySelectorAll('[aria-label]').forEach(el => {
-    if (dict[el.getAttribute('aria-label')]) el.setAttribute('aria-label', dict[el.getAttribute('aria-label')]);
-  });
+  if (root) root.dir = 'rtl';
 }
 
 const nav = [
@@ -675,7 +660,13 @@ document.addEventListener('submit', async event => {
         'auth/invalid-email': 'البريد الإلكتروني غير صحيح.',
         'auth/weak-password': 'كلمة المرور ضعيفة؛ استعمل 6 أحرف على الأقل.',
         'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة.',
-        'auth/network-request-failed': 'تحقق من اتصال الإنترنت وحاول مجدداً.'
+        'auth/network-request-failed': 'تحقق من اتصال الإنترنت وحاول مجدداً.',
+        'auth/operation-not-allowed': 'تسجيل البريد وكلمة المرور غير مفعّل في Firebase Authentication. فعّل Email/Password من لوحة Firebase.',
+        'auth/unauthorized-domain': 'هذا النطاق غير مسموح في Firebase. أضف نطاق التطبيق إلى Authorized domains.',
+        'auth/user-disabled': 'تم تعطيل هذا الحساب. تواصل مع مسؤول المشروع.',
+        'auth/too-many-requests': 'محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة.',
+        'auth/missing-password': 'أدخل كلمة المرور.',
+        'auth/invalid-email': 'تحقق من كتابة البريد الإلكتروني بشكل صحيح.'
       };
       notify(messages[error.code] || 'تعذر إكمال العملية. تحقق من إعدادات Firebase وحاول مجدداً.');
     }
