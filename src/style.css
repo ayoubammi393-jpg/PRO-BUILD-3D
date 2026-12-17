@@ -471,3 +471,25 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
 .pb-network-status.offline{color:#d99a70;border-color:rgba(217,154,112,.3);background:rgba(217,154,112,.08)}
 .pb-network-status.offline .pb-network-dot{background:#d88955;box-shadow:none}
 @media(max-width:520px){.pb-network-status{font-size:10px;padding:6px 8px}}
+
+/* Startup screen and premium reference-inspired 3D dashboard */
+.pb-startup{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;background:radial-gradient(ellipse at 50% 20%,#302515 0,transparent 38%),#101010;color:#f5f1e7}
+.pb-startup-logo{width:82px;height:82px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:22px;background:linear-gradient(145deg,#302515,#111);color:var(--gold-light);font-size:25px;font-weight:900;box-shadow:0 0 36px #d6ad5525}
+.pb-startup-logo span{color:white}
+.pb-startup p{color:var(--muted);font-size:12px}
+.pb-hero{gap:24px}
+.pb-hero>div:first-child{position:relative;z-index:1;flex:1}
+.pb-hero-visual{width:min(48%,520px);min-width:280px;height:230px;position:relative;overflow:hidden;border:1px solid #9a783d;border-radius:14px;background:radial-gradient(ellipse at 50% 25%,#4b402d,#17191d 72%);box-shadow:0 14px 38px #0008}
+.pb-hero-scene{position:absolute;inset:26px 0 27px}
+.pb-hero-scene canvas{display:block;width:100%;height:100%}
+.pb-hero-visual-label,.pb-hero-visual-foot{position:absolute;z-index:2;left:12px;right:12px;display:flex;align-items:center;justify-content:space-between;color:#ead7a9;font-size:10px;text-shadow:0 2px 4px #000}
+.pb-hero-visual-label{top:10px}
+.pb-hero-visual-foot{bottom:8px;color:#c6b58f}
+.pb-hero-visual-foot strong{letter-spacing:1px;color:#f0d18c}
+.pb-hero-visual-foot b{color:white}
+.pb-live-dot{width:7px;height:7px;border-radius:50%;background:#5bd18a;box-shadow:0 0 8px #5bd18a;display:inline-block;margin-left:6px}
+.pb-card{position:relative;overflow:hidden}
+.pb-card:after{content:"";position:absolute;inset:auto -18px -25px auto;width:90px;height:90px;border:1px solid #d6ad5520;border-radius:50%;box-shadow:0 0 0 12px #d6ad5508,0 0 0 24px #d6ad5505}
+.pb-card-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #d6ad5540;border-radius:11px;background:#d6ad5512}
+@media(max-width:700px){.pb-hero{display:block;padding:21px 17px}.pb-hero-visual{width:100%;min-width:0;height:205px;margin-top:18px}.pb-hero-mark{display:none}}
+@media(min-width:1200px){.pb-main{padding:36px 42px}.pb-hero{min-height:270px}.pb-hero-visual{height:245px}}
