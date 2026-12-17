@@ -69,7 +69,7 @@ try {
 
 let page = 'home';
 let calcResult = null;
-let design = { width: 5, length: 4, type: 'ceiling' };
+let design = { width: 5, length: 4, type: 'ceiling', outline: null, mode: 'draw', selectedEdge: -1, wallHeight: 3 };
 let toastTimer;
 
 function save() {
@@ -539,49 +539,107 @@ function parseFootprint(value) {
   return points;
 }
 function updateDesignPreview() {
-  const length = Math.min(30, Math.max(1, Number(document.querySelector('#sceneLength')?.value) || 5));
-  const width = Math.min(30, Math.max(1, Number(document.querySelector('#sceneWidth')?.value) || 4));
-  const height = Math.min(8, Math.max(2, Number(document.querySelector('#sceneHeight')?.value) || 3));
+  const outline = design.outline?.length >= 3 ? design.outline : makeFootprint('rectangle', design.length, design.width);
+  const height = Math.min(8, Math.max(2, Number(document.querySelector('#sceneHeight')?.value) || design.wallHeight || 3));
+  design.wallHeight = height;
   const finish = document.querySelector('#sceneFinish')?.value || 'plaster';
-  let outline;
-  try { outline = parseFootprint(document.querySelector('#sceneOutline')?.value); }
-  catch (error) { notify(error.message); return; }
-  design.length = length; design.width = width;
-  initConstructionScene(document.querySelector('#construction3d'), { length, width, height, type: 'room', finish, outline });
+  initConstructionScene(document.querySelector('#construction3d'), {
+    length: design.length, width: design.width, height, type: 'room', finish, outline
+  });
   const dims = document.querySelector('#sceneDimensions');
-  if (dims) dims.textContent = length + ' م × ' + width + ' م · ' + outline.length + ' أضلاع';
+  if (dims) dims.textContent = design.length.toFixed(2) + ' م × ' + design.width.toFixed(2) + ' م · ' + outline.length + ' أضلاع';
+  drawFootprintCanvas();
 }
-
+function footprintCanvasPoint(point, canvas) {
+  const scale = Math.min((canvas.width - 70) / 14, (canvas.height - 70) / 10);
+  return { x: canvas.width / 2 + point.x * scale, y: canvas.height / 2 + point.z * scale };
+}
+function drawFootprintCanvas() {
+  const canvas = document.querySelector('#footprintDrawCanvas');
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  const w = Math.max(320, Math.round(rect.width * dpr));
+  const h = Math.max(260, Math.round(rect.height * dpr));
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#111820'; ctx.fillRect(0, 0, w, h);
+  ctx.strokeStyle = '#ffffff12'; ctx.lineWidth = 1;
+  const grid = 25 * dpr;
+  for (let x = 0; x < w; x += grid) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+  for (let y = 0; y < h; y += grid) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+  const points = design.outline || [];
+  if (!points.length) {
+    ctx.fillStyle = '#d9c18a'; ctx.font = (13*dpr)+'px sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('ارسم حدود الغرفة بإصبعك هنا', w/2, h/2);
+    return;
+  }
+  const screen = points.map(p => footprintCanvasPoint(p, canvas));
+  ctx.lineWidth = 3*dpr; ctx.strokeStyle = '#e0b85e'; ctx.fillStyle = '#d6ad55';
+  ctx.beginPath(); ctx.moveTo(screen[0].x, screen[0].y);
+  screen.slice(1).forEach(p => ctx.lineTo(p.x,p.y));
+  if (!design.isDrawing && screen.length >= 3) ctx.closePath();
+  ctx.stroke();
+  if (!design.isDrawing && screen.length >= 3) { ctx.globalAlpha=.13; ctx.fill(); ctx.globalAlpha=1; }
+  screen.forEach((p,i) => {
+    ctx.beginPath(); ctx.arc(p.x,p.y,5*dpr,0,Math.PI*2);
+    ctx.fillStyle = '#fff0c5'; ctx.fill();
+    ctx.fillStyle = '#17130c'; ctx.font = (10*dpr)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(i+1),p.x,p.y);
+  });
+  const count = design.isDrawing ? screen.length-1 : screen.length;
+  for(let i=0;i<count;i++){
+    const a=screen[i], b=screen[(i+1)%screen.length];
+    const mid={x:(a.x+b.x)/2,y:(a.y+b.y)/2};
+    const length=Math.hypot(points[(i+1)%points.length].x-points[i].x,points[(i+1)%points.length].z-points[i].z);
+    ctx.font=(11*dpr)+'px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillStyle=i===design.selectedEdge?'#ffe49b':'#ffffff';
+    ctx.fillText(length.toFixed(2)+' m',mid.x,mid.y-10*dpr);
+    if(i===design.selectedEdge){ctx.strokeStyle='#6bc7ff';ctx.lineWidth=7*dpr;ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();}
+  }
+}
+function commitFootprint() {
+  if (!design.outline || design.outline.length < 3) return notify('ارسم ثلاثة أضلاع على الأقل ثم اضغط إنهاء الرسم');
+  design.isDrawing = false;
+  const xs=design.outline.map(p=>p.x), zs=design.outline.map(p=>p.z);
+  design.length=Math.max(1,Math.max(...xs)-Math.min(...xs));
+  design.width=Math.max(1,Math.max(...zs)-Math.min(...zs));
+  const lengthField=document.querySelector('#sceneLength'); if(lengthField) lengthField.value=design.length.toFixed(2);
+  const widthField=document.querySelector('#sceneWidth'); if(widthField) widthField.value=design.width.toFixed(2);
+  updateDesignPreview();
+  notify('تم تحويل الرسم إلى مجسم ثلاثي الأبعاد');
+}
 function designPage() {
-  const defaultOutline = makeFootprint('rectangle', design.length, design.width).map(p => p.x + ',' + p.z).join('; ');
   return `
-    ${heading('التصميم ثلاثي الأبعاد', 'شكّل المسقط كما تريد: مستطيل، L، U، T، سداسي أو مخطط حر.') }
-    <section class="pb-panel">
+    ${heading('التصميم ثلاثي الأبعاد', 'ارسم مخطط غرفتك بإصبعك ثم حوّله مباشرة إلى مجسم قابل للتعديل.')}
+    <section class="pb-panel pb-drawing-panel">
+      <div class="pb-drawing-toolbar">
+        <button class="pb-button pb-small" id="drawModeBtn" type="button">✎ وضع الرسم</button>
+        <button class="pb-button pb-small" id="selectModeBtn" type="button">تعديل النقاط والأضلاع</button>
+        <button class="pb-button pb-small" id="undoFootprintBtn" type="button">تراجع</button>
+        <button class="pb-button pb-small" id="finishFootprintBtn" type="button">إنهاء الرسم</button>
+        <button class="pb-danger" id="clearFootprintBtn" type="button">مسح</button>
+      </div>
+      <div class="pb-drawing-help" id="drawingHelp">ارسم بإصبعك داخل الشبكة. ارسم حدود الغرفة بشكل متصل، ثم اضغط «إنهاء الرسم».</div>
+      <div class="pb-footprint-canvas-wrap"><canvas id="footprintDrawCanvas" aria-label="مساحة رسم مخطط الغرفة"></canvas></div>
+      <div class="pb-drawing-dimensions">
+        <label>ارتفاع الجدران (م)<input id="sceneHeight" type="number" min="2" max="8" step="0.05" value="${design.wallHeight || 3}"></label>
+        <label>طول الضلع المحدد (م)<input id="edgeLengthInput" type="number" min="0.2" max="30" step="0.05" value=""></label>
+        <button class="pb-button pb-small" id="applyEdgeLengthBtn" type="button">تطبيق طول الضلع</button>
+      </div>
       <div class="pb-form-grid pb-3d-controls">
-        <label>شكل المسقط<select id="sceneShape">
-          <option value="rectangle">مستطيل</option><option value="l">شكل L</option>
-          <option value="u">شكل U</option><option value="t">شكل T</option><option value="hexagon">سداسي</option>
-          <option value="custom">شكل حر (نقاط يدوية)</option>
-        </select></label>
-        <label>الطول بالمتر<input id="sceneLength" type="number" min="1" max="30" step="0.1" value="${design.length}"></label>
-        <label>العرض بالمتر<input id="sceneWidth" type="number" min="1" max="30" step="0.1" value="${design.width}"></label>
-        <label>ارتفاع الجدار بالمتر<input id="sceneHeight" type="number" min="2" max="8" step="0.1" value="3"></label>
-        <label class="pb-outline-field">نقاط الشكل (X,Z) بالمتر
-          <textarea id="sceneOutline" rows="3" spellcheck="false">${defaultOutline}</textarea>
-        </label>
-        <label>الخامة<select id="sceneFinish">
-          <option value="plaster">لياسة بيضاء</option><option value="concrete">خرسانة</option>
-          <option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">ألواح BA13</option>
-        </select></label>
+        <label>الطول الكلي (م)<input id="sceneLength" type="number" min="1" max="30" step="0.1" value="${design.length}"></label>
+        <label>العرض الكلي (م)<input id="sceneWidth" type="number" min="1" max="30" step="0.1" value="${design.width}"></label>
+        <label>الخامة<select id="sceneFinish"><option value="plaster">لياسة بيضاء</option><option value="concrete">خرسانة</option><option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">ألواح BA13</option></select></label>
       </div>
       <div class="pb-3d-toolbar">
         <button class="pb-button pb-small" id="sceneReset" type="button">إعادة ضبط الكاميرا</button>
         <button class="pb-button pb-small" id="sceneCeiling" type="button">إظهار/إخفاء السقف</button>
-        <span class="pb-3d-hint">اسحب لتدوير المشهد · قرّب وأبعد بعجلة الفأرة</span>
+        <span class="pb-3d-hint">اسحب المجسم لتدويره وقرّب بإصبعين.</span>
       </div>
       <div class="pb-3d-stage" id="construction3d"><div class="pb-3d-loading">جارٍ تجهيز النموذج ثلاثي الأبعاد…</div></div>
-      <div class="pb-3d-caption"><strong>معاينة هندسية تفاعلية</strong><span id="sceneDimensions">${design.length} م × ${design.width} م</span></div>
-      <p class="pb-note">يمكنك رسم أي مسقط مغلق بإدخال 3 إلى 32 نقطة مفصولة بفاصلة منقوطة؛ كل نقطة X,Z بالمتر. مثال: -2,-2; 2,-2; 2,2; -2,2. المجسم للمعاينة وليس مخططاً إنشائياً معتمداً.</p>
+      <div class="pb-3d-caption"><strong>المجسم الهندسي الناتج عن رسمك</strong><span id="sceneDimensions">${design.length} م × ${design.width} م</span></div>
+      <p class="pb-note">يمكنك تحديد ضلع في وضع التعديل ثم إدخال طوله، أو سحب نقاط الزوايا لتغيير شكل الغرفة. المجسم الهندسي يتبع الرسم والقياسات؛ التصيير الفوتوغرافي بالذكاء الاصطناعي يحتاج خدمة توليد صور متصلة بمفتاح API آمن.</p>
     </section>`;
 }
 
