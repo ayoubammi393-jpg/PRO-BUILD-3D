@@ -1004,7 +1004,7 @@ document.addEventListener('click', event => {
     const docItem=data.documents.find(x=>Number(x.id)===Number(button.dataset.print));
     if(docItem)printDocument(docItem);return;
   }
-  if(button.id==='menuBtn'){document.querySelector('#sidebar')?.classList.toggle('open');return;}
+  if(button.id==='menuBtn'||button.id==='bottomMore'){document.querySelector('#sidebar')?.classList.toggle('open');return;}
   if(button.id==='sceneReset'){document.dispatchEvent(new Event('pb3d:reset'));return;}
   if(button.id==='sceneCeiling'){document.dispatchEvent(new Event('pb3d:toggle-ceiling'));return;}
   if(button.id==='drawModeBtn'){design.mode='draw';design.isDrawing=false;notify('وضع الرسم: ارسم حدود الغرفة بإصبعك');drawFootprintCanvas();return;}
