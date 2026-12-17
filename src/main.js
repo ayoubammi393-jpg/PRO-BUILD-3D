@@ -168,14 +168,35 @@ const LANGUAGES = {
     'الرئيسية':'首页','حاسبة أشغال البناء':'建筑工程计算器','المشاريع':'项目','الزبائن':'客户','العمال':'工人','المواد والأسعار':'材料与价格','الفواتير والعروض':'发票与报价','التصميم الهندسي':'三维设计','النسخ الاحتياطي':'备份','الإعدادات':'设置','القائمة الرئيسية':'主菜单','أدوات التطبيق':'应用工具','جميع تخصصات البناء والتشطيب':'所有建筑与装修工种','مرحباً بك في PRO BUILD 3D':'欢迎使用 PRO BUILD 3D','لغة الواجهة':'界面语言'
   }}
 };
+const originalTextNodes = new WeakMap();
 function applyLanguage() {
-  // Keep the complete interface in its authored Arabic; avoid partial,
-  // destructive text-node translations that caused mixed-language screens.
-  data.settings.language = 'ar';
-  document.documentElement.lang = 'ar';
-  document.documentElement.dir = 'rtl';
+  const lang = LANGUAGES[data.settings.language] ? data.settings.language : 'ar';
+  const config = LANGUAGES[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = config.dir;
   const root = document.querySelector('.pb-app');
-  if (root) root.dir = 'rtl';
+  if (!root) return;
+  root.dir = config.dir;
+  const dict = config.strings || {};
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  while (walker.nextNode()) {
+    const node = walker.currentNode;
+    if (!originalTextNodes.has(node)) originalTextNodes.set(node, node.nodeValue);
+    const original = originalTextNodes.get(node);
+    const trimmed = original.trim();
+    if (dict[trimmed]) node.nodeValue = original.replace(trimmed, dict[trimmed]);
+    else node.nodeValue = original;
+  }
+  root.querySelectorAll('[placeholder]').forEach(el => {
+    const original = el.dataset.originalPlaceholder ?? el.placeholder;
+    el.dataset.originalPlaceholder = original;
+    el.placeholder = dict[original] || original;
+  });
+  root.querySelectorAll('[aria-label]').forEach(el => {
+    const original = el.dataset.originalAriaLabel ?? el.getAttribute('aria-label');
+    el.dataset.originalAriaLabel = original;
+    el.setAttribute('aria-label', dict[original] || original);
+  });
 }
 
 const nav = [
