@@ -1,106 +1,485 @@
 
 import './style.css';
 
-const app = document.querySelector('#app');
+const KEY = 'pro-build-3d-data-v1';
 
-app.innerHTML = `
-<header class="header">
-  <div class="logo">PRO <span>BUILD</span> 3D</div>
-  <span>🌍 العربية</span>
-</header>
-
-<main>
-  <section class="welcome">
-    <p class="gold">PROFESSIONAL CONSTRUCTION</p>
-    <h1>PRO BUILD <span>3D</span></h1>
-    <p>منصة احترافية للبناء والتصميم وإدارة المشاريع</p>
-  </section>
-
-  <section class="dashboard">
-    <h2>أدوات البناء</h2>
-    <div class="grid">
-      <button class="tool" data-page="ba13">📐<b>حاسبة BA13</b></button>
-      <button class="tool" data-page="design">🏠<b>التصميم 3D</b></button>
-      <button class="tool" data-page="projects">🏗️<b>المشاريع</b></button>
-      <button class="tool" data-page="materials">🧱<b>مواد البناء</b></button>
-      <button class="tool" data-page="clients">👥<b>العملاء والعمال</b></button>
-      <button class="tool" data-page="invoices">🧾<b>الفواتير</b></button>
-    </div>
-  </section>
-
-  <section id="workspace">
-    <h2>مساحة العمل</h2>
-    <p>اختر الخدمة التي تريد استعمالها.</p>
-  </section>
-</main>
-<footer>PRO BUILD 3D © 2026</footer>
-`;
-
-const workspace = document.querySelector('#workspace');
-
-function showBA13() {
-  workspace.innerHTML = `
-    <h2>حاسبة BA13</h2>
-    <p>أدخل أبعاد السطح لحساب الكميات التقديرية.</p>
-
-    <label>الطول بالمتر</label>
-    <input id="length" type="number" min="0" step="0.01" placeholder="مثلاً 5">
-
-    <label>العرض بالمتر</label>
-    <input id="width" type="number" min="0" step="0.01" placeholder="مثلاً 4">
-
-    <label>سعر اللوح بالدينار الجزائري</label>
-    <input id="price" type="number" min="0" step="1" placeholder="سعر اللوح">
-
-    <button class="tool" id="calculate">احسب الكميات</button>
-    <div id="results"></div>
-  `;
-
-  document.querySelector('#calculate').addEventListener('click', () => {
-    const length = Number(document.querySelector('#length').value);
-    const width = Number(document.querySelector('#width').value);
-    const price = Number(document.querySelector('#price').value);
-
-    if (length <= 0 || width <= 0 || price < 0) {
-      alert('أدخل الطول والعرض بشكل صحيح.');
-      return;
-    }
-
-    const area = length * width;
-    const boards = Math.ceil(area / 3);
-    const total = boards * price;
-
-    document.querySelector('#results').innerHTML = `
-      <h3>نتائج الحساب</h3>
-      <p>المساحة: <b>${area.toFixed(2)} م²</b></p>
-      <p>عدد الألواح التقديري: <b>${boards}</b></p>
-      <p>تكلفة الألواح: <b>${total.toLocaleString('fr-DZ')} دج</b></p>
-      <p>الحساب يفترض لوحاً مساحته 3 م²، دون احتساب الهدر أو باقي الهيكل والملحقات.</p>
-    `;
-  });
-}
-
-const pages = {
-  design: 'قسم التصميم ثلاثي الأبعاد قيد التطوير.',
-  projects: 'إدارة المشاريع وحفظ بيانات الورشات.',
-  materials: 'مكتبة مواد البناء والأسعار بالدينار الجزائري.',
-  clients: 'إدارة العملاء والعمال.',
-  invoices: 'إنشاء الفواتير وعروض الأسعار.'
+const initial = {
+  projects: [],
+  clients: [],
+  workers: [],
+  materials: [
+    { id: 1, name: 'لوح BA13', unit: 'لوح', price: 850 },
+    { id: 2, name: 'سكة معدنية', unit: 'قطعة', price: 250 },
+    { id: 3, name: 'قضيب معدني', unit: 'قطعة', price: 300 },
+    { id: 4, name: 'براغي', unit: 'علبة', price: 450 },
+    { id: 5, name: 'معجون', unit: 'كغ', price: 120 },
+    { id: 6, name: 'شريط فواصل', unit: 'لفة', price: 180 }
+  ],
+  documents: [],
+  settings: { language: 'ar', currency: 'DZD' }
 };
 
-document.querySelectorAll('.tool[data-page]').forEach(button => {
-  button.addEventListener('click', () => {
-    const page = button.dataset.page;
+let data;
+try {
+  data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(initial);
+} catch {
+  data = structuredClone(initial);
+}
 
-    if (page === 'ba13') {
-      showBA13();
-    } else {
-      workspace.innerHTML = `
-        <h2>${button.querySelector('b').textContent}</h2>
-        <p>${pages[page]}</p>
-      `;
-    }
+let page = 'home';
+let calcResult = null;
+let design = { width: 5, length: 4, type: 'ceiling' };
+let toastTimer;
 
-    workspace.scrollIntoView({ behavior: 'smooth' });
-  });
+function save() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+}
+
+function id() {
+  return Date.now() + Math.floor(Math.random() * 1000);
+}
+
+function esc(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;',
+    '"': '&quot;', "'": '&#39;'
+  })[c]);
+}
+
+function money(value) {
+  return Number(value || 0).toLocaleString('fr-FR') + ' دج';
+}
+
+function notify(message) {
+  let el = document.querySelector('#toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = message;
+  el.className = 'pb-toast show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.className = 'pb-toast', 2600);
+}
+
+const nav = [
+  ['home', 'الرئيسية', '⌂'],
+  ['calculator', 'حساب BA13', '▦'],
+  ['projects', 'المشاريع', '▤'],
+  ['clients', 'الزبائن', '♙'],
+  ['workers', 'العمال', '♧'],
+  ['materials', 'المواد والأسعار', '▥'],
+  ['documents', 'الفواتير والعروض', '▧'],
+  ['design', 'التصميم الهندسي', '◇'],
+  ['backup', 'النسخ الاحتياطي', '⇧'],
+  ['settings', 'الإعدادات', '⚙']
+];
+
+function shell(content) {
+  document.querySelector('#app').innerHTML = `
+    <div class="pb-app" dir="rtl">
+      <header class="pb-header">
+        <div class="pb-brand">
+          <div class="pb-logo">PB<span>3D</span></div>
+          <div><strong>PRO BUILD 3D</strong><small>منصة البناء والديكور الاحترافية</small></div>
+        </div>
+        <button class="pb-menu" id="menuBtn" aria-label="القائمة">☰</button>
+      </header>
+      <div class="pb-layout">
+        <aside class="pb-sidebar" id="sidebar">
+          <div class="pb-side-title">القائمة الرئيسية</div>
+          ${nav.map(([key, label, icon]) => `
+            <button class="pb-nav ${page === key ? 'active' : ''}" data-page="${key}">
+              <span>${icon}</span>${label}
+            </button>`).join('')}
+          <div class="pb-side-foot">PRO BUILD 3D · الإصدار 1.0</div>
+        </aside>
+        <main class="pb-main">${content}</main>
+      </div>
+      <div id="toast" class="pb-toast"></div>
+    </div>`;
+}
+
+function heading(title, subtitle = '') {
+  return `<div class="pb-heading"><div><h1>${title}</h1><p>${subtitle}</p></div></div>`;
+}
+
+function stat(label, value, icon) {
+  return `<div class="pb-stat"><span class="pb-stat-icon">${icon}</span><div><small>${label}</small><strong>${value}</strong></div></div>`;
+}
+
+function homePage() {
+  const total = data.projects.length;
+  const clients = data.clients.length;
+  const materials = data.materials.length;
+  const docs = data.documents.length;
+  return `
+    ${heading('مرحباً بك في PRO BUILD 3D', 'كل أدوات البناء والجبس والديكور في مكان واحد.')}
+    <section class="pb-hero">
+      <div><span class="pb-kicker">PROFESSIONAL CONSTRUCTION</span>
+        <h2>أنجز مشاريعك<br>بدقة واحترافية</h2>
+        <p>احسب الكميات، نظّم مشاريعك، وتابع المواد والتكاليف.</p>
+        <button class="pb-button" data-page="calculator">ابدأ حساب الكميات ←</button>
+      </div>
+      <div class="pb-hero-mark">PB<span>3D</span></div>
+    </section>
+    <div class="pb-stats">
+      ${stat('المشاريع', total, '▤')}
+      ${stat('الزبائن', clients, '♙')}
+      ${stat('المواد', materials, '▥')}
+      ${stat('الفواتير والعروض', docs, '▧')}
+    </div>
+    <h2 class="pb-section-title">أدوات التطبيق</h2>
+    <div class="pb-cards">
+      ${nav.slice(1, 9).map(([key, label, icon]) => `
+        <button class="pb-card" data-page="${key}">
+          <span class="pb-card-icon">${icon}</span><strong>${label}</strong>
+          <small>فتح القسم ←</small>
+        </button>`).join('')}
+    </div>
+    <div class="pb-note">بياناتك تحفظ محلياً على هذا الجهاز. استعمل النسخ الاحتياطي للاحتفاظ بنسخة من بياناتك.</div>`;
+}
+
+function calculatorPage() {
+  return `
+    ${heading('حساب كميات BA13', 'أدخل القياسات للحصول على تقدير أولي للمواد والتكلفة.')}
+    <form id="calcForm" class="pb-panel">
+      <div class="pb-form-grid">
+        <label>نوع العمل
+          <select name="type">
+            <option value="ceiling">سقف مستعار</option>
+            <option value="wall">جدار</option>
+            <option value="double">جدار مزدوج</option>
+          </select>
+        </label>
+        <label>الطول بالمتر<input name="length" type="number" min="0.1" step="0.01" value="5" required></label>
+        <label>العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.1" step="0.01" value="4" required></label>
+        <label>سعر لوح BA13 بالدينار<input name="boardPrice" type="number" min="0" value="${Number(data.materials.find(m => m.name.includes('BA13'))?.price || 850)}"></label>
+      </div>
+      <button class="pb-button" type="submit">احسب الكميات</button>
+    </form>
+    <div id="calcOutput">${calcResult || '<div class="pb-empty">أدخل القياسات واضغط على احسب الكميات.</div>'}</div>
+    <div class="pb-note">الحساب تقديري بافتراض مساحة اللوح 2.88 م² وهامش هدر 10%. الكميات الفعلية تختلف حسب التصميم، المسافات بين الهياكل وطريقة التركيب.</div>`;
+}
+
+function projectsPage() {
+  return `
+    ${heading('إدارة المشاريع', 'أنشئ مشاريعك وتابع معلوماتها.')}
+    <form id="projectForm" class="pb-panel pb-inline-form">
+      <label>اسم المشروع<input name="name" required placeholder="مثال: سقف منزل"></label>
+      <label>الموقع<input name="location" placeholder="المدينة أو العنوان"></label>
+      <label>المساحة بالمتر²<input name="area" type="number" min="0" step="0.01"></label>
+      <button class="pb-button">إضافة مشروع</button>
+    </form>
+    <div class="pb-list">${data.projects.length ? data.projects.map(p => `
+      <article class="pb-item"><div><strong>${esc(p.name)}</strong>
+      <small>${esc(p.location || 'دون موقع')} · ${Number(p.area || 0)} م²</small></div>
+      <button class="pb-danger" data-delete="projects" data-id="${p.id}">حذف</button></article>`).join('') : '<div class="pb-empty">لا توجد مشاريع بعد.</div>'}</div>`;
+}
+
+function peoplePage(kind) {
+  const isClient = kind === 'clients';
+  const title = isClient ? 'الزبائن' : 'العمال';
+  const arr = data[kind];
+  return `
+    ${heading(`إدارة ${title}`, 'أضف معلومات الأشخاص المرتبطين بأعمالك.')}
+    <form id="personForm" class="pb-panel pb-inline-form" data-kind="${kind}">
+      <label>الاسم<input name="name" required placeholder="الاسم الكامل"></label>
+      <label>رقم الهاتف<input name="phone" type="tel" placeholder="رقم الهاتف"></label>
+      <label>${isClient ? 'العنوان' : 'المهنة'}<input name="extra" placeholder="${isClient ? 'العنوان' : 'مثال: مركّب جبس'}"></label>
+      <button class="pb-button">إضافة</button>
+    </form>
+    <div class="pb-list">${arr.length ? arr.map(p => `
+      <article class="pb-item"><div><strong>${esc(p.name)}</strong>
+      <small>${esc(p.phone || 'دون هاتف')} · ${esc(p.extra || '')}</small></div>
+      <button class="pb-danger" data-delete="${kind}" data-id="${p.id}">حذف</button></article>`).join('') : '<div class="pb-empty">لا توجد بيانات بعد.</div>'}</div>`;
+}
+
+function materialsPage() {
+  return `
+    ${heading('المواد والأسعار', 'أضف مواد البناء وعدّل أسعارها بالدينار الجزائري.')}
+    <form id="materialForm" class="pb-panel pb-inline-form">
+      <label>اسم المادة<input name="name" required placeholder="اسم المادة"></label>
+      <label>الوحدة<input name="unit" required placeholder="لوح، قطعة، كغ..."></label>
+      <label>السعر بالدينار<input name="price" type="number" min="0" required></label>
+      <button class="pb-button">إضافة مادة</button>
+    </form>
+    <div class="pb-table-wrap"><table class="pb-table">
+      <thead><tr><th>المادة</th><th>الوحدة</th><th>السعر</th><th>إجراء</th></tr></thead>
+      <tbody>${data.materials.map(m => `<tr>
+        <td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td>${money(m.price)}</td>
+        <td><button class="pb-danger" data-delete="materials" data-id="${m.id}">حذف</button></td>
+      </tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+function documentsPage() {
+  return `
+    ${heading('الفواتير وعروض الأسعار', 'أنشئ وثيقة بسيطة واحفظها واطبعها بصيغة PDF.')}
+    <form id="documentForm" class="pb-panel">
+      <div class="pb-form-grid">
+        <label>نوع الوثيقة<select name="type"><option value="عرض سعر">عرض سعر</option><option value="فاتورة">فاتورة</option></select></label>
+        <label>اسم الزبون<input name="client" placeholder="اسم الزبون"></label>
+        <label>وصف العمل<input name="description" required placeholder="مثال: تركيب سقف BA13"></label>
+        <label>الكمية<input name="quantity" type="number" min="0.01" step="0.01" value="1" required></label>
+        <label>سعر الوحدة بالدينار<input name="price" type="number" min="0" value="0" required></label>
+      </div>
+      <button class="pb-button">حفظ الوثيقة</button>
+    </form>
+    <div class="pb-list">${data.documents.length ? data.documents.map(d => `
+      <article class="pb-item"><div><strong>${esc(d.type)} · ${esc(d.client || 'زبون غير محدد')}</strong>
+      <small>${esc(d.description)} · ${money(d.total)} · ${esc(d.date)}</small></div>
+      <div class="pb-actions"><button class="pb-button pb-small" data-print="${d.id}">طباعة PDF</button>
+      <button class="pb-danger" data-delete="documents" data-id="${d.id}">حذف</button></div></article>`).join('') : '<div class="pb-empty">لا توجد فواتير أو عروض أسعار.</div>'}</div>`;
+}
+
+function designPage() {
+  return `
+    ${heading('التصميم الهندسي', 'معاينة تخطيطية ثنائية الأبعاد للمساحة.')}
+    <div class="pb-panel">
+      <div class="pb-form-grid">
+        <label>نوع التصميم<select id="designType">
+          <option value="ceiling" ${design.type === 'ceiling' ? 'selected' : ''}>سقف</option>
+          <option value="wall" ${design.type === 'wall' ? 'selected' : ''}>جدار</option>
+        </select></label>
+        <label>الطول بالمتر<input id="designLength" type="number" min="0.1" step="0.1" value="${design.length}"></label>
+        <label>العرض بالمتر<input id="designWidth" type="number" min="0.1" step="0.1" value="${design.width}"></label>
+      </div>
+      <div class="pb-blueprint">
+        <div class="pb-blueprint-shape" id="blueprintShape"></div>
+        <div class="pb-blueprint-label" id="blueprintLabel"></div>
+      </div>
+      <p class="pb-note">هذه معاينة تخطيطية وليست نموذجاً ثلاثي الأبعاد تنفيذياً. سيتم تطوير محرّك التصميم ثلاثي الأبعاد في مرحلة لاحقة.</p>
+    </div>`;
+}
+
+function updateBlueprint() {
+  const shape = document.querySelector('#blueprintShape');
+  const label = document.querySelector('#blueprintLabel');
+  if (!shape || !label) return;
+  const w = Math.max(0.1, Number(design.width) || 1);
+  const l = Math.max(0.1, Number(design.length) || 1);
+  const ratio = Math.min(2.5, Math.max(0.45, w / l));
+  shape.style.width = `${Math.round(75 * ratio)}%`;
+  shape.style.height = '150px';
+  label.textContent = `${design.type === 'ceiling' ? 'سقف' : 'جدار'} · ${l} م × ${w} م · ${ (l*w).toFixed(2) } م²`;
+}
+
+function backupPage() {
+  return `
+    ${heading('النسخ الاحتياطي', 'احتفظ بنسخة من بياناتك أو استرجع نسخة سابقة.')}
+    <div class="pb-panel">
+      <h3>تصدير البيانات</h3><p>حمّل نسخة JSON تشمل المشاريع والزبائن والمواد والوثائق.</p>
+      <button class="pb-button" id="exportBtn">تصدير نسخة احتياطية</button>
+      <hr>
+      <h3>استيراد نسخة احتياطية</h3>
+      <p>تنبيه: الاستيراد يستبدل البيانات الحالية بالبيانات الموجودة في الملف.</p>
+      <input type="file" id="importFile" accept=".json,application/json">
+    </div>`;
+}
+
+function settingsPage() {
+  return `
+    ${heading('الإعدادات', 'إعدادات التطبيق واللغة.')}
+    <div class="pb-panel">
+      <label>لغة الواجهة
+        <select id="languageSelect">
+          <option value="ar" ${data.settings.language === 'ar' ? 'selected' : ''}>العربية</option>
+          <option value="fr" ${data.settings.language === 'fr' ? 'selected' : ''}>Français (قريباً)</option>
+          <option value="en" ${data.settings.language === 'en' ? 'selected' : ''}>English (قريباً)</option>
+        </select>
+      </label>
+      <p class="pb-note">الواجهة الحالية بالعربية. دعم الترجمات الكاملة للغات الأخرى يحتاج إضافة ملفات ترجمة لكل لغة.</p>
+      <p>العملة المعتمدة: الدينار الجزائري DZD.</p>
+      <p>حفظ البيانات: على هذا الجهاز عبر التخزين المحلي.</p>
+    </div>`;
+}
+
+function render() {
+  const pages = {
+    home: homePage,
+    calculator: calculatorPage,
+    projects: projectsPage,
+    clients: () => peoplePage('clients'),
+    workers: () => peoplePage('workers'),
+    materials: materialsPage,
+    documents: documentsPage,
+    design: designPage,
+    backup: backupPage,
+    settings: settingsPage
+  };
+  shell((pages[page] || homePage)());
+  if (page === 'design') updateBlueprint();
+}
+
+document.addEventListener('click', event => {
+  const pageButton = event.target.closest('[data-page]');
+  if (pageButton) {
+    page = pageButton.dataset.page;
+    render();
+    return;
+  }
+
+  if (event.target.closest('#menuBtn')) {
+    document.querySelector('#sidebar')?.classList.toggle('open');
+    return;
+  }
+
+  const del = event.target.closest('[data-delete]');
+  if (del) {
+    const kind = del.dataset.delete;
+    const recordId = Number(del.dataset.id);
+    if (!confirm('هل تريد حذف هذا العنصر؟')) return;
+    data[kind] = data[kind].filter(item => item.id !== recordId);
+    save();
+    render();
+    notify('تم الحذف');
+    return;
+  }
+
+  const print = event.target.closest('[data-print]');
+  if (print) {
+    const doc = data.documents.find(d => d.id === Number(print.dataset.print));
+    if (doc) printDocument(doc);
+    return;
+  }
+
+  if (event.target.closest('#exportBtn')) exportBackup();
 });
+
+document.addEventListener('submit', event => {
+  event.preventDefault();
+  const form = event.target;
+  const fd = new FormData(form);
+
+  if (form.id === 'calcForm') {
+    const length = Number(fd.get('length'));
+    const width = Number(fd.get('width'));
+    const type = fd.get('type');
+    const price = Math.max(0, Number(fd.get('boardPrice')) || 0);
+    if (!(length > 0 && width > 0)) return notify('أدخل قياسات صحيحة');
+
+    const area = length * width;
+    const boardArea = 2.88;
+    const boards = Math.ceil(area * 1.10 / boardArea);
+    const multiplier = type === 'double' ? 2 : 1;
+    const totalBoards = boards * multiplier;
+    const label = type === 'ceiling' ? 'سقف مستعار' : type === 'double' ? 'جدار مزدوج' : 'جدار';
+    calcResult = `
+      <div class="pb-result">
+        <h2>نتيجة الحساب · ${label}</h2>
+        <div class="pb-stats">
+          ${stat('المساحة', area.toFixed(2) + ' م²', '▦')}
+          ${stat('ألواح BA13', totalBoards + ' لوح', '▤')}
+          ${stat('تكلفة الألواح فقط', money(totalBoards * price), 'دج')}
+        </div>
+        <p>المساحة مع هامش هدر 10%: ${(area * 1.10).toFixed(2)} م².</p>
+        ${type === 'double' ? '<p>تم احتساب طبقتين من الألواح.</p>' : ''}
+        <p class="pb-note">هذه النتيجة لا تشمل الهيكل المعدني أو البراغي أو المعجون أو اليد العاملة. يلزم ضبط مخطط التركيب لحسابها بدقة.</p>
+      </div>`;
+    render();
+    return;
+  }
+
+  if (form.id === 'projectForm') {
+    data.projects.push({ id: id(), name: fd.get('name').trim(), location: fd.get('location').trim(), area: Number(fd.get('area')) || 0 });
+    save(); render(); notify('تمت إضافة المشروع');
+    return;
+  }
+
+  if (form.id === 'personForm') {
+    const kind = form.dataset.kind;
+    data[kind].push({ id: id(), name: fd.get('name').trim(), phone: fd.get('phone').trim(), extra: fd.get('extra').trim() });
+    save(); render(); notify('تمت الإضافة');
+    return;
+  }
+
+  if (form.id === 'materialForm') {
+    data.materials.push({ id: id(), name: fd.get('name').trim(), unit: fd.get('unit').trim(), price: Number(fd.get('price')) || 0 });
+    save(); render(); notify('تمت إضافة المادة');
+    return;
+  }
+
+  if (form.id === 'documentForm') {
+    const quantity = Number(fd.get('quantity'));
+    const price = Number(fd.get('price'));
+    if (!(quantity > 0 && price >= 0)) return notify('تحقق من الكمية والسعر');
+    data.documents.push({
+      id: id(), type: fd.get('type'), client: fd.get('client').trim(),
+      description: fd.get('description').trim(), quantity, price,
+      total: quantity * price, date: new Date().toLocaleDateString('fr-FR')
+    });
+    save(); render(); notify('تم حفظ الوثيقة');
+  }
+});
+
+document.addEventListener('change', event => {
+  if (event.target.id === 'designType') design.type = event.target.value;
+  if (event.target.id === 'designLength') design.length = Number(event.target.value) || 1;
+  if (event.target.id === 'designWidth') design.width = Number(event.target.value) || 1;
+  if (['designType', 'designLength', 'designWidth'].includes(event.target.id)) updateBlueprint();
+
+  if (event.target.id === 'languageSelect') {
+    data.settings.language = event.target.value;
+    save();
+    notify('تم حفظ اختيار اللغة');
+  }
+
+  if (event.target.id === 'importFile' && event.target.files?.[0]) {
+    importBackup(event.target.files[0]);
+  }
+});
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pro-build-3d-backup.json';
+  a.click();
+  URL.revokeObjectURL(url);
+  notify('تم تجهيز النسخة الاحتياطية');
+}
+
+function importBackup(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const incoming = JSON.parse(reader.result);
+      const keys = ['projects', 'clients', 'workers', 'materials', 'documents'];
+      if (!incoming || !keys.every(k => Array.isArray(incoming[k]))) throw new Error('invalid');
+      if (!confirm('سيتم استبدال البيانات الحالية. هل تريد المتابعة؟')) return;
+      data = {
+        ...initial,
+        ...incoming,
+        settings: { ...initial.settings, ...(incoming.settings || {}) }
+      };
+      save(); render(); notify('تم استرجاع النسخة الاحتياطية');
+    } catch {
+      notify('الملف غير صالح أو ليس نسخة من التطبيق');
+    }
+  };
+  reader.readAsText(file);
+}
+
+function printDocument(doc) {
+  const w = window.open('', '_blank');
+  if (!w) return notify('اسمح بفتح نافذة الطباعة من المتصفح');
+  w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8">
+    <title>${esc(doc.type)}</title><style>
+    body{font-family:Arial,sans-serif;padding:35px;color:#222}
+    h1{color:#9b762b}table{width:100%;border-collapse:collapse;margin-top:25px}
+    td,th{border:1px solid #bbb;padding:12px;text-align:right}
+    .total{font-size:22px;font-weight:bold;margin-top:25px}
+    </style><h1>PRO BUILD 3D</h1><h2>${esc(doc.type)}</h2>
+    <p>الزبون: ${esc(doc.client || 'غير محدد')}</p>
+    <p>التاريخ: ${esc(doc.date)}</p>
+    <table><tr><th>الوصف</th><th>الكمية</th><th>سعر الوحدة</th></tr>
+    <tr><td>${esc(doc.description)}</td><td>${doc.quantity}</td><td>${money(doc.price)}</td></tr></table>
+    <p class="total">المجموع: ${money(doc.total)}</p>
+    <script>window.onload=()=>window.print()<\/script></html>`);
+  w.document.close();
+}
+
+render();
