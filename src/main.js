@@ -518,7 +518,7 @@ function render() {
   updateNetworkStatus();
   applyLanguage();
   if (page === 'home') initConstructionScene(document.querySelector('#homeConstruction3d'), { length: 5, width: 4, height: 3, type: 'room', finish: 'tile' });
-  if (page === 'calculator') updateCalculatorFields(document.querySelector('#calcForm [name="type"]')?.value || 'ba13_ceiling');
+  if (page === 'calculator' || page === 'work') updateCalculatorFields(document.querySelector('#calcForm [name="type"]')?.value || selectedWork || 'ba13_ceiling');
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
 }
 
