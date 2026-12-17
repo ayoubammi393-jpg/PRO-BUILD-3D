@@ -44,6 +44,20 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
+      - name: Configure reliable Maven mirrors
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          mirror = "        maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }\\n        maven { url 'https://repo1.maven.org/maven2' }"
+          for name in ('android/build.gradle', 'android/settings.gradle'):
+              path = Path(name)
+              if path.exists():
+                  text = path.read_text()
+                  text = text.replace('repositories {', 'repositories {\\n' + mirror)
+                  path.write_text(text)
+                  print('Configured Maven mirrors in', name)
+          PY
+
       - name: Ensure Android internet permissions
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
