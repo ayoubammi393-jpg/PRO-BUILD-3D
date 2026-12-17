@@ -303,6 +303,10 @@ function calculatorPage() {
           <option value="facade">طلاء الواجهة</option><option value="plaster">اللياسة والتلبيس</option>
           <option value="concrete">الخرسانة</option><option value="screed">تسوية الأرضية</option>
           <option value="insulation">العزل</option>
+          <option value="excavation">الحفر والردم</option>
+          <option value="reinforcement">حديد التسليح</option>
+          <option value="electrical">تقدير أطوال الكابلات الكهربائية</option>
+          <option value="plumbing">تقدير أطوال أنابيب السباكة</option>
         </select></label>
         <label>الطول بالمتر<input name="length" type="number" min="0.01" step="0.01" value="5" required></label>
         <label>العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.01" step="0.01" value="4" required></label>
@@ -312,6 +316,9 @@ function calculatorPage() {
         <label>مساحة البلاطة الواحدة م²<input name="tileArea" type="number" min="0.01" step="0.01" value="0.36"></label>
         <label>عدد الآجر أو البلوك في المتر²<input name="unitsPerM2" type="number" min="1" step="1" value="25"></label>
         <label>استهلاك المادة كغ/م² (للياسة والعزل والمونة)<input name="consumption" type="number" min="0.1" step="0.1" value="12"></label>
+        <label>عمق الحفر أو سمك الطبقة بالمتر<input name="depth" type="number" min="0.01" step="0.01" value="0.5"></label>
+        <label>قطر حديد التسليح بالملم<input name="diameter" type="number" min="1" max="50" step="1" value="12"></label>
+        <label>معدل الكابل أو الأنبوب متر/م²<input name="linearRate" type="number" min="0.01" step="0.01" value="2"></label>
         <label>سعر الوحدة بالدينار (اختياري)<input name="unitPrice" type="number" min="0" step="1" value="0"></label>
       </div>
       <button class="pb-button" type="submit">احسب الكميات</button>
@@ -579,6 +586,9 @@ document.addEventListener('submit', async event => {
     const type = fd.get('type');
     const area = length * width;
     const thickness = Number(fd.get('thickness')) || 0;
+    const depth = Number(fd.get('depth')) || 0;
+    const diameter = Number(fd.get('diameter')) || 0;
+    const linearRate = Number(fd.get('linearRate')) || 0;
     const coverage = Number(fd.get('coverage')) || 0;
     const coats = Math.max(1, Math.floor(Number(fd.get('coats')) || 1));
     const tileArea = Number(fd.get('tileArea')) || 0;
@@ -614,6 +624,24 @@ document.addEventListener('submit', async event => {
       quantity = area * thickness / 100;
       unit = 'م³'; label = type === 'concrete' ? 'الخرسانة' : 'تسوية الأرضية';
       detail = 'المساحة: ' + area.toFixed(2) + ' م². السماكة: ' + thickness + ' سم.';
+    } else if (type === 'excavation') {
+      if (!(depth > 0)) return notify('أدخل عمق الحفر بالمتر');
+      quantity = area * depth;
+      unit = 'م³';
+      label = 'الحفر والردم';
+      detail = 'المساحة الأفقية: ' + area.toFixed(2) + ' م². العمق: ' + depth.toFixed(2) + ' م. الحجم الهندسي لا يشمل انتفاش التربة أو ميول جوانب الحفر.';
+    } else if (type === 'reinforcement') {
+      if (!(length > 0 && diameter > 0)) return notify('أدخل طول الحديد وقطره بشكل صحيح');
+      quantity = length * diameter * diameter / 162;
+      unit = 'كغ تقريباً';
+      label = 'حديد التسليح';
+      detail = 'الطول الإجمالي: ' + length.toFixed(2) + ' م. القطر: ' + diameter + ' ملم. الوزن النظري التقريبي = الطول × القطر² ÷ 162، دون وصلات أو تراكب أو هدر.';
+    } else if (type === 'electrical' || type === 'plumbing') {
+      if (!(linearRate > 0)) return notify('أدخل معدل الأطوال بالمتر لكل متر مربع');
+      quantity = area * linearRate;
+      unit = 'متر طولي تقريباً';
+      label = type === 'electrical' ? 'الكابلات الكهربائية' : 'أنابيب السباكة';
+      detail = 'المساحة المرجعية: ' + area.toFixed(2) + ' م². المعدل المدخل: ' + linearRate + ' متر/م². هذا تقدير أولي فقط؛ الطول الحقيقي يتحدد بمسارات التركيب والمخططات.';
     } else {
       const consumption = Number(fd.get('consumption')) || 0;
       if (!(consumption > 0)) return notify('أدخل معدل استهلاك المادة');
