@@ -538,6 +538,49 @@ function parseFootprint(value) {
   if (points.length < 3 || points.length > 32) throw new Error('أدخل من 3 إلى 32 نقطة بالشكل: x,z; x,z; x,z');
   return points;
 }
+function attachFootprintDrawing() {
+  const canvas=document.querySelector('#footprintDrawCanvas');
+  if(!canvas || canvas.dataset.bound) return;
+  canvas.dataset.bound='1';
+  let drawing=false, draggingVertex=-1, last={x:0,y:0};
+  const worldPoint=e=>{
+    const rect=canvas.getBoundingClientRect(), dpr=canvas.width/Math.max(1,rect.width);
+    const p={x:(e.clientX-rect.left)*dpr,y:(e.clientY-rect.top)*dpr};
+    const scale=Math.min((canvas.width-70)/14,(canvas.height-70)/10);
+    return {screen:p,world:{x:(p.x-canvas.width/2)/scale,z:(p.y-canvas.height/2)/scale}};
+  };
+  const nearestVertex=p=>{
+    let best=-1,dist=22*(window.devicePixelRatio||1);
+    (design.outline||[]).forEach((v,i)=>{const q=footprintCanvasPoint(v,canvas),d=Math.hypot(q.x-p.x,q.y-p.y);if(d<dist){dist=d;best=i;}});
+    return best;
+  };
+  canvas.addEventListener('pointerdown',e=>{
+    e.preventDefault(); canvas.setPointerCapture?.(e.pointerId);
+    const p=worldPoint(e);
+    if(design.mode==='draw'){
+      if(!design.isDrawing){design.outline=[];design.isDrawing=true;}
+      if(design.outline.length<32) design.outline.push(p.world);
+      drawing=true; last=p.screen; drawFootprintCanvas(); return;
+    }
+    draggingVertex=nearestVertex(p.screen);
+    if(draggingVertex<0){
+      let best=Infinity,edge=-1; const pts=design.outline||[];
+      for(let i=0;i<pts.length;i++){const a=footprintCanvasPoint(pts[i],canvas),b=footprintCanvasPoint(pts[(i+1)%pts.length],canvas);
+        const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.screen.x-a.x)*dx+(p.screen.y-a.y)*dy)/(dx*dx+dy*dy||1)));
+        const d=Math.hypot(p.screen.x-(a.x+t*dx),p.screen.y-(a.y+t*dy));if(d<best){best=d;edge=i;}}
+      if(best<24*(window.devicePixelRatio||1)){design.selectedEdge=edge;const a=pts[edge],b=pts[(edge+1)%pts.length];const field=document.querySelector('#edgeLengthInput');if(field)field.value=Math.hypot(b.x-a.x,b.z-a.z).toFixed(2);}
+    }
+    drawing=draggingVertex>=0; last=p.screen; drawFootprintCanvas();
+  });
+  canvas.addEventListener('pointermove',e=>{
+    if(!drawing)return; e.preventDefault(); const p=worldPoint(e);
+    if(design.mode==='draw'){
+      if(Math.hypot(p.screen.x-last.x,p.screen.y-last.y)>16*(window.devicePixelRatio||1) && design.outline.length<32){design.outline.push(p.world);last=p.screen;drawFootprintCanvas();}
+    } else if(draggingVertex>=0){design.outline[draggingVertex]=p.world;drawFootprintCanvas();}
+  });
+  const stop=()=>{drawing=false;draggingVertex=-1;};
+  canvas.addEventListener('pointerup',stop);canvas.addEventListener('pointercancel',stop);
+}
 function updateDesignPreview() {
   const outline = design.outline?.length >= 3 ? design.outline : makeFootprint('rectangle', design.length, design.width);
   const height = Math.min(8, Math.max(2, Number(document.querySelector('#sceneHeight')?.value) || design.wallHeight || 3));
@@ -739,7 +782,7 @@ function render() {
     });
     updateWorkModelDimensions();
   }
-  if (page === 'design') updateDesignPreview();
+  if (page === 'design') { updateDesignPreview(); attachFootprintDrawing(); }
 }
 
 function updateWorkModelDimensions() {
@@ -923,6 +966,22 @@ document.addEventListener('click', event => {
     return;
   }
   if (event.target.closest('#exportBtn')) exportBackup();
+  if (event.target.closest('#drawModeBtn')) { design.mode='draw'; notify('وضع الرسم: ارسم حدود الغرفة بإصبعك'); }
+  if (event.target.closest('#selectModeBtn')) { design.mode='select'; design.isDrawing=false; notify('وضع التعديل: اسحب الزوايا أو اختر ضلعاً'); drawFootprintCanvas(); }
+  if (event.target.closest('#undoFootprintBtn')) { if(design.outline?.length){design.outline.pop();drawFootprintCanvas();} }
+  if (event.target.closest('#clearFootprintBtn')) { design.outline=[];design.isDrawing=false;design.selectedEdge=-1;drawFootprintCanvas(); }
+  if (event.target.closest('#finishFootprintBtn')) commitFootprint();
+  if (event.target.closest('#applyEdgeLengthBtn')) {
+    const i=design.selectedEdge, pts=design.outline||[], entered=Number(document.querySelector('#edgeLengthInput')?.value);
+    if(i<0||pts.length<3)return notify('اختر ضلعاً أولاً في وضع التعديل');
+    if(!(entered>0.1&&entered<=30))return notify('أدخل طولاً صحيحاً بين 0.1 و30 متر');
+    const a=pts[i], j=(i+1)%pts.length, b=pts[j], old=Math.hypot(b.x-a.x,b.z-a.z);
+    if(old<0.001)return notify('تعذر تعديل هذا الضلع');
+    const dx=(b.x-a.x)/old*entered-b.x+a.x, dz=(b.z-a.z)/old*entered-b.z+a.z;
+    if(j===0){pts[0]={x:b.x+dx,z:b.z+dz};}
+    else for(let k=j;k<pts.length;k++)pts[k]={x:pts[k].x+dx,z:pts[k].z+dz};
+    updateDesignPreview();notify('تم تحديث طول الضلع والمجسم');
+  }
   if (event.target.closest('#sceneReset')) document.dispatchEvent(new CustomEvent('pb3d:reset'));
   if (event.target.closest('#sceneCeiling')) document.dispatchEvent(new CustomEvent('pb3d:toggle-ceiling'));
 });
@@ -1083,6 +1142,7 @@ document.addEventListener('submit', async event => {
 
 document.addEventListener('change', event => {
   if (event.target.form?.id === 'calcForm' && event.target.name === 'type') updateCalculatorFields(event.target.value);
+  if (event.target.id === 'sceneHeight' || event.target.id === 'sceneFinish') { updateDesignPreview(); }
   if (['sceneType', 'sceneLength', 'sceneWidth', 'sceneHeight', 'sceneFinish'].includes(event.target.id)) {
     if (event.target.id === 'sceneLength') design.length = Math.min(30, Math.max(1, Number(event.target.value) || 1));
     if (event.target.id === 'sceneWidth') design.width = Math.min(30, Math.max(1, Number(event.target.value) || 1));
