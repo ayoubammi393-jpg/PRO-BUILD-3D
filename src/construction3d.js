@@ -146,8 +146,56 @@ export function initConstructionScene(host, config = {}) {
   };
 
   if (type === 'room' || type === 'floor') {
-    addBox(length, 0.12, width, 0, -0.06, 0, floorMat);
-    if (type === 'room') {
+    const outline = Array.isArray(config.outline) && config.outline.length >= 3
+      ? config.outline.map(p => ({ x: Number(p.x), z: Number(p.z) })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)).slice(0, 32)
+      : null;
+    if (outline && outline.length >= 3) {
+      const shape = new THREE.Shape();
+      shape.moveTo(outline[0].x, outline[0].z);
+      outline.slice(1).forEach(p => shape.lineTo(p.x, p.z));
+      shape.closePath();
+      const floorMesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), floorMat);
+      floorMesh.rotation.x = -Math.PI / 2;
+      floorMesh.position.y = 0.005;
+      floorMesh.receiveShadow = true;
+      group.add(floorMesh);
+      if (type === 'room') {
+        const wallThickness = 0.14;
+        outline.forEach((p, i) => {
+          const next = outline[(i + 1) % outline.length];
+          const dx = next.x - p.x, dz = next.z - p.z;
+          const segmentLength = Math.hypot(dx, dz);
+          if (segmentLength < 0.05) return;
+          const wall = addBox(segmentLength, height, wallThickness,
+            (p.x + next.x) / 2, height / 2, (p.z + next.z) / 2, wallMat);
+          wall.rotation.y = -Math.atan2(dz, dx);
+          const skirting = addBox(segmentLength, 0.09, wallThickness + 0.015,
+            (p.x + next.x) / 2, 0.045, (p.z + next.z) / 2, darkMat, false);
+          skirting.rotation.y = -Math.atan2(dz, dx);
+        });
+        // Perimeter ceiling rails and cross members follow the user-defined footprint.
+        outline.forEach((p, i) => {
+          const next = outline[(i + 1) % outline.length];
+          const dx = next.x - p.x, dz = next.z - p.z;
+          const segmentLength = Math.hypot(dx, dz);
+          const rail = addBox(segmentLength, 0.045, 0.045,
+            (p.x + next.x) / 2, height - 0.13, (p.z + next.z) / 2, goldMat, false);
+          rail.rotation.y = -Math.atan2(dz, dx);
+        });
+        const ceilingShape = new THREE.Shape();
+        ceilingShape.moveTo(outline[0].x, outline[0].z);
+        outline.slice(1).forEach(p => ceilingShape.lineTo(p.x, p.z));
+        ceilingShape.closePath();
+        const ceiling = new THREE.Mesh(new THREE.ShapeGeometry(ceilingShape), new THREE.MeshStandardMaterial({ color: 0xe8e4db, roughness: 0.9, side: THREE.DoubleSide }));
+        ceiling.rotation.x = -Math.PI / 2;
+        ceiling.position.y = height - 0.2;
+        ceiling.userData.ceilingPart = true;
+        group.add(ceiling);
+      }
+    } else {
+      addBox(length, 0.12, width, 0, -0.06, 0, floorMat);
+    }
+    if (type === 'room' && !(outline && outline.length >= 3)) {
       const t = 0.13;
       addBox(length, height, t, 0, height / 2, -width / 2, wallMat);
       const angledSideWall = addBox(t, height, width, -length / 2, height / 2, 0, wallMat);
