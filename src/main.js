@@ -762,7 +762,8 @@ document.addEventListener('input', event => {
 });
 
 document.addEventListener('change', event => {
-  if (event.target.form?.id === 'calcForm' && event.target.name === 'type') { updateRoomPhotoPreview(); return; }\n  if (event.target.id === 'sceneShape') {
+  if (event.target.form?.id === 'calcForm' && event.target.name === 'type') { updateRoomPhotoPreview(); return; }
+  if (event.target.id === 'sceneShape') {
     const shape = event.target.value;
     const outline = document.querySelector('#sceneOutline');
     if (shape !== 'custom' && outline) {
