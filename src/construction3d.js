@@ -274,6 +274,80 @@ export function initConstructionScene(host, config = {}) {
       panel.receiveShadow = true;
       group.add(panel);
     }
+  } else if (type === 'masonry') {
+    const wallHeight = height;
+    addBox(length, 0.12, 0.24, 0, 0.06, 0, darkMat);
+    const brickH = 0.22, brickL = 0.48, joint = 0.012;
+    const rows = Math.max(1, Math.floor(wallHeight / brickH));
+    for (let row = 0; row < rows; row++) {
+      const offset = row % 2 ? brickL / 2 : 0;
+      for (let x = -length / 2 - brickL; x < length / 2; x += brickL + joint) {
+        const center = x + offset + brickL / 2;
+        if (center < -length/2 || center > length/2) continue;
+        addBox(Math.min(brickL, length), brickH - joint, 0.22, center, 0.12 + row * brickH, 0, row % 2 ? wallMat : floorMat);
+      }
+    }
+    for (let y = 0; y <= rows; y++) addBox(length, 0.018, 0.27, 0, 0.12 + y * brickH, 0, goldMat, false);
+  } else if (type === 'rebar') {
+    const radiusBar = Math.max(0.018, Math.min(0.045, width / 140));
+    const barMat = new THREE.MeshStandardMaterial({ color: 0x747b83, metalness: 0.82, roughness: 0.28 });
+    const makeRod = (a, b, r = radiusBar) => {
+      const start = new THREE.Vector3(...a), end = new THREE.Vector3(...b);
+      const delta = new THREE.Vector3().subVectors(end, start);
+      const mesh = new THREE.Mesh(new THREE.CylinderGeometry(r, r, delta.length(), 10), barMat);
+      mesh.position.copy(start).add(end).multiplyScalar(0.5);
+      mesh.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), delta.normalize());
+      mesh.castShadow = true; group.add(mesh);
+    };
+    const spacing = Math.max(0.18, Math.min(0.35, Math.min(length,width)/12));
+    for (let x=-length/2+0.12; x<=length/2-0.12; x+=spacing) {
+      makeRod([x,0.18,-width/2+0.12],[x,0.18,width/2-0.12]);
+      makeRod([x,0.27,-width/2+0.12],[x,0.27,width/2-0.12]);
+    }
+    for (let z=-width/2+0.12; z<=width/2-0.12; z+=spacing) {
+      makeRod([-length/2+0.12,0.18,z],[length/2-0.12,0.18,z]);
+      makeRod([-length/2+0.12,0.27,z],[length/2-0.12,0.27,z]);
+    }
+    addBox(length,0.08,width,0,0.02,0,darkMat,false);
+  } else if (type === 'electrical' || type === 'plumbing') {
+    addBox(length,height,0.16,0,height/2,0,wallMat);
+    const pipeMat = new THREE.MeshStandardMaterial({color:type==='electrical'?0xd6a943:0x3b9db5,metalness:0.28,roughness:0.38});
+    const points = [
+      new THREE.Vector3(-length/2+0.25,0.35,0.105),
+      new THREE.Vector3(-length/2+0.25,height*0.72,0.105),
+      new THREE.Vector3(0,height*0.72,0.105),
+      new THREE.Vector3(0,height*0.42,0.105),
+      new THREE.Vector3(length/2-0.25,height*0.42,0.105),
+      new THREE.Vector3(length/2-0.25,height*0.82,0.105)
+    ];
+    const curve = new THREE.CatmullRomCurve3(points);
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve,72,type==='electrical'?0.025:0.045,10,false),pipeMat);
+    tube.castShadow = true; group.add(tube);
+    points.forEach((p,i)=>{ if(i===0||i===2||i===4||i===5) addBox(0.14,0.14,0.09,p.x,p.y,0.16,goldMat); });
+    if(type==='electrical') {
+      for(let i=0;i<3;i++) addBox(0.08,0.12,0.06,-length/2+0.5+i*0.18,0.55,0.16,darkMat);
+    }
+  } else if (type === 'footing' || type === 'column' || type === 'beam' || type === 'excavation') {
+    const depth = Math.max(0.25, Math.min(8,height));
+    if(type==='footing') {
+      addBox(length,depth,width,0,depth/2,0,new THREE.MeshStandardMaterial({color:0x85847f,roughness:0.92}));
+      addBox(length*0.62,0.28,width*0.62,0,depth+0.14,0,darkMat);
+      addBox(length*0.42,0.32,width*0.42,0,depth+0.44,0,new THREE.MeshStandardMaterial({color:0x92918b,roughness:0.88}));
+    } else if(type==='column') {
+      addBox(length,depth,width,0,depth/2,0,new THREE.MeshStandardMaterial({color:0x888783,roughness:0.9}));
+      const rebarMat = new THREE.MeshStandardMaterial({color:0x7c838b,metalness:0.8,roughness:0.3});
+      for(const x of [-length*0.34,length*0.34]) for(const z of [-width*0.34,width*0.34]) {
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,depth+0.35,8),rebarMat);
+        bar.position.set(x,depth/2,z); group.add(bar);
+      }
+    } else if(type==='beam') {
+      addBox(length,depth,width,0,depth/2,0,new THREE.MeshStandardMaterial({color:0x888783,roughness:0.9}));
+      addBox(length+0.2,0.12,width+0.2,0,depth+0.06,0,darkMat);
+    } else {
+      addBox(length,0.12,width,0,-0.06,0,darkMat);
+      addBox(length,depth,width,0,-depth/2,0,new THREE.MeshStandardMaterial({color:0x725b40,roughness:1}));
+      for(let x=-length/2;x<=length/2;x+=Math.max(0.4,length/8)) addBox(0.025,depth,0.025,x,-depth/2,0,goldMat,false);
+    }
   } else {
     addBox(length, height, 0.18, 0, height/2, 0, wallMat);
     const count = Math.max(2, Math.round(length / 0.6));
