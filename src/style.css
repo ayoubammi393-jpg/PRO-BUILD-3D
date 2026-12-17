@@ -493,3 +493,13 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
 .pb-card-icon{width:42px;height:42px;display:grid;place-items:center;border:1px solid #d6ad5540;border-radius:11px;background:#d6ad5512}
 @media(max-width:700px){.pb-hero{display:block;padding:21px 17px}.pb-hero-visual{width:100%;min-width:0;height:205px;margin-top:18px}.pb-hero-mark{display:none}}
 @media(min-width:1200px){.pb-main{padding:36px 42px}.pb-hero{min-height:270px}.pb-hero-visual{height:245px}}
+
+/* Illustrated construction trades gallery */
+.pb-services-intro{color:var(--muted);font-size:12px;margin:-7px 0 15px}
+.pb-service-gallery{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}
+.pb-service-tile{padding:0;overflow:hidden;text-align:right;border:1px solid #51452f;border-radius:12px;background:linear-gradient(145deg,#211e18,#171717);color:#f3e5c3;transition:transform .2s,border-color .2s,box-shadow .2s}
+.pb-service-tile:hover{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 8px 22px #d6ad5518}
+.pb-service-tile img{display:block;width:100%;height:118px;object-fit:cover;background:#25221c}
+.pb-service-tile span{display:block;padding:10px 11px;font-size:12px;font-weight:700;min-height:43px}
+@media(max-width:950px){.pb-service-gallery{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.pb-service-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.pb-service-tile img{height:100px}.pb-service-tile span{font-size:11px;padding:8px}}
