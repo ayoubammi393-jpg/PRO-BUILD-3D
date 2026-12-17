@@ -2,6 +2,10 @@ import * as THREE from 'three';
 
 let active = null;
 
+export function updateSelectedConstructionObject(patch = {}) {
+  if (active?.updateSelected) active.updateSelected(patch);
+}
+
 const finishes = {
   plaster: 0xd8d2c6,
   concrete: 0x888783,
@@ -363,15 +367,54 @@ export function initConstructionScene(host, config = {}) {
   floor.receiveShadow = true;
   scene.add(floor);
 
-  let dragging = false, lastX = 0, lastY = 0;
-  const down = e => { dragging = true; lastX = e.clientX; lastY = e.clientY; renderer.domElement.setPointerCapture?.(e.pointerId); };
+  let dragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
+  let selectedMesh = null;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  const selectionBox = new THREE.BoxHelper(new THREE.Mesh(new THREE.BoxGeometry(0.01,0.01,0.01)), 0xffd36b);
+  selectionBox.visible = false;
+  scene.add(selectionBox);
+  const describeSelection = mesh => {
+    if (!mesh) { config.onSelect?.(null); return; }
+    mesh.geometry?.computeBoundingBox?.();
+    const box = mesh.geometry?.boundingBox;
+    const size = box ? box.getSize(new THREE.Vector3()) : new THREE.Vector3(1,1,1);
+    mesh.userData.editorBaseSize = { x:size.x, y:size.y, z:size.z };
+    config.onSelect?.({
+      name: mesh.name || 'عنصر من المجسّم',
+      width: size.x * mesh.scale.x, height: size.y * mesh.scale.y, depth: size.z * mesh.scale.z,
+      x: mesh.position.x, y: mesh.position.y, z: mesh.position.z
+    });
+  };
+  const down = e => {
+    dragging = true; lastX = downX = e.clientX; lastY = downY = e.clientY;
+    renderer.domElement.setPointerCapture?.(e.pointerId);
+  };
   const move = e => {
     if (!dragging) return;
-    theta -= (e.clientX - lastX) * 0.008;
-    phi = Math.max(0.25, Math.min(1.48, phi + (e.clientY - lastY) * 0.008));
-    lastX = e.clientX; lastY = e.clientY; updateCamera();
+    const dx = e.clientX - lastX, dy = e.clientY - lastY;
+    if (Math.hypot(e.clientX-downX,e.clientY-downY) > 5) {
+      theta -= dx * 0.008;
+      phi = Math.max(0.25, Math.min(1.48, phi + dy * 0.008));
+      updateCamera();
+    }
+    lastX = e.clientX; lastY = e.clientY;
   };
-  const up = () => { dragging = false; };
+  const up = e => {
+    if (!dragging) return;
+    dragging = false;
+    if (Math.hypot(e.clientX-downX,e.clientY-downY) > 6) return;
+    const rect = renderer.domElement.getBoundingClientRect();
+    pointer.x = ((e.clientX-rect.left)/rect.width)*2-1;
+    pointer.y = -((e.clientY-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(pointer,camera);
+    const candidates = group.children.filter(obj => obj.isMesh && obj.visible);
+    const hit = raycaster.intersectObjects(candidates,false)[0]?.object || null;
+    selectedMesh = hit;
+    selectionBox.visible = !!hit;
+    if (hit) selectionBox.setFromObject(hit);
+    describeSelection(hit);
+  };
   const wheel = e => { e.preventDefault(); radius = Math.max(2, Math.min(55, radius + e.deltaY * 0.012)); updateCamera(); };
   renderer.domElement.addEventListener('pointerdown', down);
   renderer.domElement.addEventListener('pointermove', move);
@@ -401,6 +444,22 @@ export function initConstructionScene(host, config = {}) {
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   active = {
+    updateSelected(patch = {}) {
+      if (!selectedMesh) return;
+      const base = selectedMesh.userData.editorBaseSize;
+      if (base) {
+        const pairs = [['width','x'],['height','y'],['depth','z']];
+        pairs.forEach(([key,axis]) => {
+          const value = Number(patch[key]);
+          if (Number.isFinite(value) && value > 0.01 && base[axis] > 0) selectedMesh.scale[axis] = value / base[axis];
+        });
+      }
+      ['x','y','z'].forEach(axis => {
+        const value = Number(patch[axis]);
+        if (Number.isFinite(value)) selectedMesh.position[axis] = value;
+      });
+      selectionBox.setFromObject(selectedMesh);
+    },
     dispose() {
       cancelAnimationFrame(frame);
       observer.disconnect();
