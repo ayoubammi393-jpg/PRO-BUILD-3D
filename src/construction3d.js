@@ -10,6 +10,64 @@ const finishes = {
   ba13: 0xe4e0d5
 };
 
+function makeFinishTexture(kind) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  const palettes = {
+    plaster: ['#d7d2c7', '#cfc9bd'], concrete: ['#85837f', '#777570'],
+    tile: ['#c5beb1', '#b7afa2'], wood: ['#93643e', '#75492c'],
+    ba13: ['#e6e2d8', '#d9d4ca']
+  };
+  const colors = palettes[kind] || palettes.plaster;
+  ctx.fillStyle = colors[0];
+  ctx.fillRect(0, 0, 512, 512);
+  if (kind === 'tile') {
+    const size = 128;
+    for (let y = 0; y < 512; y += size) for (let x = 0; x < 512; x += size) {
+      ctx.fillStyle = ((x + y) / size) % 2 ? '#c9c2b6' : '#bdb5a8';
+      ctx.fillRect(x + 3, y + 3, size - 6, size - 6);
+      ctx.strokeStyle = '#77736d';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(x + 2, y + 2, size - 4, size - 4);
+      ctx.strokeStyle = '#eee9df';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 7, y + 7, size - 14, size - 14);
+    }
+  } else if (kind === 'wood') {
+    for (let y = 0; y < 512; y += 4) {
+      ctx.strokeStyle = y % 28 < 4 ? '#5d3925' : (y % 16 < 4 ? '#b17b4c' : '#825333');
+      ctx.lineWidth = y % 28 < 4 ? 2 : 1;
+      ctx.beginPath(); ctx.moveTo(0, y);
+      ctx.bezierCurveTo(150, y - 4, 330, y + 5, 512, y - 2); ctx.stroke();
+    }
+    for (let x = 95; x < 512; x += 190) {
+      ctx.strokeStyle = '#5e3d29'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.ellipse(x, 170, 25, 8, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+  } else if (kind === 'ba13') {
+    ctx.strokeStyle = '#b8b2a8'; ctx.lineWidth = 2;
+    ctx.strokeRect(4, 4, 504, 504);
+    ctx.strokeStyle = '#f5f1e9'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(256, 0); ctx.lineTo(256, 512); ctx.stroke();
+  }
+  let seed = kind.length * 8191;
+  for (let i = 0; i < 14000; i++) {
+    seed = (seed * 16807) % 2147483647;
+    const x = seed % 512;
+    seed = (seed * 16807) % 2147483647;
+    const y = seed % 512;
+    ctx.fillStyle = i % 3 ? 'rgba(30,25,20,0.035)' : 'rgba(255,255,255,0.07)';
+    ctx.fillRect(x, y, 1 + (i % 3), 1 + (i % 2));
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+  texture.repeat.set(2, 2);
+  return texture;
+}
+
 export function initConstructionScene(host, config = {}) {
   if (!host) return;
   if (active?.dispose) active.dispose();
@@ -64,8 +122,9 @@ export function initConstructionScene(host, config = {}) {
   fill.position.set(3, height + 1, -2);
   scene.add(fill);
 
-  const floorMat = new THREE.MeshStandardMaterial({ color: finish === 'tile' ? finishes.tile : 0xaaa397, roughness: 0.78 });
-  const wallMat = new THREE.MeshStandardMaterial({ color: finishes[finish], roughness: finish === 'tile' ? 0.35 : 0.88 });
+  const finishMap = makeFinishTexture(finish);
+  const floorMat = new THREE.MeshStandardMaterial({ color: finish === 'tile' ? 0xffffff : 0xaaa397, map: finishMap, roughness: 0.78 });
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: finishMap, roughness: finish === 'tile' ? 0.35 : 0.88 });
   const darkMat = new THREE.MeshStandardMaterial({ color: 0x34363b, roughness: 0.9 });
   const goldMat = new THREE.MeshStandardMaterial({ color: 0xcaa34f, metalness: 0.62, roughness: 0.3 });
   const group = new THREE.Group();
