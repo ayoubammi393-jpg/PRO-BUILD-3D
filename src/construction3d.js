@@ -165,7 +165,7 @@ export function initConstructionScene(host, config = {}) {
     if (ceilingMeshes.length) ceilingMeshes.forEach(m => { m.visible = !m.visible; });
   };
   // Tag the top ceiling slab and suspended grid so the user can inspect the room.
-  if (type === 'room') group.children.slice(-1).forEach(m => { m.userData.ceilingPart = true; });
+  if (type === 'room') group.children.forEach(m => { if (m.position.y > height - 0.28) m.userData.ceilingPart = true; });
   const resetListener = () => reset();
   const ceilingListener = () => toggleCeiling();
   document.addEventListener('pb3d:reset', resetListener);
