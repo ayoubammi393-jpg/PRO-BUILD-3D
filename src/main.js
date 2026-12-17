@@ -933,4 +933,137 @@ function printDocument(doc) {
   w.document.close();
 }
 
+
+function calculateConstruction(form) {
+  const value = name => Math.max(0, Number(form.elements.namedItem(name)?.value) || 0);
+  const type = form.elements.namedItem('type')?.value || 'ba13_ceiling';
+  const length=value('length'), width=value('width'), area=length*width;
+  const thickness=value('thickness')/100, depth=value('depth');
+  let quantity=area, unit='م²', details=[];
+  const round=(n,d=2)=>Number(n.toFixed(d));
+  if (['concrete','screed'].includes(type)) {
+    quantity=area*thickness; unit='م³'; details.push('حجم الخرسانة/التسوية');
+  } else if (['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type)) {
+    quantity=area*depth; unit='م³'; details.push(type==='excavation'?'حجم الحفر':'حجم الخرسانة');
+  } else if (type==='tiles') {
+    const tileArea=value('tileArea')||0.36;
+    quantity=Math.ceil(area/tileArea); unit='بلاطة'; details.push('مساحة التغطية: '+round(quantity*tileArea)+' م²');
+  } else if (['paint','facade'].includes(type)) {
+    const coverage=value('coverage')||10, coats=Math.max(1,value('coats')||2);
+    quantity=area*coats/coverage; unit='لتر'; details.push('عدد الطبقات: '+coats+' · التغطية: '+round(area*coats)+' م²');
+  } else if (['brick_wall','block_wall'].includes(type)) {
+    quantity=area*(value('unitsPerM2')||25); unit='قطعة'; details.push('مساحة الجدار: '+round(area)+' م²');
+  } else if (['plaster','insulation'].includes(type)) {
+    quantity=area*(value('consumption')||12); unit='كغ'; details.push('مساحة التغطية: '+round(area)+' م²');
+  } else if (type==='reinforcement') {
+    const diameter=value('diameter')||12, bars=value('barCount')||10;
+    quantity=length*bars*(diameter*diameter/162); unit='كغ'; details.push('الطول الإجمالي للقضبان: '+round(length*bars)+' م');
+  } else if (['electrical','plumbing'].includes(type)) {
+    quantity=area*(value('linearRate')||2); unit='م طولي'; details.push('المساحة المرجعية: '+round(area)+' م²');
+  } else if (type.startsWith('ba13_')) {
+    quantity=type==='ba13_ceiling'||type==='ba13_double'?Math.ceil(area/2.88)* (type==='ba13_double'?2:1):Math.ceil(area/2.88);
+    unit='لوح BA13'; details.push('المساحة: '+round(area)+' م² · اللوح القياسي محسوب على 2.88 م²');
+  }
+  const unitPrice=value('unitPrice'), total=quantity*unitPrice;
+  const output=document.querySelector('#calcOutput');
+  if(output) output.innerHTML='<div class="pb-result"><h3>نتيجة الحساب</h3><div class="pb-result-grid"><div><small>الكمية التقديرية</small><strong>'+round(quantity,2).toLocaleString('fr-FR')+' '+unit+'</strong></div><div><small>المساحة</small><strong>'+round(area,2)+' م²</strong></div><div><small>السعر الإجمالي</small><strong>'+money(total)+'</strong></div></div><p>'+details.join(' · ')+'</p><small>النتيجة تقديرية حسب القياسات والمدخلات؛ لا تضاف نسبة هدر تلقائياً.</small></div>';
+  calcResult=output?.innerHTML||null;
+  output?.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+document.addEventListener('click', event => {
+  const button=event.target.closest('button');
+  if(!button) return;
+  if(button.dataset.page){page=button.dataset.page;render();return;}
+  if(button.dataset.work){selectedWork=button.dataset.work;page='work';render();return;}
+  if(button.dataset.workJump){
+    const target=button.dataset.workJump==='model'?'#workConstruction3d':'#calcForm';
+    document.querySelector(target)?.scrollIntoView({behavior:'smooth',block:'start'});return;
+  }
+  if(button.dataset.delete){
+    const key=button.dataset.delete, recordId=Number(button.dataset.id);
+    if(!Array.isArray(data[key])) return;
+    data[key]=data[key].filter(item=>Number(item.id)!==recordId);save();render();notify('تم الحذف');return;
+  }
+  if(button.dataset.editMaterial){
+    const item=data.materials.find(x=>Number(x.id)===Number(button.dataset.editMaterial));
+    if(!item)return;
+    const next=prompt('أدخل السعر الجديد بالدينار',String(item.price));
+    if(next===null)return;
+    const price=Number(next);if(!Number.isFinite(price)||price<0)return notify('أدخل سعراً صحيحاً');
+    item.price=price;save();render();notify('تم تحديث السعر');return;
+  }
+  if(button.dataset.print){
+    const docItem=data.documents.find(x=>Number(x.id)===Number(button.dataset.print));
+    if(docItem)printDocument(docItem);return;
+  }
+  if(button.id==='menuBtn'){document.querySelector('#sidebar')?.classList.toggle('open');return;}
+  if(button.id==='sceneReset'){document.dispatchEvent(new Event('pb3d:reset'));return;}
+  if(button.id==='sceneCeiling'){document.dispatchEvent(new Event('pb3d:toggle-ceiling'));return;}
+  if(button.id==='drawModeBtn'){design.mode='draw';design.isDrawing=false;notify('وضع الرسم: ارسم حدود الغرفة بإصبعك');drawFootprintCanvas();return;}
+  if(button.id==='selectModeBtn'){design.mode='edit';design.isDrawing=false;notify('وضع التعديل: اسحب نقاط الزوايا أو اختر ضلعاً');drawFootprintCanvas();return;}
+  if(button.id==='undoFootprintBtn'){if(design.outline?.length){design.outline.pop();design.isDrawing=design.mode==='draw';drawFootprintCanvas();updateDesignPreview();}return;}
+  if(button.id==='finishFootprintBtn'){commitFootprint();return;}
+  if(button.id==='clearFootprintBtn'){design.outline=[];design.isDrawing=false;design.selectedEdge=-1;drawFootprintCanvas();updateDesignPreview();return;}
+  if(button.id==='applyEdgeLengthBtn'){
+    const pts=design.outline||[],i=design.selectedEdge;
+    const wanted=Number(document.querySelector('#edgeLengthInput')?.value);
+    if(i<0||!pts.length)return notify('اختر ضلعاً أولاً من وضع التعديل');
+    if(!Number.isFinite(wanted)||wanted<0.2)return notify('أدخل طولاً صحيحاً');
+    const a=pts[i],b=pts[(i+1)%pts.length],dx=b.x-a.x,dz=b.z-a.z,current=Math.hypot(dx,dz)||1;
+    const next={x:a.x+dx/current*wanted,z:a.z+dz/current*wanted};
+    if((i+1)%pts.length===0) pts[0]=next; else pts[i+1]=next;
+    drawFootprintCanvas();updateDesignPreview();return;
+  }
+  if(button.id==='exportBtn'){exportBackup();return;}
+});
+
+document.addEventListener('submit', async event => {
+  const form=event.target;
+  if(!form.matches('#calcForm,#projectForm,#personForm,#materialForm,#documentForm,#authForm'))return;
+  event.preventDefault();
+  if(form.id==='calcForm'){calculateConstruction(form);return;}
+  if(form.id==='authForm'){
+    const fields=new FormData(form),email=String(fields.get('email')||'').trim(),password=String(fields.get('password')||''),mode=fields.get('mode');
+    const submit=form.querySelector('[type="submit"]');if(submit)submit.disabled=true;
+    try{
+      if(mode==='signup')await createUserWithEmailAndPassword(auth,email,password);
+      else await signInWithEmailAndPassword(auth,email,password);
+      notify('تم تسجيل الدخول بنجاح');
+    }catch(error){
+      console.error('Authentication failed:',error);
+      const messages={ 'auth/invalid-credential':'البريد الإلكتروني أو كلمة المرور غير صحيحة','auth/email-already-in-use':'هذا البريد مسجل مسبقاً','auth/weak-password':'كلمة المرور يجب أن تكون 6 أحرف على الأقل','auth/invalid-email':'صيغة البريد الإلكتروني غير صحيحة','auth/network-request-failed':'تحقق من اتصال الإنترنت'};
+      notify(messages[error.code]||'تعذر تسجيل الدخول: '+(error.code||'خطأ غير معروف'));
+      if(submit)submit.disabled=false;
+    }return;
+  }
+  const fields=new FormData(form),get=name=>String(fields.get(name)||'').trim();
+  if(form.id==='projectForm'){
+    data.projects.push({id:id(),name:get('name'),location:get('location'),area:Number(get('area'))||0});
+  }else if(form.id==='personForm'){
+    const key=form.dataset.kind==='workers'?'workers':'clients';
+    data[key].push({id:id(),name:get('name'),phone:get('phone'),extra:get('extra')});
+  }else if(form.id==='materialForm'){
+    data.materials.push({id:id(),name:get('name'),unit:get('unit'),price:Number(get('price'))||0});
+  }else if(form.id==='documentForm'){
+    const quantity=Number(get('quantity'))||0,price=Number(get('price'))||0;
+    data.documents.push({id:id(),type:get('type'),client:get('client'),description:get('description'),quantity,price,total:quantity*price,date:new Date().toLocaleDateString('fr-DZ')});
+  }
+  save();render();notify('تم الحفظ بنجاح');
+});
+
+document.addEventListener('change', event => {
+  if(event.target.id==='languageSelect'){
+    data.settings.language=event.target.value;save();render();return;
+  }
+  if(event.target.id==='cloudSignOut')return;
+});
+
+document.addEventListener('click', async event => {
+  if(event.target.closest('#cloudSignOut')){
+    try{await signOut(auth);notify('تم تسجيل الخروج');}
+    catch(error){console.error(error);notify('تعذر تسجيل الخروج');}
+  }
+});
+
 render();
