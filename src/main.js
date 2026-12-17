@@ -683,6 +683,18 @@ document.addEventListener('change', event => {
 });
 
 document.addEventListener('click', event => {
+  const jumpButton = event.target.closest('[data-work-jump]');
+  if (jumpButton) {
+    const target = jumpButton.dataset.workJump === 'model'
+      ? document.querySelector('#workConstruction3d')
+      : document.querySelector('#calcForm');
+    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (jumpButton.dataset.workJump === 'calculator') {
+      const firstField = document.querySelector('#calcForm [name="length"]');
+      firstField?.focus({ preventScroll: true });
+    }
+    return;
+  }
   const workButton = event.target.closest('[data-work]');
   if (workButton) {
     selectedWork = workButton.dataset.work;
