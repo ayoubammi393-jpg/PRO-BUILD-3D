@@ -598,3 +598,13 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
 .pb-trade-tool strong{font-size:12px;line-height:1.6}
 .pb-trade-tool small{color:#b9a16c;font-size:10px;margin-top:auto}
 @media(max-width:650px){.pb-trade-hero{min-height:245px}.pb-trade-hero-copy{padding:22px 17px}.pb-trade-shade{background:linear-gradient(0deg,rgba(12,12,12,.96),rgba(12,12,12,.55))}.pb-trade-tool-grid{grid-template-columns:1fr}.pb-trade-tool{min-height:85px}.pb-trade-section-title>span{display:none}}
+
+/* Direct 3D object editor */
+.pb-model-editor{margin-top:14px;padding:16px;border:1px solid #80632d;border-radius:12px;background:linear-gradient(145deg,#211c12,#151515)}
+.pb-model-editor[hidden]{display:none!important}
+.pb-model-editor-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px;color:#f1d28c}
+.pb-model-editor-head span{font-size:11px;color:#c5b48e}
+.pb-model-editor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pb-model-editor-grid label{font-size:11px}
+.pb-model-editor-grid input{min-height:42px;text-align:center;font-variant-numeric:tabular-nums}
+@media(max-width:650px){.pb-model-editor{padding:12px}.pb-model-editor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pb-model-editor-head{align-items:flex-start;flex-direction:column}}
