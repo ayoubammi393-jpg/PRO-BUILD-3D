@@ -599,9 +599,19 @@ function render() {
   if (page === 'calculator' || page === 'work') updateCalculatorFields(document.querySelector('#calcForm [name="type"]')?.value || selectedWork || 'ba13_ceiling');
   if (page === 'work') {
     const type = selectedWork || 'ba13_ceiling';
-    const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor' : type === 'ba13_wall' || type === 'brick_wall' || type === 'block_wall' || type === 'paint' || type === 'plaster' ? 'wall' : 'room';
-    const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13' : type.includes('concrete') || type === 'excavation' ? 'concrete' : type === 'paint' ? 'plaster' : 'plaster';
-    initConstructionScene(document.querySelector('#workConstructionCanvas'), { length: 5, width: 4, height: 3, type: sceneType, finish, angle: 90 });
+    const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor'
+      : ['brick_wall','block_wall'].includes(type) ? 'masonry'
+      : type === 'reinforcement' ? 'rebar'
+      : ['electrical','plumbing'].includes(type) ? type
+      : type === 'footing_concrete' ? 'footing'
+      : type === 'column_concrete' ? 'column'
+      : type === 'beam_concrete' ? 'beam'
+      : type === 'excavation' ? 'excavation'
+      : ['ba13_wall','paint','plaster'].includes(type) ? 'wall' : 'room';
+    const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13'
+      : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
+    const modelHeight = ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 0.5 : 3;
+    initConstructionScene(document.querySelector('#workConstructionCanvas'), { length: 5, width: 4, height: modelHeight, type: sceneType, finish, angle: 90 });
     updateWorkModelDimensions();
   }
   if (page === 'design') updateDesignPreview();
@@ -636,8 +646,17 @@ document.addEventListener('input', event => {
       workModelTimer = setTimeout(() => {
         const form = document.querySelector('#calcForm');
         const type = selectedWork || 'ba13_ceiling';
-        const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor' : ['ba13_wall','brick_wall','block_wall','paint','plaster'].includes(type) ? 'wall' : 'room';
-        const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13' : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
+        const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor'
+          : ['brick_wall','block_wall'].includes(type) ? 'masonry'
+          : type === 'reinforcement' ? 'rebar'
+          : ['electrical','plumbing'].includes(type) ? type
+          : type === 'footing_concrete' ? 'footing'
+          : type === 'column_concrete' ? 'column'
+          : type === 'beam_concrete' ? 'beam'
+          : type === 'excavation' ? 'excavation'
+          : ['ba13_wall','paint','plaster'].includes(type) ? 'wall' : 'room';
+        const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13'
+          : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
         initConstructionScene(document.querySelector('#workConstructionCanvas'), {
           length: Math.max(1, Math.min(30, Number(form.elements.namedItem('length')?.value) || 5)),
           width: Math.max(1, Math.min(30, Number(form.elements.namedItem('width')?.value) || 4)),
