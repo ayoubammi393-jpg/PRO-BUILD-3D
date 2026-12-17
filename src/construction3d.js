@@ -146,10 +146,14 @@ export function initConstructionScene(host, config = {}) {
   };
 
   if (type === 'room' || type === 'floor') {
-    const outline = Array.isArray(config.outline) && config.outline.length >= 3
+    let outline = Array.isArray(config.outline) && config.outline.length >= 3
       ? config.outline.map(p => ({ x: Number(p.x), z: Number(p.z) })).filter(p => Number.isFinite(p.x) && Number.isFinite(p.z)).slice(0, 32)
       : null;
     if (outline && outline.length >= 3) {
+      const minX = Math.min(...outline.map(p => p.x)), maxX = Math.max(...outline.map(p => p.x));
+      const minZ = Math.min(...outline.map(p => p.z)), maxZ = Math.max(...outline.map(p => p.z));
+      const centerX = (minX + maxX) / 2, centerZ = (minZ + maxZ) / 2;
+      outline = outline.map(p => ({ x: p.x - centerX, z: p.z - centerZ }));
       const shape = new THREE.Shape();
       shape.moveTo(outline[0].x, outline[0].z);
       outline.slice(1).forEach(p => shape.lineTo(p.x, p.z));
