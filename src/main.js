@@ -653,6 +653,7 @@ function commitFootprint() {
   notify('تم تحويل الرسم إلى مجسم ثلاثي الأبعاد');
 }
 function designPage() {
+  if (!design.outline) design.outline = makeFootprint('rectangle', design.length, design.width);
   return `
     ${heading('التصميم ثلاثي الأبعاد', 'ارسم مخطط غرفتك بإصبعك ثم حوّله مباشرة إلى مجسم قابل للتعديل.')}
     <section class="pb-panel pb-drawing-panel">
