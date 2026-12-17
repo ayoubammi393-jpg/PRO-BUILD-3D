@@ -641,7 +641,9 @@ document.addEventListener('input', event => {
         initConstructionScene(document.querySelector('#workConstructionCanvas'), {
           length: Math.max(1, Math.min(30, Number(form.elements.namedItem('length')?.value) || 5)),
           width: Math.max(1, Math.min(30, Number(form.elements.namedItem('width')?.value) || 4)),
-          height: Math.max(2, Math.min(8, Number(form.elements.namedItem('depth')?.value) || 3)),
+          height: ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type)
+            ? Math.max(0.2, Math.min(8, Number(form.elements.namedItem('depth')?.value) || 0.5))
+            : 3,
           type: sceneType, finish
         });
       }, 320);
