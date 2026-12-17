@@ -348,7 +348,9 @@ function calculatorPage(workType = null) {
   if (!workType) return content;
   const labels = { excavation:'الحفر والردم', footing_concrete:'الأساسات والخرسانة', reinforcement:'الحديد والتسليح', brick_wall:'البناء بالطوب والحجر', column_concrete:'الأعمدة والجسور والسلالم', ba13_ceiling:'البلاكو والأسقف', plaster:'التلييس واللياسة', ba13_wall:'الجبس والديكور', insulation:'العزل المائي والحراري', tiles:'السيراميك والرخام', paint:'الطلاء والدهان', electrical:'الكهرباء والإنارة', plumbing:'السباكة والصرف الصحي', openings:'الأبواب والنوافذ والألمنيوم', facade:'الواجهات الخارجية', hvac:'التدفئة والتكييف' };
   const title = labels[workType] || 'حساب العمل';
-  return content.replace(/<select name="type">[\s\S]*?<\\/select>/, '<select name="type"><option value="' + workType + '" selected>' + title + '</option></select>').replace("حاسبة أشغال البناء", "حساب " + title);
+  const selectStart = content.indexOf('<select name="type">');
+  const selectEnd = content.indexOf('</select>', selectStart) + '</select>'.length;
+  return (content.slice(0, selectStart) + '<select name="type"><option value="' + workType + '" selected>' + title + '</option></select>' + content.slice(selectEnd)).replace("حاسبة أشغال البناء", "حساب " + title);
 }
 
 let selectedWork = null;
