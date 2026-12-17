@@ -8,12 +8,19 @@ const initial = {
   clients: [],
   workers: [],
   materials: [
-    { id: 1, name: 'لوح BA13', unit: 'لوح', price: 850 },
-    { id: 2, name: 'سكة معدنية', unit: 'قطعة', price: 250 },
-    { id: 3, name: 'قضيب معدني', unit: 'قطعة', price: 300 },
-    { id: 4, name: 'براغي', unit: 'علبة', price: 450 },
-    { id: 5, name: 'معجون', unit: 'كغ', price: 120 },
-    { id: 6, name: 'شريط فواصل', unit: 'لفة', price: 180 }
+    { id: 1, name: 'الإسمنت', unit: 'كيس 50 كغ', price: 750 },
+    { id: 2, name: 'الرمل', unit: 'م³', price: 2500 },
+    { id: 3, name: 'الحصى', unit: 'م³', price: 3000 },
+    { id: 4, name: 'الآجر', unit: 'قطعة', price: 35 },
+    { id: 5, name: 'البلوك', unit: 'قطعة', price: 90 },
+    { id: 6, name: 'حديد التسليح', unit: 'كغ', price: 150 },
+    { id: 7, name: 'بلاط الأرضيات', unit: 'م²', price: 1800 },
+    { id: 8, name: 'طلاء داخلي', unit: 'لتر', price: 650 },
+    { id: 9, name: 'لوح BA13', unit: 'لوح', price: 850 },
+    { id: 10, name: 'سكة معدنية', unit: 'قطعة', price: 250 },
+    { id: 11, name: 'قضيب معدني', unit: 'قطعة', price: 300 },
+    { id: 12, name: 'معجون', unit: 'كغ', price: 120 },
+    { id: 13, name: 'مادة عزل', unit: 'م²', price: 900 }
   ],
   documents: [],
   settings: { language: 'ar', currency: 'DZD' }
