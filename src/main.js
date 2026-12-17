@@ -1,6 +1,23 @@
 
 import './style.css';
 import { initConstructionScene } from './construction3d.js';
+import { initializeApp } from 'firebase/app';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
+
+const firebaseConfig = {
+  apiKey: 'AIzaSyBytsMEYsQGL8B1mH8RbvmEG8JgMhBkI2A',
+  authDomain: 'pro-build-3d-bca21.firebaseapp.com',
+  projectId: 'pro-build-3d-bca21',
+  storageBucket: 'pro-build-3d-bca21.firebasestorage.app',
+  messagingSenderId: '929502066682',
+  appId: '1:929502066682:android:49afc171b4ed8bd50a9643'
+};
+const firebaseApp = initializeApp(firebaseConfig);
+const auth = getAuth(firebaseApp);
+const cloudDb = getFirestore(firebaseApp);
+let currentUser = null;
+let cloudReady = false;
 
 const KEY = 'pro-build-3d-data-v1';
 
@@ -41,7 +58,43 @@ let toastTimer;
 
 function save() {
   localStorage.setItem(KEY, JSON.stringify(data));
+  if (currentUser && cloudReady) {
+    setDoc(doc(cloudDb, 'users', currentUser.uid, 'appData', 'main'), {
+      data,
+      updatedAt: serverTimestamp()
+    }).catch(error => {
+      console.error('Cloud save failed:', error);
+      notify('تعذر حفظ البيانات في السحابة؛ بياناتك المحلية محفوظة');
+    });
+  }
 }
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+  cloudReady = false;
+  if (user) {
+    try {
+      const ref = doc(cloudDb, 'users', user.uid, 'appData', 'main');
+      const snapshot = await getDoc(ref);
+      if (snapshot.exists() && snapshot.data()?.data) {
+        const remote = snapshot.data().data;
+        const keys = ['projects', 'clients', 'workers', 'materials', 'documents'];
+        if (keys.every(key => Array.isArray(remote[key]))) {
+          data = { ...initial, ...remote, settings: { ...initial.settings, ...(remote.settings || {}) } };
+          localStorage.setItem(KEY, JSON.stringify(data));
+        }
+      } else {
+        await setDoc(ref, { data, updatedAt: serverTimestamp() });
+      }
+      cloudReady = true;
+      notify('تم ربط الحساب ومزامنة البيانات');
+    } catch (error) {
+      console.error('Cloud sync failed:', error);
+      notify('تعذر الاتصال بالسحابة؛ يمكنك استعمال التطبيق محلياً');
+    }
+  }
+  render();
+});
 
 function id() {
   return Date.now() + Math.floor(Math.random() * 1000);
@@ -295,6 +348,11 @@ function settingsPage() {
   return `
     ${heading('الإعدادات', 'إعدادات التطبيق واللغة.')}
     <div class="pb-panel">
+      <h3>الحساب والمزامنة السحابية</h3>
+      ${currentUser
+        ? '<p>الحساب المتصل: <strong>' + esc(currentUser.email || 'حساب المستخدم') + '</strong></p><p class="pb-note">تُحفظ تغييراتك تلقائياً في حسابك السحابي عند توفر الإنترنت.</p><button class="pb-danger" id="cloudSignOut" type="button">تسجيل الخروج</button>'
+        : '<p>أنشئ حساباً أو سجّل الدخول لحفظ بيانات المشاريع والمواد والوثائق في السحابة.</p><form id="authForm" class="pb-form-grid"><label>البريد الإلكتروني<input name="email" type="email" autocomplete="email" required placeholder="name@example.com"></label><label>كلمة المرور<input name="password" type="password" minlength="6" autocomplete="current-password" required placeholder="6 أحرف على الأقل"></label><label>العملية<select name="mode"><option value="login">تسجيل الدخول</option><option value="signup">إنشاء حساب جديد</option></select></label><button class="pb-button" type="submit">متابعة</button></form>'}
+      <hr>
       <label>لغة الواجهة
         <select id="languageSelect">
           <option value="ar" ${data.settings.language === 'ar' ? 'selected' : ''}>العربية</option>
@@ -383,6 +441,10 @@ document.addEventListener('click', event => {
     return;
   }
 
+  if (event.target.closest('#cloudSignOut')) {
+    signOut(auth).then(() => notify('تم تسجيل الخروج')).catch(() => notify('تعذر تسجيل الخروج'));
+    return;
+  }
   if (event.target.closest('#exportBtn')) exportBackup();
   if (event.target.closest('#sceneReset')) document.dispatchEvent(new CustomEvent('pb3d:reset'));
   if (event.target.closest('#sceneCeiling')) document.dispatchEvent(new CustomEvent('pb3d:toggle-ceiling'));
@@ -392,6 +454,26 @@ document.addEventListener('submit', event => {
   event.preventDefault();
   const form = event.target;
   const fd = new FormData(form);
+
+  if (form.id === 'authForm') {
+    const email = String(fd.get('email') || '').trim();
+    const password = String(fd.get('password') || '');
+    const mode = fd.get('mode');
+    try {
+      if (mode === 'signup') await createUserWithEmailAndPassword(auth, email, password);
+      else await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+      const messages = {
+        'auth/email-already-in-use': 'هذا البريد مسجل مسبقاً. اختر تسجيل الدخول.',
+        'auth/invalid-email': 'البريد الإلكتروني غير صحيح.',
+        'auth/weak-password': 'كلمة المرور ضعيفة؛ استعمل 6 أحرف على الأقل.',
+        'auth/invalid-credential': 'البريد أو كلمة المرور غير صحيحة.',
+        'auth/network-request-failed': 'تحقق من اتصال الإنترنت وحاول مجدداً.'
+      };
+      notify(messages[error.code] || 'تعذر إكمال العملية. تحقق من إعدادات Firebase وحاول مجدداً.');
+    }
+    return;
+  }
 
   if (form.id === 'calcForm') {
     const length = Number(fd.get('length'));
