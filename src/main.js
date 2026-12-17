@@ -617,6 +617,15 @@ document.addEventListener('change', event => {
     return;
   }
   if (['sceneLength','sceneWidth','sceneHeight','sceneFinish','sceneOutline'].includes(event.target.id)) {
+    if (event.target.id === 'sceneLength' || event.target.id === 'sceneWidth') {
+      const shape = document.querySelector('#sceneShape')?.value || 'rectangle';
+      if (shape !== 'custom') {
+        const length = Number(document.querySelector('#sceneLength')?.value) || design.length;
+        const width = Number(document.querySelector('#sceneWidth')?.value) || design.width;
+        const outline = document.querySelector('#sceneOutline');
+        if (outline) outline.value = makeFootprint(shape, length, width).map(p => p.x + ',' + p.z).join('; ');
+      }
+    }
     updateDesignPreview();
     return;
   }
