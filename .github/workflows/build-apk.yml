@@ -1,3 +1,4 @@
+
 name: Build PRO BUILD 3D APK
 
 on:
@@ -11,22 +12,19 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Get source code
+      - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Set up Java
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '21'
 
-      - name: Set up Node.js
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-
-      - name: Install Android SDK
-        uses: android-actions/setup-android@v3
 
       - name: Install dependencies
         run: npm install
@@ -34,10 +32,10 @@ jobs:
       - name: Build web application
         run: npm run build
 
-      - name: Create Android project
+      - name: Add Android platform
         run: npx cap add android
 
-      - name: Sync Android project
+      - name: Sync Android
         run: npx cap sync android
 
       - name: Build APK
