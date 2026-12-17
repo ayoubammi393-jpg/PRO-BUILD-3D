@@ -4,7 +4,7 @@ const serviceImage1 = "https://www.maisonactu.fr/assets/photos/gros-oeuvre/panel
 const serviceImage2 = "https://sujeetengineering.solutions/image/finishing-works.webp";
 const serviceImage3 = "https://files.cdn-files-a.com/uploads/10965932/800_69037cc163318.png";
 const serviceImage4 = "https://contractors.net.za/_media/contrac/ceilings-drywall/pretoria-pta-east/bg.jpg";
-const serviceImage5 = "https://aecord.com/blog/foundation-types-for-houses-india";
+const serviceImage5 = "https://www.radioromania.ro/img.php?c=1&h=540&u=https%3A%2F%2Fwww.radioromania.ro%2Fuploads%2Fmodules%2Fnews%2F0%2F2026%2F3%2F21%2F163290%2Fc177-75dc20aa-17740900753619634e.jpg&w=960";
 const serviceImage6 = "https://d1aj1t8m7tqg8v.cloudfront.net/images/upload/2092/card/657df54c694a25.68909042.jpg";
 const serviceImage7 = "https://www.ndinesipho.co.za/_next/image?q=75&url=%2Fimages%2Fservice-renovation.webp&w=3840";
 const serviceImage8 = "https://static.ssb.ee/images/universal/TERVIKLIK-KATUSE-JA-FASSAADILAHENDUS-KATUSEEHITUS-KATUSEKATTE-PAIGALDUS-JA-SOOJUSTUSTOOD_00856033_m_xl.jpeg";
@@ -14,8 +14,8 @@ const serviceImage11 = "https://www.machmal38.de/uploads/subcategories/131/img_6
 const serviceImage12 = "https://www.cronista.com/resizer/v2/QKTL3QF675GPPGRBXX4OLKJQRI.jpg?auth=0e7c34dff098c2ea2e3f8d00368546d20d7c42202b57f313e17ccbcc07623ec4&height=630&quality=70&smart=true&width=1200";
 const serviceImage13 = "https://www.goafricaonline.com/uploads/media/cms/0008/12/6a143ae47add3-article-gros-second-oeuvre-ci-second.png";
 const serviceImage14 = "https://art.jsviat.edu.cn/_upload/article/images/ef/61/fb6e553a4170807a1a97eacccf50/4d183fe2-9cdc-4d47-84e4-5f30c7de5065.png";
-const serviceImage15 = "https://www.yap-btp.com/wp-content/uploads/2025/01/travaux-renovation.jpg";
-const serviceImage16 = "https://www.dmarconcrete.com/wp-content/uploads/2024/03/construction-gallery.jpg";
+const serviceImage15 = "https://www.maisonactu.fr/assets/photos/gros-oeuvre/panel-3.png";
+const serviceImage16 = "https://www.sujeetengineering.solutions/image/finishing-works.webp";
 import { initConstructionScene } from './construction3d.js';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
