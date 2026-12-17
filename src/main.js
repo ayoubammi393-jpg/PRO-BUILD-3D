@@ -312,6 +312,31 @@ function updateCalculatorFields(type) {
   });
 }
 
+const roomReferencePhotos = [
+  { url:'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85', alt:'غرفة معيشة عصرية بإضاءة طبيعية', label:'غرفة معيشة عصرية' },
+  { url:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85', alt:'تصميم داخلي لمنزل حديث', label:'تصميم داخلي حديث' },
+  { url:'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85', alt:'غرفة منزل بتشطيبات احترافية', label:'تشطيبات منزلية' }
+];
+function updateRoomPhotoPreview() {
+  const form = document.querySelector('#calcForm');
+  const gallery = document.querySelector('#roomReferenceGallery');
+  if (!form || !gallery) return;
+  const length = Number(form.elements.namedItem('length')?.value) || 0;
+  const width = Number(form.elements.namedItem('width')?.value) || 0;
+  const height = Number(form.elements.namedItem('depth')?.value) || Number(form.elements.namedItem('thickness')?.value) / 100 || 3;
+  const type = form.elements.namedItem('type')?.value || 'room';
+  const captions = { ba13_ceiling:'سقف جبس وبلاكو',ba13_wall:'جدار بلاكو',ba13_double:'جدار مزدوج',tiles:'أرضيات سيراميك ورخام',paint:'دهانات داخلية',plaster:'لياسة وتشطيب',insulation:'عزل المباني',brick_wall:'جدار آجر',block_wall:'جدار بلوك' };
+  const caption = captions[type] || 'تصميم منزل وتشطيبات';
+  gallery.querySelectorAll('.pb-room-photo').forEach((img,index) => {
+    const photo = roomReferencePhotos[index % roomReferencePhotos.length];
+    img.src = photo.url;
+    img.alt = photo.alt;
+  });
+  const title = document.querySelector('#roomPhotoTitle');
+  const meta = document.querySelector('#roomPhotoDimensions');
+  if (title) title.textContent = caption;
+  if (meta) meta.textContent = length.toFixed(2)+' م × '+width.toFixed(2)+' م · ارتفاع/عمق '+height.toFixed(2)+' م';
+}
 function calculatorPage(workType = null) {
   const content = `
     ${heading('حاسبة أشغال البناء', 'حساب كميات مختلف أشغال البناء والتشطيب دون نسبة هدر تلقائية.')}
@@ -350,13 +375,23 @@ function calculatorPage(workType = null) {
       </div>
       <button class="pb-button" type="submit">احسب الكميات</button>
     </form>
+    <section class="pb-panel pb-room-gallery-panel">
+      <div class="pb-work-model-head"><div><h3>معاينة منازل وغرف حقيقية</h3><p id="roomPhotoTitle">تصميم منزل وتشطيبات</p></div><span class="pb-model-live">PHOTO REF</span></div>
+      <div class="pb-room-gallery" id="roomReferenceGallery">
+        <figure><img class="pb-room-photo" src="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85" alt="غرفة معيشة عصرية" loading="lazy"><figcaption>غرف معيشة</figcaption></figure>
+        <figure><img class="pb-room-photo" src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85" alt="تصميم داخلي حديث" loading="lazy"><figcaption>تصميم داخلي</figcaption></figure>
+        <figure><img class="pb-room-photo" src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85" alt="تشطيبات منزلية" loading="lazy"><figcaption>تشطيبات احترافية</figcaption></figure>
+      </div>
+      <div class="pb-room-photo-meta"><span>مرجع بصري للتشطيب</span><strong id="roomPhotoDimensions">5.00 م × 4.00 م · ارتفاع/عمق 3.00 م</strong></div>
+      <p class="pb-3d-hint">هذه صور فوتوغرافية مرجعية؛ تتحدث بيانات القياس المعروضة مع إدخالاتك، ولا تمثل نموذجاً هندسياً مطابقاً للصورة.</p>
+    </section>
     <section class="pb-panel pb-work-model">
       <div class="pb-work-model-head"><div><h3>المجسّم التفاعلي للعمل</h3><p>اضغط على أي قياس في المجسّم لتعديله من لوحة الأرقام.</p></div><span class="pb-model-live">3D LIVE</span></div>
       <div class="pb-work-model-stage" id="workConstruction3d"><div class="pb-work-model-canvas" id="workConstructionCanvas"><div class="pb-3d-loading">جارٍ تجهيز المجسّم…</div></div>
-        <button type="button" class="pb-dimension-chip pb-dim-length" data-focus-field="length">الطول <b id="modelLengthValue">5.00 م</b></button>
-        <button type="button" class="pb-dimension-chip pb-dim-width" data-focus-field="width">العرض <b id="modelWidthValue">4.00 م</b></button>
-        <button type="button" class="pb-dimension-chip pb-dim-height" data-focus-field="thickness">السماكة/العمق <b id="modelDepthValue">0.50 م</b></button>
-        <button type="button" class="pb-dimension-chip pb-dim-angle" data-focus-field="angle">الزاوية <b id="modelAngleChip">90°</b></button>
+        <button type="button" class="pb-dimension-chip pb-dim-length" data-focus-field="length"><span class="pb-dimension-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 16h22M5 12v8M27 12v8M10 13l-3 3 3 3M22 13l3 3-3 3"/></svg></span><span>الطول<b id="modelLengthValue">5.00 م</b></span></button>
+        <button type="button" class="pb-dimension-chip pb-dim-width" data-focus-field="width"><span class="pb-dimension-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 5v22M12 5h8M12 27h8M13 10l3-3 3 3M13 22l3 3 3-3"/></svg></span><span>العرض<b id="modelWidthValue">4.00 م</b></span></button>
+        <button type="button" class="pb-dimension-chip pb-dim-height" data-focus-field="thickness"><span class="pb-dimension-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 23 16 7l11 16H5Z"/><path d="M16 7v16M12 19h8"/></svg></span><span>السماكة/العمق<b id="modelDepthValue">0.50 م</b></span></button>
+        <button type="button" class="pb-dimension-chip pb-dim-angle" data-focus-field="angle"><span class="pb-dimension-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 25V7M6 25h20M6 25a19 19 0 0 0 19-19"/></svg></span><span>الزاوية<b id="modelAngleChip">90°</b></span></button>
       </div>
       <div class="pb-model-editor" id="selectedObjectEditor" hidden>
         <div class="pb-model-editor-head"><strong>تعديل العنصر المحدد</strong><span id="selectedObjectName">لم يتم تحديد عنصر</span></div>
@@ -608,7 +643,7 @@ function render() {
   updateNetworkStatus();
   applyLanguage();
   if (page === 'home') initConstructionScene(document.querySelector('#homeConstruction3d'), { length: 5, width: 4, height: 3, type: 'room', finish: 'tile' });
-  if (page === 'calculator' || page === 'work') updateCalculatorFields(document.querySelector('#calcForm [name="type"]')?.value || selectedWork || 'ba13_ceiling');
+  if (page === 'calculator' || page === 'work') { updateCalculatorFields(document.querySelector('#calcForm [name="type"]')?.value || selectedWork || 'ba13_ceiling'); updateRoomPhotoPreview(); }
   if (page === 'work') {
     const type = selectedWork || 'ba13_ceiling';
     const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor'
@@ -656,6 +691,7 @@ function updateWorkModelDimensions() {
   const angleChip = document.getElementById('modelAngleChip');
   if (angle) angle.textContent = Math.max(45, Math.min(135, read('angle') || 90)) + '°';
   if (angleChip) angleChip.textContent = Math.max(45, Math.min(135, read('angle') || 90)) + '°';
+  updateRoomPhotoPreview();
 }
 document.addEventListener('click', event => {
   const chip = event.target.closest('[data-focus-field]');
@@ -721,7 +757,7 @@ document.addEventListener('input', event => {
 });
 
 document.addEventListener('change', event => {
-  if (event.target.id === 'sceneShape') {
+  if (event.target.form?.id === 'calcForm' && event.target.name === 'type') { updateRoomPhotoPreview(); return; }\n  if (event.target.id === 'sceneShape') {
     const shape = event.target.value;
     const outline = document.querySelector('#sceneOutline');
     if (shape !== 'custom' && outline) {
