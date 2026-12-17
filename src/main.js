@@ -92,6 +92,7 @@ function shell(content) {
           <div class="pb-logo">PB<span>3D</span></div>
           <div><strong>PRO BUILD 3D</strong><small>منصة البناء والديكور الاحترافية</small></div>
         </div>
+        <div class="pb-network-status" id="networkStatus" role="status" aria-live="polite"><span class="pb-network-dot"></span><span>جارٍ فحص الاتصال…</span></div>
         <button class="pb-menu" id="menuBtn" aria-label="القائمة">☰</button>
       </header>
       <div class="pb-layout">
@@ -146,7 +147,7 @@ function homePage() {
           <small>فتح القسم ←</small>
         </button>`).join('')}
     </div>
-    <div class="pb-note">بياناتك تحفظ محلياً على هذا الجهاز. استعمل النسخ الاحتياطي للاحتفاظ بنسخة من بياناتك.</div>`;
+    <div class="pb-note">التطبيق يدعم الاتصال بالإنترنت عند توفره، وتبقى الحاسبات والبيانات المحفوظة محلياً متاحة عند انقطاع الشبكة. مزامنة البيانات بين الأجهزة تحتاج ربط حساب وخادم سحابي.</div>`;
 }
 
 function calculatorPage() {
@@ -305,6 +306,18 @@ function settingsPage() {
     </div>`;
 }
 
+function updateNetworkStatus() {
+  const online = navigator.onLine;
+  const el = document.querySelector('#networkStatus');
+  if (!el) return;
+  el.classList.toggle('offline', !online);
+  el.innerHTML = '<span class="pb-network-dot"></span><span>' +
+    (online ? 'متصل بالإنترنت' : 'غير متصل · وضع محلي') + '</span>';
+}
+
+window.addEventListener('online', updateNetworkStatus);
+window.addEventListener('offline', updateNetworkStatus);
+
 function render() {
   const pages = {
     home: homePage,
@@ -319,6 +332,7 @@ function render() {
     settings: settingsPage
   };
   shell((pages[page] || homePage)());
+  updateNetworkStatus();
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
 }
 
