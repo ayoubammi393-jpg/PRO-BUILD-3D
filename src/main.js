@@ -291,7 +291,7 @@ function homePage() {
 }
 
 function updateCalculatorFields(type) {
-  const visible = new Set(['length', 'unitPrice']);
+  const visible = new Set(['length', 'unitPrice', 'angle']);
   if (type !== 'reinforcement') visible.add('width');
   if (['concrete', 'screed'].includes(type)) visible.add('thickness');
   if (['paint', 'facade'].includes(type)) ['coverage', 'coats'].forEach(x => visible.add(x));
