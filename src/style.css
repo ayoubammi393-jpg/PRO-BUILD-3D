@@ -523,3 +523,8 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
 /* Calculator: hide irrelevant inputs when the work type changes */
 #calcForm [hidden]{display:none!important}
 #calcForm .pb-button{min-width:180px}
+
+/* Dedicated work-library navigation */
+.pb-service-tile small{display:block;padding:0 11px 11px;color:var(--gold);font-size:10px;font-weight:700}
+.pb-work-back{margin:0 0 14px;padding:9px 14px}
+.pb-service-tile{cursor:pointer}
