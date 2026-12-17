@@ -253,7 +253,7 @@ export function initConstructionScene(host, config = {}) {
       }
       addBox(length, 0.09, width, 0, height - 0.2, 0, new THREE.MeshStandardMaterial({ color: 0xe8e4db, roughness: 0.9 }), false);
     }
-    if (finish === 'tile' || type === 'floor') {
+    if ((finish === 'tile' || type === 'floor') && !(outline && outline.length >= 3)) {
       const tile = Math.min(0.6, Math.max(0.3, Math.min(length, width) / 8));
       for (let x = -length / 2 + tile; x < length / 2; x += tile) {
         addBox(0.012, 0.012, width, x, 0.012, 0, goldMat, false);
