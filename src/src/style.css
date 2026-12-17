@@ -133,3 +133,51 @@ footer {
     grid-template-columns: repeat(3, 1fr);
   }
 }
+input {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin: 10px 0 18px;
+  border: 1px solid #80652e;
+  border-radius: 10px;
+  background: #171717;
+  color: #fff;
+  font-size: 16px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #e5bd62;
+  box-shadow: 0 0 10px #d6ad5533;
+}
+
+label {
+  display: block;
+  color: #d6ad55;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+#calculate {
+  width: 100%;
+  min-height: 55px;
+  background: linear-gradient(135deg, #d6ad55, #806020);
+  color: #090909;
+  font-weight: bold;
+  font-size: 17px;
+  border: none;
+  margin-top: 15px;
+}
+
+#results {
+  margin-top: 20px;
+  padding: 18px;
+  border: 1px solid #80652e;
+  border-radius: 12px;
+  background: #101010;
+  line-height: 2;
+}
+
+#results b {
+  color: #e5bd62;
+}
