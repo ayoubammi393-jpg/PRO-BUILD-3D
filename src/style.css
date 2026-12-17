@@ -519,3 +519,7 @@ hr { border: 0; border-top: 1px solid var(--border); margin: 25px 0; }
 @media(max-width:650px){
   .pb-app[dir="ltr"] .pb-sidebar{left:0;right:auto;box-shadow:10px 10px 30px #0009}
 }
+
+/* Calculator: hide irrelevant inputs when the work type changes */
+#calcForm [hidden]{display:none!important}
+#calcForm .pb-button{min-width:180px}
