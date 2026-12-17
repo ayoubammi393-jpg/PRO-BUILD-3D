@@ -9,7 +9,7 @@ const serviceImage6 = "https://d1aj1t8m7tqg8v.cloudfront.net/images/upload/2092/
 const serviceImage7 = "https://www.ndinesipho.co.za/_next/image?q=75&url=%2Fimages%2Fservice-renovation.webp&w=3840";
 const serviceImage8 = "https://static.ssb.ee/images/universal/TERVIKLIK-KATUSE-JA-FASSAADILAHENDUS-KATUSEEHITUS-KATUSEKATTE-PAIGALDUS-JA-SOOJUSTUSTOOD_00856033_m_xl.jpeg";
 const serviceImage9 = "https://resize-image.vocus.cc/resize?norotation=true&quality=80&sign=V2ydO7rNQK9BKBY3NVWBVgrNDXK4aDPH4y2LIPWchvI&url=https%3A%2F%2Fimages.vocus.cc%2Fdcbd4bef-a802-4acb-afbc-682811313a3a.jpg&width=740";
-const serviceImage10 = "https://aa4pd.com.au/cdn/shop/files/QualityAssurance_ControlinInternal_ExternalTiling_2048x.png?v=1748999938";
+const serviceImage10 = "https://www.tilecompany.com.au/cdn/shop/files/03_-_Marvel_Pro_Statuario_Select_450x900mm_Polished_Finish_Floor_Tile_1.215m2_box_-_Kitchen_or_Living_Scene_700x700.png?v=1782306749";
 const serviceImage11 = "https://www.machmal38.de/uploads/subcategories/131/img_699ed95439bcf9.60878046.png";
 const serviceImage12 = "https://www.cronista.com/resizer/v2/QKTL3QF675GPPGRBXX4OLKJQRI.jpg?auth=0e7c34dff098c2ea2e3f8d00368546d20d7c42202b57f313e17ccbcc07623ec4&height=630&quality=70&smart=true&width=1200";
 const serviceImage13 = "https://www.goafricaonline.com/uploads/media/cms/0008/12/6a143ae47add3-article-gros-second-oeuvre-ci-second.png";
@@ -316,6 +316,11 @@ const roomReferencePhotos = [
   { url:'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1200&q=85', alt:'غرفة معيشة عصرية بإضاءة طبيعية', label:'غرفة معيشة عصرية' },
   { url:'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85', alt:'تصميم داخلي لمنزل حديث', label:'تصميم داخلي حديث' },
   { url:'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1200&q=85', alt:'غرفة منزل بتشطيبات احترافية', label:'تشطيبات منزلية' }
+];
+const tileReferencePhotos = [
+  { url:'https://www.tilecompany.com.au/cdn/shop/files/03_-_Marvel_Pro_Statuario_Select_450x900mm_Polished_Finish_Floor_Tile_1.215m2_box_-_Kitchen_or_Living_Scene_700x700.png?v=1782306749', alt:'أرضية رخام أبيض لامع في غرفة معيشة', label:'رخام أبيض لامع' },
+  { url:'https://www.tilecompany.com.au/cdn/shop/files/04_-_Marvel_Pro_Statuario_Select_600x600mm_Polished_Finish_Floor_Tile_1.08m2_box_-_Detail_Lifestyle_Scene_700x700.png?v=1782306902', alt:'تفاصيل بلاط بورسلان بتأثير الرخام', label:'بورسلان تأثير الرخام' },
+  { url:'https://mashreqy.com/images/webp-main/1005576-2.webp', alt:'سيراميك أبيض لامع بعروق رخامية', label:'سيراميك رخامي' }
 ];
 function updateRoomPhotoPreview() {
   const form = document.querySelector('#calcForm');
