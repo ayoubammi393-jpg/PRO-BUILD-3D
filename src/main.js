@@ -290,6 +290,22 @@ function homePage() {
     <div class="pb-note">الحاسبات والبيانات المحلية تعمل دون اتصال. تسجيل الدخول إلى Firebase يتيح مزامنة بياناتك عند توفر الإنترنت.</div>`;
 }
 
+function updateCalculatorFields(type) {
+  const visible = new Set(['length', 'unitPrice']);
+  if (type !== 'reinforcement') visible.add('width');
+  if (['concrete', 'screed'].includes(type)) visible.add('thickness');
+  if (['paint', 'facade'].includes(type)) ['coverage', 'coats'].forEach(x => visible.add(x));
+  if (type === 'tiles') visible.add('tileArea');
+  if (['brick_wall', 'block_wall'].includes(type)) ['unitsPerM2', 'consumption'].forEach(x => visible.add(x));
+  if (['plaster', 'insulation'].includes(type)) visible.add('consumption');
+  if (['footing_concrete', 'column_concrete', 'beam_concrete', 'excavation'].includes(type)) visible.add('depth');
+  if (type === 'reinforcement') ['diameter', 'barCount'].forEach(x => visible.add(x));
+  if (['electrical', 'plumbing'].includes(type)) visible.add('linearRate');
+  document.querySelectorAll('#calcForm [data-calc-field]').forEach(field => {
+    field.hidden = !visible.has(field.dataset.calcField);
+  });
+}
+
 function calculatorPage() {
   return `
     ${heading('حاسبة أشغال البناء', 'حساب كميات مختلف أشغال البناء والتشطيب دون نسبة هدر تلقائية.')}
@@ -311,18 +327,18 @@ function calculatorPage() {
           <option value="electrical">تقدير أطوال الكابلات الكهربائية</option>
           <option value="plumbing">تقدير أطوال أنابيب السباكة</option>
         </select></label>
-        <label>الطول بالمتر<input name="length" type="number" min="0.01" step="0.01" value="5" required></label>
-        <label>العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.01" step="0.01" value="4" required></label>
-        <label>السماكة بالسنتيمتر (للخرسانة والتسوية)<input name="thickness" type="number" min="0.1" step="0.1" value="10"></label>
-        <label>معدل تغطية الطلاء م²/لتر<input name="coverage" type="number" min="0.01" step="0.01" value="10"></label>
-        <label>عدد طبقات الطلاء<input name="coats" type="number" min="1" step="1" value="2"></label>
-        <label>مساحة البلاطة الواحدة م²<input name="tileArea" type="number" min="0.01" step="0.01" value="0.36"></label>
-        <label>عدد الآجر أو البلوك في المتر²<input name="unitsPerM2" type="number" min="1" step="1" value="25"></label>
-        <label>استهلاك المادة كغ/م² (للياسة والعزل والمونة)<input name="consumption" type="number" min="0.1" step="0.1" value="12"></label>
-        <label>عمق الحفر أو سمك الطبقة بالمتر<input name="depth" type="number" min="0.01" step="0.01" value="0.5"></label>
-        <label>قطر حديد التسليح بالملم<input name="diameter" type="number" min="1" max="50" step="1" value="12"></label>
-        <label>عدد قضبان الحديد<input name="barCount" type="number" min="1" step="1" value="10"></label>
-        <label>معدل الكابل أو الأنبوب متر/م²<input name="linearRate" type="number" min="0.01" step="0.01" value="2"></label>
+        <label data-calc-field="length">الطول بالمتر<input name="length" type="number" min="0.01" step="0.01" value="5" required></label>
+        <label data-calc-field="width">العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.01" step="0.01" value="4"></label>
+        <label data-calc-field="thickness">السماكة بالسنتيمتر (للخرسانة والتسوية)<input name="thickness" type="number" min="0.1" step="0.1" value="10"></label>
+        <label data-calc-field="coverage">معدل تغطية الطلاء م²/لتر<input name="coverage" type="number" min="0.01" step="0.01" value="10"></label>
+        <label data-calc-field="coats">عدد طبقات الطلاء<input name="coats" type="number" min="1" step="1" value="2"></label>
+        <label data-calc-field="tileArea">مساحة البلاطة الواحدة م²<input name="tileArea" type="number" min="0.01" step="0.01" value="0.36"></label>
+        <label data-calc-field="unitsPerM2">عدد الآجر أو البلوك في المتر²<input name="unitsPerM2" type="number" min="1" step="1" value="25"></label>
+        <label data-calc-field="consumption">استهلاك المادة كغ/م² (للياسة والعزل والمونة)<input name="consumption" type="number" min="0.1" step="0.1" value="12"></label>
+        <label data-calc-field="depth">عمق الحفر أو سمك الطبقة بالمتر<input name="depth" type="number" min="0.01" step="0.01" value="0.5"></label>
+        <label data-calc-field="diameter">قطر حديد التسليح بالملم<input name="diameter" type="number" min="1" max="50" step="1" value="12"></label>
+        <label data-calc-field="barCount">عدد قضبان الحديد<input name="barCount" type="number" min="1" step="1" value="10"></label>
+        <label data-calc-field="linearRate">معدل الكابل أو الأنبوب متر/م²<input name="linearRate" type="number" min="0.01" step="0.01" value="2"></label>
         <label>سعر الوحدة بالدينار (اختياري)<input name="unitPrice" type="number" min="0" step="1" value="0"></label>
       </div>
       <button class="pb-button" type="submit">احسب الكميات</button>
@@ -491,6 +507,7 @@ function render() {
   updateNetworkStatus();
   applyLanguage();
   if (page === 'home') initConstructionScene(document.querySelector('#homeConstruction3d'), { length: 5, width: 4, height: 3, type: 'room', finish: 'tile' });
+  if (page === 'calculator') updateCalculatorFields(document.querySelector('#calcForm [name="type"]')?.value || 'ba13_ceiling');
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
 }
 
@@ -598,7 +615,7 @@ document.addEventListener('submit', async event => {
     const coats = Math.max(1, Math.floor(Number(fd.get('coats')) || 1));
     const tileArea = Number(fd.get('tileArea')) || 0;
     const unitPrice = Math.max(0, Number(fd.get('unitPrice')) || 0);
-    if (!(length > 0 && width > 0)) return notify('أدخل قياسات صحيحة');
+    if (!(length > 0) || (type !== 'reinforcement' && !(width > 0))) return notify('أدخل قياسات صحيحة');
     let quantity = area, unit = 'م²', label = '', detail = '';
     if (type.startsWith('ba13_')) {
       const layers = type === 'ba13_double' ? 2 : 1;
@@ -663,7 +680,7 @@ document.addEventListener('submit', async event => {
     }
     const cost = quantity * unitPrice;
     calcResult = '<div class="pb-result"><h2>نتيجة الحساب · ' + label + '</h2><div class="pb-stats">' +
-      stat('مساحة العمل', area.toFixed(2) + ' م²', '▦') +
+      stat(type === 'reinforcement' ? 'الطول الإجمالي للقضبان' : 'مساحة العمل', type === 'reinforcement' ? (barCount * length).toFixed(2) + ' م' : area.toFixed(2) + ' م²', '▦') +
       stat('الكمية المطلوبة', (Number.isInteger(quantity) ? quantity : quantity.toFixed(2)) + ' ' + unit, '▤') +
       stat('التكلفة التقديرية', unitPrice > 0 ? money(cost) : 'لم يُدخل السعر', 'دج') +
       '</div><p>' + detail + '</p><p class="pb-note">لا تشمل النتيجة تلقائياً مواد التثبيت أو اللواصق أو الإكسسوارات أو اليد العاملة. أدخل الأسعار والاستهلاك الفعلي للحصول على تقدير أدق.</p></div>';
@@ -703,6 +720,7 @@ document.addEventListener('submit', async event => {
 });
 
 document.addEventListener('change', event => {
+  if (event.target.form?.id === 'calcForm' && event.target.name === 'type') updateCalculatorFields(event.target.value);
   if (['sceneType', 'sceneLength', 'sceneWidth', 'sceneHeight', 'sceneFinish'].includes(event.target.id)) {
     if (event.target.id === 'sceneLength') design.length = Math.min(30, Math.max(1, Number(event.target.value) || 1));
     if (event.target.id === 'sceneWidth') design.width = Math.min(30, Math.max(1, Number(event.target.value) || 1));
