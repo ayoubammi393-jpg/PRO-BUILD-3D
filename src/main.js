@@ -140,6 +140,59 @@ function notify(message) {
   toastTimer = setTimeout(() => el.className = 'pb-toast', 2600);
 }
 
+
+const LANGUAGES = {
+  ar: { name: 'العربية', dir: 'rtl', strings: {} },
+  fr: { name: 'Français', dir: 'ltr', strings: {
+    'الرئيسية':'Accueil','حاسبة أشغال البناء':'Calculateur de travaux','المشاريع':'Projets','الزبائن':'Clients','العمال':'Équipes','المواد والأسعار':'Matériaux et prix','الفواتير والعروض':'Factures et devis','التصميم الهندسي':'Conception 3D','النسخ الاحتياطي':'Sauvegarde','الإعدادات':'Paramètres','القائمة الرئيسية':'Menu principal','منصة البناء والديكور الاحترافية':'Plateforme professionnelle de construction et décoration','أدوات التطبيق':'Outils de l’application','جميع تخصصات البناء والتشطيب':'Tous les métiers du bâtiment et de la finition','مرحباً بك في PRO BUILD 3D':'Bienvenue sur PRO BUILD 3D','أنجز مشاريعك':'Réalisez vos projets','بدقة واحترافية':'avec précision et professionnalisme','ابدأ حساب الكميات':'Calculer les quantités','لغة الواجهة':'Langue de l’interface','الحساب والمزامنة السحابية':'Compte et synchronisation cloud','متصل بالإنترنت':'Connecté à Internet','غير متصل · وضع محلي':'Hors ligne · mode local'
+  }},
+  en: { name: 'English', dir: 'ltr', strings: {
+    'الرئيسية':'Home','حاسبة أشغال البناء':'Construction calculator','المشاريع':'Projects','الزبائن':'Clients','العمال':'Workers','المواد والأسعار':'Materials & prices','الفواتير والعروض':'Invoices & quotes','التصميم الهندسي':'3D design','النسخ الاحتياطي':'Backup','الإعدادات':'Settings','القائمة الرئيسية':'Main menu','منصة البناء والديكور الاحترافية':'Professional construction platform','أدوات التطبيق':'App tools','جميع تخصصات البناء والتشطيب':'All construction and finishing trades','مرحباً بك في PRO BUILD 3D':'Welcome to PRO BUILD 3D','أنجز مشاريعك':'Build your projects','بدقة واحترافية':'with precision and professionalism','ابدأ حساب الكميات':'Calculate quantities','لغة الواجهة':'Interface language','الحساب والمزامنة السحابية':'Account & cloud sync','متصل بالإنترنت':'Online','غير متصل · وضع محلي':'Offline · local mode'
+  }},
+  es: { name: 'Español', dir: 'ltr', strings: {
+    'الرئيسية':'Inicio','حاسبة أشغال البناء':'Calculadora de construcción','المشاريع':'Proyectos','الزبائن':'Clientes','العمال':'Trabajadores','المواد والأسعار':'Materiales y precios','الفواتير والعروض':'Facturas y presupuestos','التصميم الهندسي':'Diseño 3D','النسخ الاحتياطي':'Copia de seguridad','الإعدادات':'Ajustes','القائمة الرئيسية':'Menú principal','أدوات التطبيق':'Herramientas','جميع تخصصات البناء والتشطيب':'Todos los oficios de construcción y acabado','مرحباً بك في PRO BUILD 3D':'Bienvenido a PRO BUILD 3D','لغة الواجهة':'Idioma de la interfaz'
+  }},
+  de: { name: 'Deutsch', dir: 'ltr', strings: {
+    'الرئيسية':'Startseite','حاسبة أشغال البناء':'Bau-Rechner','المشاريع':'Projekte','الزبائن':'Kunden','العمال':'Mitarbeiter','المواد والأسعار':'Materialien & Preise','الفواتير والعروض':'Rechnungen & Angebote','التصميم الهندسي':'3D-Entwurf','النسخ الاحتياطي':'Datensicherung','الإعدادات':'Einstellungen','القائمة الرئيسية':'Hauptmenü','أدوات التطبيق':'App-Werkzeuge','جميع تخصصات البناء والتشطيب':'Alle Bau- und Ausbaugewerke','مرحباً بك في PRO BUILD 3D':'Willkommen bei PRO BUILD 3D','لغة الواجهة':'Anzeigesprache'
+  }},
+  it: { name: 'Italiano', dir: 'ltr', strings: {
+    'الرئيسية':'Home','حاسبة أشغال البناء':'Calcolatore edile','المشاريع':'Progetti','الزبائن':'Clienti','العمال':'Lavoratori','المواد والأسعار':'Materiali e prezzi','الفواتير والعروض':'Fatture e preventivi','التصميم الهندسي':'Progettazione 3D','النسخ الاحتياطي':'Backup','الإعدادات':'Impostazioni','القائمة الرئيسية':'Menu principale','أدوات التطبيق':'Strumenti app','جميع تخصصات البناء والتشطيب':'Tutti i mestieri edili e di finitura','مرحباً بك في PRO BUILD 3D':'Benvenuto in PRO BUILD 3D','لغة الواجهة':'Lingua dell’interfaccia'
+  }},
+  tr: { name: 'Türkçe', dir: 'ltr', strings: {
+    'الرئيسية':'Ana sayfa','حاسبة أشغال البناء':'İnşaat hesaplayıcı','المشاريع':'Projeler','الزبائن':'Müşteriler','العمال':'Çalışanlar','المواد والأسعار':'Malzemeler ve fiyatlar','الفواتير والعروض':'Faturalar ve teklifler','التصميم الهندسي':'3B tasarım','النسخ الاحتياطي':'Yedekleme','الإعدادات':'Ayarlar','القائمة الرئيسية':'Ana menü','أدوات التطبيق':'Uygulama araçları','جميع تخصصات البناء والتشطيب':'Tüm inşaat ve bitirme işleri','مرحباً بك في PRO BUILD 3D':'PRO BUILD 3D’ye hoş geldiniz','لغة الواجهة':'Arayüz dili'
+  }},
+  pt: { name: 'Português', dir: 'ltr', strings: {
+    'الرئيسية':'Início','حاسبة أشغال البناء':'Calculadora de construção','المشاريع':'Projetos','الزبائن':'Clientes','العمال':'Trabalhadores','المواد والأسعار':'Materiais e preços','الفواتير والعروض':'Faturas e orçamentos','التصميم الهندسي':'Projeto 3D','النسخ الاحتياطي':'Cópia de segurança','الإعدادات':'Configurações','القائمة الرئيسية':'Menu principal','أدوات التطبيق':'Ferramentas da aplicação','جميع تخصصات البناء والتشطيب':'Todos os ofícios de construção e acabamento','مرحباً بك في PRO BUILD 3D':'Bem-vindo ao PRO BUILD 3D','لغة الواجهة':'Idioma da interface'
+  }},
+  zh: { name: '中文', dir: 'ltr', strings: {
+    'الرئيسية':'首页','حاسبة أشغال البناء':'建筑工程计算器','المشاريع':'项目','الزبائن':'客户','العمال':'工人','المواد والأسعار':'材料与价格','الفواتير والعروض':'发票与报价','التصميم الهندسي':'三维设计','النسخ الاحتياطي':'备份','الإعدادات':'设置','القائمة الرئيسية':'主菜单','أدوات التطبيق':'应用工具','جميع تخصصات البناء والتشطيب':'所有建筑与装修工种','مرحباً بك في PRO BUILD 3D':'欢迎使用 PRO BUILD 3D','لغة الواجهة':'界面语言'
+  }}
+};
+function applyLanguage() {
+  const lang = LANGUAGES[data.settings.language] ? data.settings.language : 'ar';
+  const config = LANGUAGES[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = config.dir;
+  const root = document.querySelector('.pb-app');
+  if (!root) return;
+  root.dir = config.dir;
+  const dict = config.strings;
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(node => {
+    const original = node.nodeValue;
+    const trimmed = original.trim();
+    if (dict[trimmed]) node.nodeValue = original.replace(trimmed, dict[trimmed]);
+  });
+  root.querySelectorAll('[placeholder]').forEach(el => {
+    if (dict[el.placeholder]) el.placeholder = dict[el.placeholder];
+  });
+  root.querySelectorAll('[aria-label]').forEach(el => {
+    if (dict[el.getAttribute('aria-label')]) el.setAttribute('aria-label', dict[el.getAttribute('aria-label')]);
+  });
+}
+
 const nav = [
   ['home', 'الرئيسية', '⌂'],
   ['calculator', 'حاسبة أشغال البناء', '▦'],
@@ -389,12 +442,10 @@ function settingsPage() {
       <hr>
       <label>لغة الواجهة
         <select id="languageSelect">
-          <option value="ar" ${data.settings.language === 'ar' ? 'selected' : ''}>العربية</option>
-          <option value="fr" ${data.settings.language === 'fr' ? 'selected' : ''}>Français (قريباً)</option>
-          <option value="en" ${data.settings.language === 'en' ? 'selected' : ''}>English (قريباً)</option>
+          ${Object.entries(LANGUAGES).map(([code, info]) => `<option value="${code}" ${data.settings.language === code ? 'selected' : ''}>${info.name}</option>`).join('')}
         </select>
       </label>
-      <p class="pb-note">الواجهة الحالية بالعربية. دعم الترجمات الكاملة للغات الأخرى يحتاج إضافة ملفات ترجمة لكل لغة.</p>
+      <p class="pb-note">يمكنك تغيير اللغة في أي وقت. تتغير اتجاهات الواجهة تلقائياً حسب اللغة، ويتم حفظ اختيارك على هذا الجهاز.</p>
       <p>العملة المعتمدة: الدينار الجزائري DZD.</p>
       <p>حفظ البيانات: على هذا الجهاز عبر التخزين المحلي.</p>
     </div>`;
@@ -427,9 +478,21 @@ function render() {
   };
   shell((pages[page] || homePage)());
   updateNetworkStatus();
+  applyLanguage();
   if (page === 'home') initConstructionScene(document.querySelector('#homeConstruction3d'), { length: 5, width: 4, height: 3, type: 'room', finish: 'tile' });
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
 }
+
+document.addEventListener('change', event => {
+  if (event.target.id === 'languageSelect') {
+    const selected = event.target.value;
+    if (!LANGUAGES[selected]) return;
+    data.settings.language = selected;
+    save();
+    render();
+    notify('تم تغيير لغة الواجهة');
+  }
+});
 
 document.addEventListener('click', event => {
   const pageButton = event.target.closest('[data-page]');
