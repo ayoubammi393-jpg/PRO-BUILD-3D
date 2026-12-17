@@ -1,5 +1,21 @@
 
 import './style.css';
+import serviceImage1 from '../01.svg?url';
+import serviceImage2 from '../02.svg?url';
+import serviceImage3 from '../03.svg?url';
+import serviceImage4 from '../04.svg?url';
+import serviceImage5 from '../05.svg?url';
+import serviceImage6 from '../06.svg?url';
+import serviceImage7 from '../07.svg?url';
+import serviceImage8 from '../08.svg?url';
+import serviceImage9 from '../09.svg?url';
+import serviceImage10 from '../10.svg?url';
+import serviceImage11 from '../11.svg?url';
+import serviceImage12 from '../12.svg?url';
+import serviceImage13 from '../13.svg?url';
+import serviceImage14 from '../14.svg?url';
+import serviceImage15 from '../15.svg?url';
+import serviceImage16 from '../16.svg?url';
 import { initConstructionScene } from './construction3d.js';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
@@ -204,7 +220,21 @@ function homePage() {
           <small>فتح القسم ←</small>
         </button>`).join('')}
     </div>
-    <div class="pb-note">التطبيق يدعم الاتصال بالإنترنت عند توفره، وتبقى الحاسبات والبيانات المحفوظة محلياً متاحة عند انقطاع الشبكة. مزامنة البيانات بين الأجهزة تحتاج ربط حساب وخادم سحابي.</div>`;
+    <h2 class="pb-section-title">جميع تخصصات البناء والتشطيب</h2>
+    <p class="pb-services-intro">من الأساسات إلى أدق تفاصيل الديكور والتجهيزات، في منصة واحدة.</p>
+    <div class="pb-service-gallery">
+      ${[
+        ['الحفر والردم',serviceImage1],['الأساسات والخرسانة',serviceImage2],['الحديد والتسليح',serviceImage3],['البناء بالطوب والحجر',serviceImage4],
+        ['الأعمدة والجسور والسلالم',serviceImage5],['البلاكو والأسقف',serviceImage6],['التلييس واللياسة',serviceImage7],['الجبس والديكور',serviceImage8],
+        ['العزل المائي والحراري',serviceImage9],['السيراميك والرخام',serviceImage10],['الطلاء والدهان',serviceImage11],['الكهرباء والإنارة',serviceImage12],
+        ['السباكة والصرف الصحي',serviceImage13],['الأبواب والنوافذ والألمنيوم',serviceImage14],['الواجهات الخارجية',serviceImage15],['التدفئة والتكييف',serviceImage16]
+      ].map(([label,image]) => `
+        <button class="pb-service-tile" data-page="calculator" type="button">
+          <img src="${image}" alt="${label}" loading="lazy">
+          <span>${label}</span>
+        </button>`).join('')}
+    </div>
+    <div class="pb-note">الحاسبات والبيانات المحلية تعمل دون اتصال. تسجيل الدخول إلى Firebase يتيح مزامنة بياناتك عند توفر الإنترنت.</div>`;
 }
 
 function calculatorPage() {
