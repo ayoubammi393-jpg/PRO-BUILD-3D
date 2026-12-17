@@ -77,6 +77,7 @@ export function initConstructionScene(host, config = {}) {
   const height = Math.max(2, Math.min(8, Number(config.height) || 3));
   const type = config.type || 'room';
   const finish = finishes[config.finish] ? config.finish : 'plaster';
+  const cornerAngle = Math.max(45, Math.min(135, Number(config.angle) || 90));
 
   let renderer;
   try {
@@ -149,7 +150,8 @@ export function initConstructionScene(host, config = {}) {
     if (type === 'room') {
       const t = 0.13;
       addBox(length, height, t, 0, height / 2, -width / 2, wallMat);
-      addBox(t, height, width, -length / 2, height / 2, 0, wallMat);
+      const angledSideWall = addBox(t, height, width, -length / 2, height / 2, 0, wallMat);
+      angledSideWall.rotation.y = (cornerAngle - 90) * Math.PI / 180;
       addBox(t, height, width, length / 2, height / 2, 0, wallMat);
       addBox(length, height, t, 0, height / 2, width / 2, wallMat);
       // Ceiling grid and suspended panels are real, individually modelled geometry.
