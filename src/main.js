@@ -329,6 +329,7 @@ function calculatorPage(workType = null) {
         </select></label>
         <label data-calc-field="length">الطول بالمتر<input name="length" type="number" min="0.01" step="0.01" value="5" required></label>
         <label data-calc-field="width">العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.01" step="0.01" value="4"></label>
+        <label data-calc-field="angle">زاوية الركن بالدرجة<input name="angle" type="number" min="45" max="135" step="1" value="90"></label>
         <label data-calc-field="thickness">السماكة بالسنتيمتر (للخرسانة والتسوية)<input name="thickness" type="number" min="0.1" step="0.1" value="10"></label>
         <label data-calc-field="coverage">معدل تغطية الطلاء م²/لتر<input name="coverage" type="number" min="0.01" step="0.01" value="10"></label>
         <label data-calc-field="coats">عدد طبقات الطلاء<input name="coats" type="number" min="1" step="1" value="2"></label>
@@ -348,9 +349,10 @@ function calculatorPage(workType = null) {
       <div class="pb-work-model-stage" id="workConstruction3d"><div class="pb-work-model-canvas" id="workConstructionCanvas"><div class="pb-3d-loading">جارٍ تجهيز المجسّم…</div></div>
         <button type="button" class="pb-dimension-chip pb-dim-length" data-focus-field="length">الطول <b id="modelLengthValue">5.00 م</b></button>
         <button type="button" class="pb-dimension-chip pb-dim-width" data-focus-field="width">العرض <b id="modelWidthValue">4.00 م</b></button>
-        <button type="button" class="pb-dimension-chip pb-dim-height" data-focus-field="depth">الارتفاع/العمق <b id="modelDepthValue">0.50 م</b></button>
+        <button type="button" class="pb-dimension-chip pb-dim-height" data-focus-field="thickness">السماكة/العمق <b id="modelDepthValue">0.50 م</b></button>
+        <button type="button" class="pb-dimension-chip pb-dim-angle" data-focus-field="angle">الزاوية <b id="modelAngleChip">90°</b></button>
       </div>
-      <div class="pb-model-angle"><span>زاوية الركن المرجعية</span><strong>90°</strong><small>تُعرض الزوايا القائمة في المعاينة؛ تعديل الزوايا الحرة سيضاف ضمن محرر الهندسة المتقدم.</small></div>
+      <div class="pb-model-angle"><span>زاوية الركن</span><strong id="modelAngleValue">90°</strong><small>عدّل زاوية الركن من خانة الزاوية؛ المعاينة تقديرية وليست مخططاً تنفيذياً.</small></div>
     </section>
     <div id="calcOutput">${calcResult || '<div class="pb-empty">أدخل القياسات ثم اضغط احسب الكميات.</div>'}</div>
     <div class="pb-note">لا تتم إضافة نسبة هدر تلقائياً. أدخل معدل التغطية الفعلي للمنتج عند حساب الطلاء. النتائج تقديرية حسب القياسات المدخلة.</div>`;
@@ -534,7 +536,7 @@ function render() {
     const type = selectedWork || 'ba13_ceiling';
     const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor' : type === 'ba13_wall' || type === 'brick_wall' || type === 'block_wall' || type === 'paint' || type === 'plaster' ? 'wall' : 'room';
     const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13' : type.includes('concrete') || type === 'excavation' ? 'concrete' : type === 'paint' ? 'plaster' : 'plaster';
-    initConstructionScene(document.querySelector('#workConstructionCanvas'), { length: 5, width: 4, height: 3, type: sceneType, finish });
+    initConstructionScene(document.querySelector('#workConstructionCanvas'), { length: 5, width: 4, height: 3, type: sceneType, finish, angle: 90 });
     updateWorkModelDimensions();
   }
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
@@ -548,6 +550,10 @@ function updateWorkModelDimensions() {
   set('modelLengthValue', read('length'));
   set('modelWidthValue', read('width'));
   set('modelDepthValue', read('depth') || (Number(form.elements.thickness?.value) / 100) || 0.5);
+  const angle = document.getElementById('modelAngleValue');
+  const angleChip = document.getElementById('modelAngleChip');
+  if (angle) angle.textContent = Math.max(45, Math.min(135, read('angle') || 90)) + '°';
+  if (angleChip) angleChip.textContent = Math.max(45, Math.min(135, read('angle') || 90)) + '°';
 }
 document.addEventListener('click', event => {
   const chip = event.target.closest('[data-focus-field]');
@@ -557,7 +563,7 @@ document.addEventListener('click', event => {
 });
 let workModelTimer = null;
 document.addEventListener('input', event => {
-  if (event.target.form?.id === 'calcForm' && ['length','width','depth','thickness'].includes(event.target.name)) {
+  if (event.target.form?.id === 'calcForm' && ['length','width','depth','thickness','angle'].includes(event.target.name)) {
     updateWorkModelDimensions();
     if (page === 'work') {
       clearTimeout(workModelTimer);
