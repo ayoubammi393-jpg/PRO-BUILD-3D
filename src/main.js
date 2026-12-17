@@ -345,7 +345,7 @@ function calculatorPage(workType = null) {
     </form>
     <section class="pb-panel pb-work-model">
       <div class="pb-work-model-head"><div><h3>المجسّم التفاعلي للعمل</h3><p>اضغط على أي قياس في المجسّم لتعديله من لوحة الأرقام.</p></div><span class="pb-model-live">3D LIVE</span></div>
-      <div class="pb-work-model-stage" id="workConstruction3d"><div class="pb-3d-loading">جارٍ تجهيز المجسّم…</div>
+      <div class="pb-work-model-stage" id="workConstruction3d"><div class="pb-work-model-canvas" id="workConstructionCanvas"><div class="pb-3d-loading">جارٍ تجهيز المجسّم…</div></div>
         <button type="button" class="pb-dimension-chip pb-dim-length" data-focus-field="length">الطول <b id="modelLengthValue">5.00 م</b></button>
         <button type="button" class="pb-dimension-chip pb-dim-width" data-focus-field="width">العرض <b id="modelWidthValue">4.00 م</b></button>
         <button type="button" class="pb-dimension-chip pb-dim-height" data-focus-field="depth">الارتفاع/العمق <b id="modelDepthValue">0.50 م</b></button>
@@ -534,7 +534,7 @@ function render() {
     const type = selectedWork || 'ba13_ceiling';
     const sceneType = type === 'ba13_ceiling' ? 'ceiling' : type === 'tiles' ? 'floor' : type === 'ba13_wall' || type === 'brick_wall' || type === 'block_wall' || type === 'paint' || type === 'plaster' ? 'wall' : 'room';
     const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13' : type.includes('concrete') || type === 'excavation' ? 'concrete' : type === 'paint' ? 'plaster' : 'plaster';
-    initConstructionScene(document.querySelector('#workConstruction3d'), { length: 5, width: 4, height: 3, type: sceneType, finish });
+    initConstructionScene(document.querySelector('#workConstructionCanvas'), { length: 5, width: 4, height: 3, type: sceneType, finish });
     updateWorkModelDimensions();
   }
   if (page === 'design') initConstructionScene(document.querySelector('#construction3d'), { length: design.length, width: design.width, height: 3, type: 'room', finish: 'plaster' });
