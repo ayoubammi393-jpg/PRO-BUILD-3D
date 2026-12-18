@@ -87,10 +87,17 @@ const esc = v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':
 const uid = ()=>Date.now()+Math.floor(Math.random()*999);
 const money = n=>Number(n||0).toLocaleString('fr-FR')+' دج';
 function toast(s){const el=$('#toast'); if(el){el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}}
+let cloudQueue=Promise.resolve();
 function persist(){
-  localStorage.setItem(STORE,JSON.stringify(data));
-  if(user&&cloudReady) setDoc(doc(db,'users',user.uid,'appData','main'),{data,updatedAt:serverTimestamp()},{merge:true}).catch(e=>{console.error(e);toast('تعذر الحفظ السحابي؛ البيانات المحلية محفوظة');});
+  const snapshot=JSON.stringify(data);
+  localStorage.setItem(STORE,snapshot);
+  if(user&&cloudReady&&navigator.onLine){
+    const payload=JSON.parse(snapshot),uid=user.uid;
+    cloudQueue=cloudQueue.then(()=>setDoc(doc(db,'users',uid,'appData','main'),{data:payload,updatedAt:serverTimestamp()},{merge:true}))
+      .catch(e=>{console.error(e);toast('تعذر الحفظ السحابي؛ البيانات المحلية محفوظة وسيعاد التزامن عند عودة الاتصال');});
+  }
 }
+
 function mergeRecords(local,remote){
   const hasLocalSnapshot=Boolean(localStorage.getItem(STORE));
   const merged={...blank(),...remote,settings:{...blank().settings,...(hasLocalSnapshot?(remote.settings||{}):(local.settings||{})),...(hasLocalSnapshot?(local.settings||{}):(remote.settings||{}))}};
@@ -102,22 +109,31 @@ function mergeRecords(local,remote){
   }
   return merged;
 }
+async function syncCloudNow(showMessage=false){
+ if(!user||!navigator.onLine)return;
+ cloudReady=false;
+ try{
+   await cloudQueue;
+   const ref=doc(db,'users',user.uid,'appData','main'),snap=await getDoc(ref);
+   if(snap.exists()&&snap.data()?.data)data=mergeRecords(data,snap.data().data);
+   await setDoc(ref,{data,updatedAt:serverTimestamp()},{merge:true});
+   localStorage.setItem(STORE,JSON.stringify(data));
+   cloudReady=true;
+   if(showMessage)toast('تمت مزامنة بياناتك مع السحابة');
+ }catch(e){
+   console.error(e);cloudReady=false;
+   if(showMessage)toast('تعذر الاتصال بالسحابة؛ بياناتك المحلية محفوظة');
+ }
+ render();
+}
 onAuthStateChanged(auth,async u=>{
-  user=u; cloudReady=false;
-  if(u){
-    try{
-      const ref=doc(db,'users',u.uid,'appData','main'), snap=await getDoc(ref);
-      if(snap.exists()&&snap.data()?.data){
-        const remote=snap.data().data;
-        data=mergeRecords(data,remote);
-        await setDoc(ref,{data,updatedAt:serverTimestamp()},{merge:true});
-        localStorage.setItem(STORE,JSON.stringify(data));
-      }else await setDoc(ref,{data,updatedAt:serverTimestamp()});
-      cloudReady=true; toast('تمت مزامنة حسابك');
-    }catch(e){console.error(e);toast('تعذر الاتصال بالسحابة، الوضع المحلي متاح');}
-  }
-  render();
+ user=u;
+ if(u)await syncCloudNow(true);
+ else{cloudReady=false;render();}
 });
+window.addEventListener('online',()=>{if(user)syncCloudNow(true);});
+window.addEventListener('offline',()=>toast('انقطع الإنترنت؛ يستمر الحفظ على الهاتف'));
+
 function header(){return `<header class="topbar"><div class="brand"><div class="brand-mark">PB<span>3D</span></div><div><b>PRO BUILD 3D</b><small>CONSTRUCTION • DESIGN • MANAGEMENT</small></div></div><div class="top-actions"><select id="language" aria-label="Language">${Object.entries(langs).map(([k,v])=>`<option value="${k}" ${data.settings.language===k?'selected':''}>${v.name}</option>`).join('')}</select><button class="user-chip" data-action="account">${user?'● '+esc(user.email):'◉ حسابي'}</button><button class="menu-toggle" data-action="menu">☰</button></div></header>`;}
 const nav=[['home','⌂','home'],['trades','▦','trades'],['design','◫','design'],['projects','▣','projects'],['materials','▤','materials'],['clients','♙','clients'],['workers','♧','workers'],['documents','▧','documents']];
 function shell(content){return `${header()}<div class="layout"><aside class="sidebar"><div class="side-label">${tx('workspace')}</div>${nav.map(([id,ic,key])=>`<button class="nav-item ${page===id?'active':''}" data-page="${id}"><span>${ic}</span>${tx(key)}</button>`).join('')}<div class="side-bottom"><span class="status-dot"></span> ${user?tx('cloud'):tx('local')}<small>PRO BUILD 3D © 2026</small></div></aside><main class="main">${content}</main></div><div id="toast" class="toast"></div>`;}
