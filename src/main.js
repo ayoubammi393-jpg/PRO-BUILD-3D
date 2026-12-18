@@ -28,7 +28,7 @@ const blank = () => ({
   ],
   settings:{language:'ar',currency:'DZD'}
 });
-let data = loadLocal(), user = null, cloudReady = false, page = 'home', currentTrade = null, calc = null, authMode='login', sceneTimer=null;
+let data = loadLocal(), user = null, cloudReady = false, page = 'home', currentTrade = null, calc = null, authMode='login', sceneTimer=null, aiMessages=[];
 function loadLocal(){
   try { const v=JSON.parse(localStorage.getItem(STORE)||'{}'); const d={...blank(),...v}; for(const k of ['projects','clients','workers','materials','documents','designs']) if(!Array.isArray(d[k])) d[k]=blank()[k]; d.settings={...blank().settings,...(v.settings||{})}; return d; } catch { return blank(); }
 }
@@ -60,15 +60,15 @@ const langs = {
  ar:{dir:'rtl',name:'العربية'},fr:{dir:'ltr',name:'Français'},en:{dir:'ltr',name:'English'},es:{dir:'ltr',name:'Español'},de:{dir:'ltr',name:'Deutsch'},it:{dir:'ltr',name:'Italiano'},tr:{dir:'ltr',name:'Türkçe'},pt:{dir:'ltr',name:'Português'},zh:{dir:'ltr',name:'中文'}
 };
 const uiText = {
- ar:{workspace:'مساحة العمل',home:'الرئيسية',trades:'التخصصات',design:'التصميم 3D',projects:'المشاريع',materials:'المواد والأسعار',clients:'الزبائن',workers:'العمال',documents:'الفواتير والعروض',cloud:'متصل بالسحابة',local:'وضع محلي',specialtySub:'الحسابات • الكميات • التكلفة'},
- en:{workspace:'Workspace',home:'Home',trades:'Specialties',design:'3D Design',projects:'Projects',materials:'Materials & Prices',clients:'Clients',workers:'Workers',documents:'Quotes & Invoices',cloud:'Cloud connected',local:'Offline mode',specialtySub:'Calculations • Quantities • Costs'},
- fr:{workspace:'Espace de travail',home:'Accueil',trades:'Métiers',design:'Conception 3D',projects:'Projets',materials:'Matériaux et prix',clients:'Clients',workers:'Équipe',documents:'Devis et factures',cloud:'Connecté au cloud',local:'Mode hors ligne',specialtySub:'Calculs • Quantités • Coûts'},
- es:{workspace:'Espacio de trabajo',home:'Inicio',trades:'Especialidades',design:'Diseño 3D',projects:'Proyectos',materials:'Materiales y precios',clients:'Clientes',workers:'Trabajadores',documents:'Presupuestos y facturas',cloud:'Conectado a la nube',local:'Modo sin conexión',specialtySub:'Cálculos • Cantidades • Costos'},
- de:{workspace:'Arbeitsbereich',home:'Startseite',trades:'Gewerke',design:'3D-Entwurf',projects:'Projekte',materials:'Materialien und Preise',clients:'Kunden',workers:'Mitarbeiter',documents:'Angebote und Rechnungen',cloud:'Cloud verbunden',local:'Offline-Modus',specialtySub:'Berechnungen • Mengen • Kosten'},
- it:{workspace:'Area di lavoro',home:'Home',trades:'Specialità',design:'Progettazione 3D',projects:'Progetti',materials:'Materiali e prezzi',clients:'Clienti',workers:'Operai',documents:'Preventivi e fatture',cloud:'Connesso al cloud',local:'Modalità offline',specialtySub:'Calcoli • Quantità • Costi'},
- tr:{workspace:'Çalışma alanı',home:'Ana sayfa',trades:'Uzmanlıklar',design:'3D Tasarım',projects:'Projeler',materials:'Malzemeler ve fiyatlar',clients:'Müşteriler',workers:'Çalışanlar',documents:'Teklifler ve faturalar',cloud:'Buluta bağlı',local:'Çevrimdışı mod',specialtySub:'Hesaplamalar • Miktarlar • Maliyetler'},
- pt:{workspace:'Área de trabalho',home:'Início',trades:'Especialidades',design:'Projeto 3D',projects:'Projetos',materials:'Materiais e preços',clients:'Clientes',workers:'Trabalhadores',documents:'Orçamentos e faturas',cloud:'Conectado à nuvem',local:'Modo offline',specialtySub:'Cálculos • Quantidades • Custos'},
- zh:{workspace:'工作区',home:'首页',trades:'施工专业',design:'3D设计',projects:'项目',materials:'材料与价格',clients:'客户',workers:'工人',documents:'报价与发票',cloud:'云端已连接',local:'离线模式',specialtySub:'计算 • 数量 • 成本'}
+ ar:{workspace:'مساحة العمل',home:'الرئيسية',trades:'التخصصات',design:'التصميم 3D',projects:'المشاريع',materials:'المواد والأسعار',clients:'الزبائن',workers:'العمال',documents:'الفواتير والعروض',assistant:'المساعد الذكي',cloud:'متصل بالسحابة',local:'وضع محلي',specialtySub:'الحسابات • الكميات • التكلفة'},
+ en:{workspace:'Workspace',home:'Home',trades:'Specialties',design:'3D Design',projects:'Projects',materials:'Materials & Prices',clients:'Clients',workers:'Workers',documents:'Quotes & Invoices',assistant:'AI Assistant',cloud:'Cloud connected',local:'Offline mode',specialtySub:'Calculations • Quantities • Costs'},
+ fr:{workspace:'Espace de travail',home:'Accueil',trades:'Métiers',design:'Conception 3D',projects:'Projets',materials:'Matériaux et prix',clients:'Clients',workers:'Équipe',documents:'Devis et factures',assistant:'Assistant IA',cloud:'Connecté au cloud',local:'Mode hors ligne',specialtySub:'Calculs • Quantités • Coûts'},
+ es:{workspace:'Espacio de trabajo',home:'Inicio',trades:'Especialidades',design:'Diseño 3D',projects:'Proyectos',materials:'Materiales y precios',clients:'Clientes',workers:'Trabajadores',documents:'Presupuestos y facturas',assistant:'Asistente IA',cloud:'Conectado a la nube',local:'Modo sin conexión',specialtySub:'Cálculos • Cantidades • Costos'},
+ de:{workspace:'Arbeitsbereich',home:'Startseite',trades:'Gewerke',design:'3D-Entwurf',projects:'Projekte',materials:'Materialien und Preise',clients:'Kunden',workers:'Mitarbeiter',documents:'Angebote und Rechnungen',assistant:'KI-Assistent',cloud:'Cloud verbunden',local:'Offline-Modus',specialtySub:'Berechnungen • Mengen • Kosten'},
+ it:{workspace:'Area di lavoro',home:'Home',trades:'Specialità',design:'Progettazione 3D',projects:'Progetti',materials:'Materiali e prezzi',clients:'Clienti',workers:'Operai',documents:'Preventivi e fatture',assistant:'Assistente IA',cloud:'Connesso al cloud',local:'Modalità offline',specialtySub:'Calcoli • Quantità • Costi'},
+ tr:{workspace:'Çalışma alanı',home:'Ana sayfa',trades:'Uzmanlıklar',design:'3D Tasarım',projects:'Projeler',materials:'Malzemeler ve fiyatlar',clients:'Müşteriler',workers:'Çalışanlar',documents:'Teklifler ve faturalar',assistant:'Yapay Zeka Asistanı',cloud:'Buluta bağlı',local:'Çevrimdışı mod',specialtySub:'Hesaplamalar • Miktarlar • Maliyetler'},
+ pt:{workspace:'Área de trabalho',home:'Início',trades:'Especialidades',design:'Projeto 3D',projects:'Projetos',materials:'Materiais e preços',clients:'Clientes',workers:'Trabalhadores',documents:'Orçamentos e faturas',assistant:'Assistente IA',cloud:'Conectado à nuvem',local:'Modo offline',specialtySub:'Cálculos • Quantidades • Custos'},
+ zh:{workspace:'工作区',home:'首页',trades:'施工专业',design:'3D设计',projects:'项目',materials:'材料与价格',clients:'客户',workers:'工人',documents:'报价与发票',assistant:'施工智能助手',cloud:'云端已连接',local:'离线模式',specialtySub:'计算 • 数量 • 成本'}
 };
 const tradeNames = {
  en:['Drywall BA13','Concrete & Foundations','Masonry & Brickwork','Plastering','Painting & Finishes','Tiling & Ceramics','Roofing','Thermal & Waterproofing','Plumbing & Drainage','Electrical & Lighting','HVAC','Carpentry & Doors','Aluminum & Glazing','Metalwork & Steel','Excavation & Earthworks','Interior Decoration'],
@@ -135,7 +135,7 @@ window.addEventListener('online',()=>{if(user)syncCloudNow(true);});
 window.addEventListener('offline',()=>toast('انقطع الإنترنت؛ يستمر الحفظ على الهاتف'));
 
 function header(){return `<header class="topbar"><div class="brand"><div class="brand-mark">PB<span>3D</span></div><div><b>PRO BUILD 3D</b><small>CONSTRUCTION • DESIGN • MANAGEMENT</small></div></div><div class="top-actions"><select id="language" aria-label="Language">${Object.entries(langs).map(([k,v])=>`<option value="${k}" ${data.settings.language===k?'selected':''}>${v.name}</option>`).join('')}</select><button class="user-chip" data-action="account">${user?'● '+esc(user.email):'◉ حسابي'}</button><button class="menu-toggle" data-action="menu">☰</button></div></header>`;}
-const nav=[['home','⌂','home'],['trades','▦','trades'],['design','◫','design'],['projects','▣','projects'],['materials','▤','materials'],['clients','♙','clients'],['workers','♧','workers'],['documents','▧','documents']];
+const nav=[['home','⌂','home'],['trades','▦','trades'],['design','◫','design'],['projects','▣','projects'],['materials','▤','materials'],['clients','♙','clients'],['workers','♧','workers'],['documents','▧','documents'],['assistant','✧','assistant']];
 function shell(content){return `${header()}<div class="layout"><aside class="sidebar"><div class="side-label">${tx('workspace')}</div>${nav.map(([id,ic,key])=>`<button class="nav-item ${page===id?'active':''}" data-page="${id}"><span>${ic}</span>${tx(key)}</button>`).join('')}<div class="side-bottom"><span class="status-dot"></span> ${user?tx('cloud'):tx('local')}<small>PRO BUILD 3D © 2026</small></div></aside><main class="main">${content}</main></div><div id="toast" class="toast"></div>`;}
 function title(t,sub,action=''){return `<div class="page-heading"><div><h1>${t}</h1><p>${sub||''}</p></div>${action}</div>`;}
 function home(){
@@ -243,12 +243,16 @@ function listPage(kind){
 }
 function materialsPage(){return title('المواد والأسعار','عدّل أسعار السوق بالدينار الجزائري؛ تُستخدم في تقديرات التكلفة.',`<button class="gold-btn" data-action="add-material">＋ مادة جديدة</button>`)+`<section class="panel"><div class="table-wrap"><table><thead><tr><th>المادة</th><th>الوحدة</th><th>السعر (دج)</th><th></th></tr></thead><tbody>${data.materials.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td><input class="price-edit" type="number" data-price="${m.id}" value="${m.price}"></td><td><button class="danger-link" data-delete="materials:${m.id}">حذف</button></td></tr>`).join('')}</tbody></table></div><button class="gold-btn" id="save-prices">حفظ الأسعار</button></section>`;}
 function docsPage(){return title('الفواتير وعروض الأسعار','أنشئ عروض أسعار وفواتير واحفظها ضمن حسابك.',`<button class="gold-btn" data-action="add-document">＋ مستند جديد</button>`)+`<section class="panel"><div class="table-wrap"><table><thead><tr><th>رقم المستند</th><th>الزبون</th><th>النوع</th><th>المبلغ</th><th></th></tr></thead><tbody>${data.documents.map(d=>`<tr><td>${esc(d.number)}</td><td>${esc(d.client)}</td><td>${esc(d.type)}</td><td>${money(d.total)}</td><td><button class="text-btn" data-print="${d.id}">طباعة / PDF</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد مستندات محفوظة.</td></tr>'}</tbody></table></div></section>`;}
+function assistantPage(){
+ return title('المساعد الذكي للبناء','اسأل عن القياسات والمواد وطرق الحساب؛ النتائج تقديرية وليست اعتماداً هندسياً.',user?'':'<button class="outline-btn" data-page="account">سجّل الدخول لاستخدام المساعد</button>')+
+ `<section class="panel ai-panel"><div class="ai-messages" id="ai-messages">${aiMessages.map(m=>`<div class="ai-message ${m.role}"><b>${m.role==='user'?'أنت':'PRO BUILD 3D'}</b><p>${esc(m.text).replace(/\\n/g,'<br>')}</p></div>`).join('')||'<p class="empty">مثال: احسب كمية الإسمنت والرمل لصب أرضية 5×4 متر بسماكة 12 سم.</p>'}</div><form id="ai-form"><textarea name="prompt" rows="3" maxlength="5000" placeholder="اكتب سؤالك حول البناء أو الحسابات..." required></textarea><button class="gold-btn full" type="submit" ${user?'':'disabled'}>إرسال السؤال</button></form><small class="hint">المساعد يحتاج إنترنت وحساباً مسجلاً. لا تعتمد على إجاباته وحدها في قرارات السلامة الإنشائية أو الكهربائية.</small></section>`;
+}
 function accountPage(){return title('الحساب والمزامنة','سجّل الدخول لحفظ مشاريعك وتصاميمك في السحابة واسترجاعها على هاتف آخر.')+`<section class="panel auth-panel"><div class="brand-mark big">PB<span>3D</span></div><h2>${user?'حسابك متصل':'الدخول إلى PRO BUILD 3D'}</h2>${user?`<p>${esc(user.email)}</p><p class="success-text">المزامنة ${cloudReady?'مفعّلة':'غير جاهزة حالياً'}</p><button class="outline-btn" data-action="logout">تسجيل الخروج</button>`:`<div class="auth-tabs"><button class="${authMode==='login'?'selected':''}" data-authmode="login">تسجيل الدخول</button><button class="${authMode==='signup'?'selected':''}" data-authmode="signup">إنشاء حساب</button></div><form id="auth-form"><label>البريد الإلكتروني<input name="email" type="email" required autocomplete="email"></label><label>كلمة المرور<input name="password" type="password" minlength="6" required autocomplete="current-password"></label><button class="gold-btn full">${authMode==='login'?'دخول آمن':'إنشاء الحساب'}</button>${authMode==='login'?'<button type="button" class="text-btn" id="reset-password">نسيت كلمة المرور؟ أرسل رابط الاستعادة</button>':''}</form><small class="hint">يتطلب اتصالاً بالإنترنت. الحاسبات والتصاميم المحلية متاحة دون تسجيل الدخول.</small>`}</section>`;}
 function render(){
  const root=$('#app'); if(!root)return;
  const lang=langs[data.settings.language]||langs.ar;document.documentElement.lang=data.settings.language;document.documentElement.dir=lang.dir;
  let body='';
- if(page==='home')body=home();else if(page==='trades')body=tradesPage();else if(page==='trade')body=tradePage();else if(page==='design')body=designPage();else if(['projects','clients','workers'].includes(page))body=listPage(page);else if(page==='materials')body=materialsPage();else if(page==='documents')body=docsPage();else body=accountPage();
+ if(page==='home')body=home();else if(page==='trades')body=tradesPage();else if(page==='trade')body=tradePage();else if(page==='design')body=designPage();else if(['projects','clients','workers'].includes(page))body=listPage(page);else if(page==='materials')body=materialsPage();else if(page==='documents')body=docsPage();else if(page==='assistant')body=assistantPage();else body=accountPage();
  root.innerHTML=shell(body);
  if(page==='trade')setTimeout(()=>mountScene('#trade-scene',5,4,3,'plaster',currentTrade),80);
  if(page==='design')setTimeout(()=>refreshDesign(),80);
@@ -340,6 +344,23 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('submit',async e=>{
  if(e.target.id==='calc-form'){e.preventDefault();calculate(e.target);return;}
+ if(e.target.id==='ai-form'){
+   e.preventDefault();
+   if(!auth.currentUser){toast('سجّل الدخول أولاً لاستخدام المساعد');return;}
+   const promptText=String(new FormData(e.target).get('prompt')||'').trim();if(!promptText)return;
+   aiMessages.push({role:'user',text:promptText});render();
+   try{
+     const token=await auth.currentUser.getIdToken();
+     const response=await fetch('https://us-central1-pro-build-3d-bca21.cloudfunctions.net/askConstructionAssistant',{
+       method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},
+       body:JSON.stringify({prompt:promptText,language:data.settings.language})
+     });
+     const payload=await response.json();
+     if(!response.ok)throw new Error(payload.error||'تعذر الحصول على إجابة');
+     aiMessages.push({role:'assistant',text:payload.reply||'لم تصل إجابة.'});
+   }catch(err){aiMessages.push({role:'assistant',text:'تعذر الاتصال بالمساعد: '+err.message});}
+   render();return;
+ }
  if(e.target.id==='auth-form'){e.preventDefault();const f=new FormData(e.target);try{if(authMode==='signup')await createUserWithEmailAndPassword(auth,f.get('email'),f.get('password'));else await signInWithEmailAndPassword(auth,f.get('email'),f.get('password'));toast('تم تسجيل الدخول');}catch(err){toast(authError(err.code));}return;}
 });
 document.addEventListener('input',e=>{
