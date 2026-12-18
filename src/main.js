@@ -219,8 +219,8 @@ function calculate(form){
  const selectedArea=surface==='wall'?wallNet:surface==='ceiling'?ceiling:floor;
  if(k==='concrete'){
    qty=floor*thickness;unit='م³';label='حجم الخرسانة';
-   addMat('الإسمنت',qty*7.5,'كيس 50 كغ');addMat('الرمل',qty*.45,'م³');addMat('الحصى',qty*.8,'م³');addMat('حديد التسليح',qty*80,'كغ');
-   extra.push(['سماكة الصب',thickness.toFixed(2)+' م']);
+   addMat('الإسمنت',qty*7.5,'كيس 50 كغ');addMat('الرمل',qty*.45,'م³');addMat('الحصى',qty*.8,'م³');
+   extra.push(['سماكة الصب',fmtQty(thickness)+' م'],['تنبيه الخلطة','كميات الإسمنت والرمل والحصى معدلات افتراضية وليست خلطة تصميمية معتمدة.']);
  }else if(k==='excavation'){
    qty=floor*Math.max(.1,H||1);unit='م³';label='حجم الحفر';
  }else if(k==='masonry'){
@@ -228,16 +228,16 @@ function calculate(form){
    const blocks= f.get('wallType')==='block';
    addMat(blocks?'البلوك':'الآجر',wallNet*(blocks?12.5:55),blocks?'قطعة':'قطعة');
    addMat('الإسمنت',wallNet*1.5,'كيس 50 كغ');addMat('الرمل',wallNet*.12,'م³');
-   extra.push(['مساحة الجدران بعد خصم الفتحات',wallNet.toFixed(2)+' م²'],['عدد الوحدات التقريبي',Math.ceil(wallNet*(blocks?12.5:55))+' قطعة']);
+   extra.push(['مساحة الجدران بعد خصم الفتحات',fmtQty(wallNet)+' م²'],['عدد الوحدات النظري',Math.ceil(wallNet*(blocks?12.5:55))+' قطعة'],['تنبيه الوحدات','معدل القطع يتغير حسب أبعاد الآجر/البلوك وسماكة الفواصل.']);
  }else if(k==='ba13'){
    const system=f.get('system'),area=system==='partition'?wallNet*2:system==='lining'?wallNet:ceiling;
    qty=area;unit='م²';label='مساحة ألواح الجبس';
-   const boards=Math.ceil(qty/2.88);addMat('لوح BA13',boards,'لوح');addMat('سكة معدنية',Math.ceil(qty*1.5/3),'قطعة');
-   extra.push(['عدد الألواح 1.2×2.4',boards+' لوح'],['طول القنوات التقريبي',(qty*1.5).toFixed(1)+' م طولي']);
+   const boards=Math.ceil(qty/2.88);addMat('لوح BA13',boards,'لوح');
+   extra.push(['عدد الألواح 1.2×2.4 دون هدر',boards+' لوح'],['الهيكل المعدني','يتطلب تباعد القوائم والقنوات وعدد الطبقات ومحيط الغرفة؛ لم نضع معدل ثابتاً مضللاً.']);
  }else if(k==='painting'){
-   qty=selectedArea;extra.push(['كمية الطلاء لطبقتين',Math.ceil(qty*.2)+' لتر']);addMat('طلاء داخلي',qty*.2,'لتر');
+   qty=selectedArea;extra.push(['كمية الطلاء الافتراضية لطبقتين',fmtQty(qty*.2)+' لتر'],['ملاحظة التغطية','استهلاك 0.20 لتر/م² افتراضي؛ الدقة تتطلب معدل التغطية المكتوب على عبوة الطلاء.']);addMat('طلاء داخلي',qty*.2,'لتر');
  }else if(k==='plaster'){
-   qty=selectedArea;extra.push(['كمية اللياسة التقريبية',Math.ceil(qty*12)+' كغ']);addMat('معجون',qty*12,'كغ');
+   qty=selectedArea;extra.push(['مساحة اللياسة',fmtQty(qty)+' م²'],['ملاحظة السماكة','كمية المونة لا تحسب دون سماكة اللياسة ونوع الخلطة وكثافتها.']);
  }else if(k==='tiling'){
    qty=selectedArea;const tiles=Math.ceil(qty/.36);addMat('بلاط الأرضيات',qty,'م²');addMat('معجون',qty*5,'كغ');
    extra.push(['مساحة البلاط دون هدر',fmtQty(qty)+' م²'],['عدد البلاطات 60×60 دون هدر',tiles+' قطعة'],['تنبيه القص','لا توجد نسبة هدر تلقائية؛ أضف القص بعد تحديد نمط الرصف.']);
@@ -254,13 +254,13 @@ function calculate(form){
    extra.push(['ملاحظة الأطوال','يلزم تحديد مسارات الأسلاك ومواقع اللوحة والنقاط؛ لا نستنتج أطوالاً دقيقة من عدد النقاط فقط.']);
  }else if(k==='hvac'){
    const units=Math.max(1,+f.get('units')||1);qty=units;unit='وحدة';label='وحدات التكييف';
-   extra.push(['طول مسار النحاس التقديري',(units*(L+W+H)*.8).toFixed(1)+' م'],['مساحة الغرفة المرجعية',floor.toFixed(2)+' م²']);
+   extra.push(['مساحة الغرفة المرجعية',fmtQty(floor)+' م²'],['تنبيه الاختيار','تحديد قدرة التكييف يحتاج الأحمال الحرارية والعزل والواجهات والزجاج؛ المساحة وحدها لا تكفي.']);
  }else if(k==='carpentry'||k==='aluminium'){
-   qty=N;unit='وحدة';label=k==='carpentry'?'عدد الأبواب/النوافذ':'عدد النوافذ/الواجهات';
+   qty=openingCount*N;unit='وحدة';label=k==='carpentry'?'عدد الأبواب/النوافذ':'عدد النوافذ/الواجهات';
    extra.push(['مساحة الفتحات الإجمالية',fmtQty(openingArea)+' م²']);
  }else if(k==='steel'){
-   qty=floor*thickness*100;unit='كغ تقديري';label='وزن حديد التسليح التقريبي';addMat('حديد التسليح',qty,'كغ');
-   extra.push(['حجم العنصر الخرساني',(floor*thickness).toFixed(2)+' م³'],['معدل التسليح المفترض','100 كغ/م³ (قابل للتعديل حسب المخطط)'],['تنبيه','لا تعتمد هذه القيمة للتنفيذ؛ التسليح يحدده المهندس الإنشائي']);
+   qty=floor*thickness*100;unit='كغ تقديري';label='وزن حديد افتراضي غير تنفيذي';
+   extra.push(['حجم العنصر الخرساني',(floor*thickness).toFixed(2)+' م³'],['معدل افتراضي','100 كغ/م³ للتقدير الأولي فقط، وليس تصميماً إنشائياً.'],['تنبيه','لا تعتمد هذه القيمة للتنفيذ؛ التسليح يحدده المهندس الإنشائي']);
  }else if(k==='decoration'){
    qty=wallNet+floor;unit='م²';label='مساحة التشطيب والديكور';
  }else{
