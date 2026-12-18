@@ -1,7 +1,7 @@
 import './style.css';
 import { initConstructionScene, updateSelectedConstructionObject } from './construction3d.js';
 import { initializeApp } from 'firebase/app';
-import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 const firebaseConfig = {
@@ -138,7 +138,7 @@ function listPage(kind){
 }
 function materialsPage(){return title('المواد والأسعار','عدّل أسعار السوق بالدينار الجزائري؛ تُستخدم في تقديرات التكلفة.',`<button class="gold-btn" data-action="add-material">＋ مادة جديدة</button>`)+`<section class="panel"><div class="table-wrap"><table><thead><tr><th>المادة</th><th>الوحدة</th><th>السعر (دج)</th><th></th></tr></thead><tbody>${data.materials.map(m=>`<tr><td>${esc(m.name)}</td><td>${esc(m.unit)}</td><td><input class="price-edit" type="number" data-price="${m.id}" value="${m.price}"></td><td><button class="danger-link" data-delete="materials:${m.id}">حذف</button></td></tr>`).join('')}</tbody></table></div><button class="gold-btn" id="save-prices">حفظ الأسعار</button></section>`;}
 function docsPage(){return title('الفواتير وعروض الأسعار','أنشئ عروض أسعار وفواتير واحفظها ضمن حسابك.',`<button class="gold-btn" data-action="add-document">＋ مستند جديد</button>`)+`<section class="panel"><div class="table-wrap"><table><thead><tr><th>رقم المستند</th><th>الزبون</th><th>النوع</th><th>المبلغ</th><th></th></tr></thead><tbody>${data.documents.map(d=>`<tr><td>${esc(d.number)}</td><td>${esc(d.client)}</td><td>${esc(d.type)}</td><td>${money(d.total)}</td><td><button class="text-btn" data-print="${d.id}">طباعة / PDF</button></td></tr>`).join('')||'<tr><td colspan="5" class="empty">لا توجد مستندات محفوظة.</td></tr>'}</tbody></table></div></section>`;}
-function accountPage(){return title('الحساب والمزامنة','سجّل الدخول لحفظ مشاريعك وتصاميمك في السحابة واسترجاعها على هاتف آخر.')+`<section class="panel auth-panel"><div class="brand-mark big">PB<span>3D</span></div><h2>${user?'حسابك متصل':'الدخول إلى PRO BUILD 3D'}</h2>${user?`<p>${esc(user.email)}</p><p class="success-text">المزامنة ${cloudReady?'مفعّلة':'غير جاهزة حالياً'}</p><button class="outline-btn" data-action="logout">تسجيل الخروج</button>`:`<div class="auth-tabs"><button class="${authMode==='login'?'selected':''}" data-authmode="login">تسجيل الدخول</button><button class="${authMode==='signup'?'selected':''}" data-authmode="signup">إنشاء حساب</button></div><form id="auth-form"><label>البريد الإلكتروني<input name="email" type="email" required autocomplete="email"></label><label>كلمة المرور<input name="password" type="password" minlength="6" required autocomplete="current-password"></label><button class="gold-btn full">${authMode==='login'?'دخول آمن':'إنشاء الحساب'}</button></form><small class="hint">يتطلب اتصالاً بالإنترنت. الحاسبات والتصاميم المحلية متاحة دون تسجيل الدخول.</small>`}</section>`;}
+function accountPage(){return title('الحساب والمزامنة','سجّل الدخول لحفظ مشاريعك وتصاميمك في السحابة واسترجاعها على هاتف آخر.')+`<section class="panel auth-panel"><div class="brand-mark big">PB<span>3D</span></div><h2>${user?'حسابك متصل':'الدخول إلى PRO BUILD 3D'}</h2>${user?`<p>${esc(user.email)}</p><p class="success-text">المزامنة ${cloudReady?'مفعّلة':'غير جاهزة حالياً'}</p><button class="outline-btn" data-action="logout">تسجيل الخروج</button>`:`<div class="auth-tabs"><button class="${authMode==='login'?'selected':''}" data-authmode="login">تسجيل الدخول</button><button class="${authMode==='signup'?'selected':''}" data-authmode="signup">إنشاء حساب</button></div><form id="auth-form"><label>البريد الإلكتروني<input name="email" type="email" required autocomplete="email"></label><label>كلمة المرور<input name="password" type="password" minlength="6" required autocomplete="current-password"></label><button class="gold-btn full">${authMode==='login'?'دخول آمن':'إنشاء الحساب'}</button>${authMode==='login'?'<button type="button" class="text-btn" id="reset-password">نسيت كلمة المرور؟ أرسل رابط الاستعادة</button>':''}</form><small class="hint">يتطلب اتصالاً بالإنترنت. الحاسبات والتصاميم المحلية متاحة دون تسجيل الدخول.</small>`}</section>`;}
 function render(){
  const root=$('#app'); if(!root)return;
  const lang=langs[data.settings.language]||langs.ar;document.documentElement.lang=data.settings.language;document.documentElement.dir=lang.dir;
@@ -201,6 +201,13 @@ document.addEventListener('click',async e=>{
  if(b.dataset.action==='logout'){await signOut(auth);toast('تم تسجيل الخروج');return;}
  if(b.dataset.action==='menu'){$('.sidebar')?.classList.toggle('open');return;}
  if(b.dataset.authmode){authMode=b.dataset.authmode;render();return;}
+ if(b.id==='reset-password'){
+   const email=$('#auth-form input[name="email"]')?.value?.trim();
+   if(!email){toast('أدخل بريدك الإلكتروني أولاً');return;}
+   try{await sendPasswordResetEmail(auth,email);toast('تم إرسال رابط استعادة كلمة المرور إلى بريدك');}
+   catch(err){toast(authError(err.code));}
+   return;
+ }
  if(b.id==='save-design'){saveDesign();return;}
  if(b.id==='save-prices'){document.querySelectorAll('[data-price]').forEach(x=>{const m=data.materials.find(m=>String(m.id)===x.dataset.price);if(m)m.price=Math.max(0,+x.value||0);});persist();toast('تم حفظ الأسعار');return;}
  if(b.id==='save-calc'&&calc){data.projects.unshift({id:uid(),name:'حساب '+(trades.find(t=>t[0]===calc.trade)?.[1]||'أشغال'),detail:calc.qty.toFixed(2)+' '+calc.unit+' • '+money(calc.total),createdAt:Date.now()});persist();toast('تم حفظ نتيجة الحساب في المشاريع');return;}
