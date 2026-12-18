@@ -1,5 +1,5 @@
 import './style.css';
-import { initConstructionScene, updateSelectedConstructionObject } from './construction3d.js';
+import { initConstructionScene, updateSelectedConstructionObject, getConstructionSceneSnapshot, applyConstructionSceneSnapshot } from './construction3d.js';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -301,10 +301,10 @@ function promptAdd(kind){
 }
 function saveDesign(){
  const name=prompt('اسم التصميم');if(!name?.trim())return;
- const d={id:uid(),name:name.trim(),width:+$('#d-width').value,length:+$('#d-length').value,height:+$('#d-height').value,angle:+$('#d-angle').value||90,finish:$('#d-finish').value,createdAt:Date.now()};
+ const d={id:uid(),name:name.trim(),width:+$('#d-width').value,length:+$('#d-length').value,height:+$('#d-height').value,angle:+$('#d-angle').value||90,finish:$('#d-finish').value,objects:getConstructionSceneSnapshot(),createdAt:Date.now()};
  data.designs.unshift(d);persist();render();toast('تم حفظ التصميم');
 }
-function openDesign(id){const d=data.designs.find(x=>String(x.id)===String(id));if(!d)return;page='design';render();setTimeout(()=>{$('#d-width').value=d.width;$('#d-length').value=d.length;$('#d-height').value=d.height;$('#d-angle').value=d.angle||90;$('#d-finish').value=d.finish;refreshDesign();},100);}
+function openDesign(id){const d=data.designs.find(x=>String(x.id)===String(id));if(!d)return;page='design';render();setTimeout(()=>{$('#d-width').value=d.width;$('#d-length').value=d.length;$('#d-height').value=d.height;$('#d-angle').value=d.angle||90;$('#d-finish').value=d.finish;refreshDesign();setTimeout(()=>applyConstructionSceneSnapshot(d.objects||[]),40);},100);}
 function exportDoc(id){
  const d=data.documents.find(x=>String(x.id)===String(id));if(!d)return;
  const w=window.open('','_blank');if(!w){toast('اسمح بفتح نافذة الطباعة');return;}
