@@ -508,6 +508,14 @@ export function initConstructionScene(host, config = {}) {
   };
   // Tag the top ceiling slab and suspended grid so the user can inspect the room.
   if (type === 'room') group.children.forEach(m => { if (m.position.y > height - 0.28) m.userData.ceilingPart = true; });
+  const viewListener = e => {
+    const preset=e.detail?.preset;
+    const views={iso:[Math.PI/4,Math.PI/3.1],front:[0,Math.PI/2.15],side:[Math.PI/2,Math.PI/2.15],top:[0,0.16]};
+    if(views[preset]){[theta,phi]=views[preset];updateCamera();}
+  };
+  const gridListener = () => group.children.filter(m=>m.isGridHelper).forEach(m=>{m.visible=!m.visible;});
+  document.addEventListener('pb3d:view',viewListener);
+  document.addEventListener('pb3d:toggle-grid',gridListener);
   const resetListener = () => reset();
   const ceilingListener = () => toggleCeiling();
   document.addEventListener('pb3d:reset', resetListener);
@@ -561,6 +569,8 @@ export function initConstructionScene(host, config = {}) {
       observer.disconnect();
       document.removeEventListener('pb3d:reset', resetListener);
       document.removeEventListener('pb3d:toggle-ceiling', ceilingListener);
+      document.removeEventListener('pb3d:view',viewListener);
+      document.removeEventListener('pb3d:toggle-grid',gridListener);
       renderer.domElement.removeEventListener('pointerdown', down);
       renderer.domElement.removeEventListener('pointermove', move);
       renderer.domElement.removeEventListener('pointerup', up);
