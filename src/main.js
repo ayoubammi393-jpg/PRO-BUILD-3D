@@ -217,7 +217,17 @@ function refreshDesign(){
  }
 }
 function promptAdd(kind){
- const labels={projects:['اسم المشروع','الموقع'],clients:['اسم الزبون','رقم الهاتف'],workers:['اسم العامل','التخصص'],materials:['اسم المادة','الوحدة'],documents:['اسم الزبون','المبلغ بالدينار']};
+ if(kind==='documents'){
+   const client=prompt('اسم الزبون');if(!client?.trim())return;
+   const description=prompt('وصف الخدمة أو الأشغال');if(!description?.trim())return;
+   const quantity=Math.max(0,Number(prompt('الكمية','1'))||0);
+   const unitPrice=Math.max(0,Number(prompt('سعر الوحدة بالدينار','0'))||0);
+   const type=prompt('نوع المستند: عرض سعر أو فاتورة','عرض سعر')||'عرض سعر';
+   const itemTotal=quantity*unitPrice;
+   data.documents.unshift({id:uid(),number:'PB-'+Date.now().toString().slice(-6),client:client.trim(),type:type.trim(),items:[{description:description.trim(),quantity,unitPrice,total:itemTotal}],total:itemTotal,createdAt:Date.now()});
+   persist();render();toast('تم إنشاء المستند');return;
+ }
+ const labels={projects:['اسم المشروع','الموقع'],clients:['اسم الزبون','رقم الهاتف'],workers:['اسم العامل','التخصص'],materials:['اسم المادة','الوحدة']};
  const a=labels[kind];if(!a)return;
  const name=prompt(a[0]);if(!name?.trim())return;
  const detail=prompt(a[1])||'';
@@ -225,7 +235,6 @@ function promptAdd(kind){
  if(kind==='clients')data.clients.unshift({id:uid(),name:name.trim(),detail,createdAt:Date.now()});
  if(kind==='workers')data.workers.unshift({id:uid(),name:name.trim(),detail,createdAt:Date.now()});
  if(kind==='materials')data.materials.unshift({id:uid(),name:name.trim(),unit:detail||'وحدة',price:0});
- if(kind==='documents'){const total=Number(detail)||0;data.documents.unshift({id:uid(),number:'PB-'+Date.now().toString().slice(-6),client:name.trim(),type:'عرض سعر',total,createdAt:Date.now()});}
  persist();render();toast('تمت الإضافة بنجاح');
 }
 function saveDesign(){
@@ -234,7 +243,13 @@ function saveDesign(){
  data.designs.unshift(d);persist();render();toast('تم حفظ التصميم');
 }
 function openDesign(id){const d=data.designs.find(x=>String(x.id)===String(id));if(!d)return;page='design';render();setTimeout(()=>{$('#d-width').value=d.width;$('#d-length').value=d.length;$('#d-height').value=d.height;$('#d-angle').value=d.angle||90;$('#d-finish').value=d.finish;refreshDesign();},100);}
-function exportDoc(id){const d=data.documents.find(x=>String(x.id)===String(id));if(!d)return;const w=window.open('','_blank');if(!w){toast('اسمح بفتح نافذة الطباعة');return;}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(d.number)}</title><style>body{font-family:Arial;padding:40px;color:#222}h1{color:#9a762c}table{width:100%;border-collapse:collapse}td{padding:14px;border:1px solid #ddd}</style><h1>PRO BUILD 3D</h1><h2>${esc(d.type)}</h2><p>رقم المستند: ${esc(d.number)}</p><p>الزبون: ${esc(d.client)}</p><table><tr><td>المبلغ الإجمالي</td><td>${money(d.total)}</td></tr></table><p>حرر بواسطة PRO BUILD 3D</p><script>window.print()<\/script></html>`);w.document.close();}
+function exportDoc(id){
+ const d=data.documents.find(x=>String(x.id)===String(id));if(!d)return;
+ const w=window.open('','_blank');if(!w){toast('اسمح بفتح نافذة الطباعة');return;}
+ const items=Array.isArray(d.items)&&d.items.length?d.items:[{description:'خدمات وأشغال',quantity:1,unitPrice:d.total,total:d.total}];
+ w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(d.number)}</title><style>body{font-family:Arial;padding:40px;color:#222}h1{color:#9a762c}table{width:100%;border-collapse:collapse;margin:24px 0}th,td{padding:12px;border:1px solid #ddd;text-align:right}th{background:#f3eee4}.total{font-size:20px;font-weight:bold;color:#876326;text-align:left}.meta{line-height:2}</style><h1>PRO BUILD 3D</h1><h2>${esc(d.type)}</h2><div class="meta"><p>رقم المستند: ${esc(d.number)}</p><p>الزبون: ${esc(d.client)}</p><p>التاريخ: ${new Date(d.createdAt||Date.now()).toLocaleDateString('fr-FR')}</p></div><table><thead><tr><th>وصف الخدمة</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th></tr></thead><tbody>${items.map(x=>`<tr><td>${esc(x.description)}</td><td>${Number(x.quantity||0)}</td><td>${money(x.unitPrice)}</td><td>${money(x.total)}</td></tr>`).join('')}</tbody></table><p class="total">المبلغ الإجمالي: ${money(d.total)}</p><p>حرر بواسطة PRO BUILD 3D</p><script>window.print()<\/script></html>`);
+ w.document.close();
+}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  if(b.dataset.page){page=b.dataset.page;render();return;}
