@@ -207,7 +207,7 @@ function calculate(form){
  if(!Number.isInteger(N)||N<1){toast('عدد الوحدات لازم يكون عدداً صحيحاً موجباً');return;}
  if(!Number.isFinite(rate)||rate<0){toast('سعر اليد العاملة غير صالح');return;}
  if(['concrete','steel','masonry','excavation','painting','plaster','roof','plumbing','electric','hvac'].includes(currentTrade)&&!(H>0)){toast('أدخل ارتفاعاً أو عمقاً صحيحاً');return;}
- const openingCount=Math.max(0,+f.get('openings')||0),openingAreaPerUnit=f.has('openingAreaTotal')?Math.max(0,+f.get('openingAreaTotal')||0):openingCount*Math.max(0,+f.get('openingWidth')||0)*Math.max(0,+f.get('openingHeight')||0);
+ const openingCount=Number(f.get('openings')||0),openingAreaPerUnit=f.has('openingAreaTotal')?Number(f.get('openingAreaTotal')||0):openingCount*Math.max(0,+f.get('openingWidth')||0)*Math.max(0,+f.get('openingHeight')||0),openingArea=openingAreaPerUnit*N;
  const floor=L*W*N,wallGross=2*(L+W)*H*N,wallNet=Math.max(0,wallGross-openingArea),ceiling=floor;
  if(!Number.isInteger(openingCount)||openingCount<0||!Number.isFinite(openingAreaPerUnit)||openingAreaPerUnit<0){toast('تحقق من عدد الفتحات ومساحتها');return;}
  if(openingArea>wallGross+1e-9){toast('مساحة الفتحات أكبر من مساحة الجدران الإجمالية');return;}
