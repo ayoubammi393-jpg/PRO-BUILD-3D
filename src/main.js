@@ -221,7 +221,7 @@ function shell(content) {
           <div class="pb-logo">PB<span>3D</span></div>
           <div><strong>PRO BUILD 3D</strong><small>منصة البناء والديكور الاحترافية</small></div>
         </div>
-        <button class="pb-language-shortcut" data-page="settings" type="button" aria-label="تغيير اللغة">🌐 العربية</button>
+        <button class="pb-language-shortcut" data-page="settings" type="button" aria-label="تغيير اللغة">🌐 ${LANGUAGES[data.settings.language]?.name || "العربية"}</button>
         <div class="pb-network-status" id="networkStatus" role="status" aria-live="polite"><span class="pb-network-dot"></span><span>جارٍ فحص الاتصال…</span></div>
         <button class="pb-menu" id="menuBtn" aria-label="القائمة">☰</button>
       </header>
