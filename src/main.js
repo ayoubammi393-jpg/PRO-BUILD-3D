@@ -1062,17 +1062,19 @@ document.addEventListener('submit', async event => {
     event.preventDefault();
     const form=event.target, prompt=String(new FormData(form).get('prompt')||'').trim();
     const reply=document.querySelector('#aiReply');
-    const endpoint=import.meta.env.VITE_AI_ASSISTANT_ENDPOINT;
+    const endpoint=import.meta.env.VITE_AI_ASSISTANT_ENDPOINT || 'https://us-central1-pro-build-3d-bca21.cloudfunctions.net/askConstructionAssistant';
     if(!prompt) return;
-    if(!endpoint) { if(reply) reply.textContent='لم يتم ربط خدمة الذكاء الاصطناعي الآمنة بعد. يلزم إعداد VITE_AI_ASSISTANT_ENDPOINT على الخادم ثم إعادة بناء التطبيق.'; return; }
-    const submit=form.querySelector('[type="submit"]); if(submit) submit.disabled=true;
+    if(!auth.currentUser) { if(reply) reply.textContent='سجّل الدخول أولاً من الإعدادات حتى تستعمل المساعد الذكي.'; return; }
+    const submit=form.querySelector('[type="submit"]');
+    if(submit) submit.disabled=true;
     if(reply) reply.textContent='جارٍ تحليل طلبك...';
     try {
-      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,language:data.settings.language||'ar',product:'PRO BUILD 3D',context:{projects:data.projects.length,materials:data.materials.length}})});
-      if(!response.ok) throw new Error('HTTP '+response.status);
-      const payload=await response.json();
+      const token=await auth.currentUser.getIdToken();
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,language:data.settings.language||'ar',product:'PRO BUILD 3D',context:{projects:data.projects.length,materials:data.materials.length}})});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(payload.error||('HTTP '+response.status));
       if(reply) reply.textContent=String(payload.reply||payload.answer||'لم تصل إجابة صالحة من خدمة المساعد.');
-    } catch(error) { console.error('AI assistant request failed:',error); if(reply) reply.textContent='تعذر الاتصال بالمساعد الذكي. تحقق من إعداد الخادم والإنترنت ثم أعد المحاولة.'; }
+    } catch(error) { console.error('AI assistant request failed:',error); if(reply) reply.textContent='تعذر الاتصال بالمساعد الذكي: '+String(error.message||'خطأ غير معروف'); }
     finally { if(submit) submit.disabled=false; }
     return;
   }
