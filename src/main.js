@@ -134,6 +134,7 @@ async function syncCloudNow(showMessage=false){
  render();
 }
 onAuthStateChanged(auth,async u=>{
+ authReady=false;
  user=u;
  if(u){
    const owner=localStorage.getItem(STORE+'_owner');
