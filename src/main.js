@@ -113,7 +113,8 @@ function mergeRecords(local,remote){
   return merged;
 }
 async function syncCloudNow(showMessage=false){
- if(!user||!navigator.onLine)return;
+ if(!user)return;
+ if(!navigator.onLine){cloudReady=false;render();return;}
  cloudReady=false;
  try{
    await cloudQueue;
