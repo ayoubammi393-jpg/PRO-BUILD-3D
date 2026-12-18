@@ -168,6 +168,9 @@ const LANGUAGES = {
     'الرئيسية':'首页','حاسبة أشغال البناء':'建筑工程计算器','المشاريع':'项目','الزبائن':'客户','العمال':'工人','المواد والأسعار':'材料与价格','الفواتير والعروض':'发票与报价','التصميم الهندسي':'三维设计','النسخ الاحتياطي':'备份','الإعدادات':'设置','القائمة الرئيسية':'主菜单','أدوات التطبيق':'应用工具','جميع تخصصات البناء والتشطيب':'所有建筑与装修工种','مرحباً بك في PRO BUILD 3D':'欢迎使用 PRO BUILD 3D','لغة الواجهة':'界面语言'
   }}
 };
+const EXTRA_TRANSLATIONS = {"fr":{"مساحة العمل":"Espace de travail","مساعد PRO BUILD الذكي":"Assistant intelligent PRO BUILD","مساعد الذكاء الاصطناعي":"Assistant IA","تحليل القياسات · اقتراح المواد · أفكار التصميم":"Analyse des mesures · matériaux · idées de conception","اكتب سؤالك أو وصف العمل":"Saisissez votre question ou décrivez les travaux","إرسال إلى المساعد الذكي ✧":"Envoyer à l’assistant IA ✧","افتح مساحة التخصص":"Ouvrir l’espace métier","التصميم 3D":"Conception 3D","أعمال البلاكو وحساباته":"Travaux BA13 et calculs","الرسم الهندسي والمجسمات":"Plans techniques et modèles 3D","مشاريعك المحفوظة":"Vos projets enregistrés","المواد والتكاليف":"Matériaux et coûts","إدارة العملاء":"Gestion des clients","التقارير وعروض الأسعار":"Rapports et devis","فتح مساحة العمل":"Ouvrir l’espace de travail","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"Dessinez votre plan 2D et transformez-le en modèle modifiable.","اسم المشروع":"Nom du projet","الموقع":"Emplacement","المساحة بالمتر²":"Surface en m²","إضافة مشروع":"Ajouter un projet","حفظ":"Enregistrer","حذف":"Supprimer","تعديل":"Modifier","اسم الزبون":"Nom du client","رقم الهاتف":"Téléphone","السعر بالدينار":"Prix en DZD","نوع الوثيقة":"Type de document","عرض سعر":"Devis","فاتورة":"Facture","نوع العمل":"Type de travaux","الطول بالمتر":"Longueur (m)","العرض بالمتر":"Largeur (m)","السماكة بالسنتيمتر":"Épaisseur (cm)","حساب":"Calculer","النتيجة":"Résultat","المساحة":"Surface","الكمية":"Quantité","المواد المطلوبة":"Matériaux nécessaires"},"en":{"مساحة العمل":"Workspace","مساعد PRO BUILD الذكي":"PRO BUILD Smart Assistant","مساعد الذكاء الاصطناعي":"AI Assistant","تحليل القياسات · اقتراح المواد · أفكار التصميم":"Measurement analysis · material suggestions · design ideas","اكتب سؤالك أو وصف العمل":"Enter your question or describe the work","إرسال إلى المساعد الذكي ✧":"Send to AI assistant ✧","افتح مساحة التخصص":"Open trade workspace","التصميم 3D":"3D design","أعمال البلاكو وحساباته":"BA13 work and calculations","الرسم الهندسي والمجسمات":"Technical drawings and 3D models","مشاريعك المحفوظة":"Your saved projects","المواد والتكاليف":"Materials and costs","إدارة العملاء":"Client management","التقارير وعروض الأسعار":"Reports and quotations","فتح مساحة العمل":"Open workspace","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"Draw your 2D plan and convert it into an editable model.","اسم المشروع":"Project name","الموقع":"Location","المساحة بالمتر²":"Area in m²","إضافة مشروع":"Add project","حفظ":"Save","حذف":"Delete","تعديل":"Edit","اسم الزبون":"Client name","رقم الهاتف":"Phone number","السعر بالدينار":"Price in DZD","نوع الوثيقة":"Document type","عرض سعر":"Quotation","فاتورة":"Invoice","نوع العمل":"Work type","الطول بالمتر":"Length (m)","العرض بالمتر":"Width (m)","السماكة بالسنتيمتر":"Thickness (cm)","حساب":"Calculate","النتيجة":"Result","المساحة":"Area","الكمية":"Quantity","المواد المطلوبة":"Required materials"},"es":{"مساحة العمل":"Espacio de trabajo","مساعد PRO BUILD الذكي":"Asistente inteligente PRO BUILD","مساعد الذكاء الاصطناعي":"Asistente de IA","تحليل القياسات · اقتراح المواد · أفكار التصميم":"Análisis de medidas · sugerencias de materiales · ideas de diseño","اكتب سؤالك أو وصف العمل":"Escribe tu pregunta o describe el trabajo","إرسال إلى المساعد الذكي ✧":"Enviar al asistente IA ✧","افتح مساحة التخصص":"Abrir espacio del oficio","التصميم 3D":"Diseño 3D","أعمال البلاكو وحساباته":"Trabajos BA13 y cálculos","الرسم الهندسي والمجسمات":"Planos técnicos y modelos 3D","مشاريعك المحفوظة":"Tus proyectos guardados","المواد والتكاليف":"Materiales y costes","إدارة العملاء":"Gestión de clientes","التقارير وعروض الأسعار":"Informes y presupuestos","فتح مساحة العمل":"Abrir espacio de trabajo","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"Dibuja tu plano 2D y conviértelo en un modelo editable.","اسم المشروع":"Nombre del proyecto","الموقع":"Ubicación","المساحة بالمتر²":"Superficie en m²","إضافة مشروع":"Añadir proyecto","حفظ":"Guardar","حذف":"Eliminar","تعديل":"Editar","اسم الزبون":"Nombre del cliente","رقم الهاتف":"Teléfono","السعر بالدينار":"Precio en DZD","نوع الوثيقة":"Tipo de documento","عرض سعر":"Presupuesto","فاتورة":"Factura","نوع العمل":"Tipo de trabajo","الطول بالمتر":"Longitud (m)","العرض بالمتر":"Anchura (m)","السماكة بالسنتيمتر":"Espesor (cm)","حساب":"Calcular","النتيجة":"Resultado","المساحة":"Superficie","الكمية":"Cantidad","المواد المطلوبة":"Materiales necesarios"},"de":{"مساحة العمل":"Arbeitsbereich","مساعد PRO BUILD الذكي":"PRO BUILD KI-Assistent","مساعد الذكاء الاصطناعي":"KI-Assistent","تحليل القياسات · اقتراح المواد · أفكار التصميم":"Maßanalyse · Materialvorschläge · Gestaltungsideen","اكتب سؤالك أو وصف العمل":"Geben Sie Ihre Frage ein oder beschreiben Sie die Arbeit","إرسال إلى المساعد الذكي ✧":"An KI-Assistent senden ✧","افتح مساحة التخصص":"Gewerk-Arbeitsbereich öffnen","التصميم 3D":"3D-Entwurf","أعمال البلاكو وحساباته":"BA13-Arbeiten und Berechnungen","الرسم الهندسي والمجسمات":"Technische Zeichnungen und 3D-Modelle","مشاريعك المحفوظة":"Ihre gespeicherten Projekte","المواد والتكاليف":"Materialien und Kosten","إدارة العملاء":"Kundenverwaltung","التقارير وعروض الأسعار":"Berichte und Angebote","فتح مساحة العمل":"Arbeitsbereich öffnen","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"Zeichnen Sie Ihren 2D-Plan und wandeln Sie ihn in ein bearbeitbares Modell um.","اسم المشروع":"Projektname","الموقع":"Standort","المساحة بالمتر²":"Fläche in m²","إضافة مشروع":"Projekt hinzufügen","حفظ":"Speichern","حذف":"Löschen","تعديل":"Bearbeiten","اسم الزبون":"Kundenname","رقم الهاتف":"Telefonnummer","السعر بالدينار":"Preis in DZD","نوع الوثيقة":"Dokumenttyp","عرض سعر":"Angebot","فاتورة":"Rechnung","نوع العمل":"Arbeitstyp","الطول بالمتر":"Länge (m)","العرض بالمتر":"Breite (m)","السماكة بالسنتيمتر":"Dicke (cm)","حساب":"Berechnen","النتيجة":"Ergebnis","المساحة":"Fläche","الكمية":"Menge","المواد المطلوبة":"Benötigte Materialien"},"it":{"مساحة العمل":"Area di lavoro","مساعد PRO BUILD الذكي":"Assistente intelligente PRO BUILD","مساعد الذكاء الاصطناعي":"Assistente IA","تحليل القياسات · اقتراح المواد · أفكار التصميم":"Analisi delle misure · suggerimenti sui materiali · idee di design","اكتب سؤالك أو وصف العمل":"Scrivi la tua domanda o descrivi il lavoro","إرسال إلى المساعد الذكي ✧":"Invia all’assistente IA ✧","افتح مساحة التخصص":"Apri lo spazio del mestiere","التصميم 3D":"Progettazione 3D","أعمال البلاكو وحساباته":"Lavori BA13 e calcoli","الرسم الهندسي والمجسمات":"Disegni tecnici e modelli 3D","مشاريعك المحفوظة":"I tuoi progetti salvati","المواد والتكاليف":"Materiali e costi","إدارة العملاء":"Gestione clienti","التقارير وعروض الأسعار":"Rapporti e preventivi","فتح مساحة العمل":"Apri area di lavoro","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"Disegna la pianta 2D e trasformala in un modello modificabile.","اسم المشروع":"Nome progetto","الموقع":"Posizione","المساحة بالمتر²":"Superficie in m²","إضافة مشروع":"Aggiungi progetto","حفظ":"Salva","حذف":"Elimina","تعديل":"Modifica","اسم الزبون":"Nome cliente","رقم الهاتف":"Numero di telefono","السعر بالدينار":"Prezzo in DZD","نوع الوثيقة":"Tipo di documento","عرض سعر":"Preventivo","فاتورة":"Fattura","نوع العمل":"Tipo di lavoro","الطول بالمتر":"Lunghezza (m)","العرض بالمتر":"Larghezza (m)","السماكة بالسنتيمتر":"Spessore (cm)","حساب":"Calcola","النتيجة":"Risultato","المساحة":"Superficie","الكمية":"Quantità","المواد المطلوبة":"Materiali necessari"},"tr":{"مساحة العمل":"Çalışma alanı","مساعد PRO BUILD الذكي":"PRO BUILD Akıllı Asistanı","مساعد الذكاء الاصطناعي":"Yapay zekâ asistanı","تحليل القياسات · اقتراح المواد · أفكار التصميم":"Ölçüm analizi · malzeme önerileri · tasarım fikirleri","اكتب سؤالك أو وصف العمل":"Sorunuzu yazın veya işi açıklayın","إرسال إلى المساعد الذكي ✧":"Yapay zekâ asistanına gönder ✧","افتح مساحة التخصص":"Uzmanlık çalışma alanını aç","التصميم 3D":"3B tasarım","أعمال البلاكو وحساباته":"BA13 işleri ve hesaplamaları","الرسم الهندسي والمجسمات":"Teknik çizimler ve 3B modeller","مشاريعك المحفوظة":"Kaydedilen projeleriniz","المواد والتكاليف":"Malzemeler ve maliyetler","إدارة العملاء":"Müşteri yönetimi","التقارير وعروض الأسعار":"Raporlar ve teklifler","فتح مساحة العمل":"Çalışma alanını aç","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"2B planınızı çizin ve düzenlenebilir bir modele dönüştürün.","اسم المشروع":"Proje adı","الموقع":"Konum","المساحة بالمتر²":"m² cinsinden alan","إضافة مشروع":"Proje ekle","حفظ":"Kaydet","حذف":"Sil","تعديل":"Düzenle","اسم الزبون":"Müşteri adı","رقم الهاتف":"Telefon numarası","السعر بالدينار":"DZD cinsinden fiyat","نوع الوثيقة":"Belge türü","عرض سعر":"Teklif","فاتورة":"Fatura","نوع العمل":"İş türü","الطول بالمتر":"Uzunluk (m)","العرض بالمتر":"Genişlik (m)","السماكة بالسنتيمتر":"Kalınlık (cm)","حساب":"Hesapla","النتيجة":"Sonuç","المساحة":"Alan","الكمية":"Miktar","المواد المطلوبة":"Gerekli malzemeler"},"pt":{"مساحة العمل":"Espaço de trabalho","مساعد PRO BUILD الذكي":"Assistente inteligente PRO BUILD","مساعد الذكاء الاصطناعي":"Assistente de IA","تحليل القياسات · اقتراح المواد · أفكار التصميم":"Análise de medidas · sugestões de materiais · ideias de design","اكتب سؤالك أو وصف العمل":"Escreva sua pergunta ou descreva o trabalho","إرسال إلى المساعد الذكي ✧":"Enviar ao assistente IA ✧","افتح مساحة التخصص":"Abrir espaço da especialidade","التصميم 3D":"Design 3D","أعمال البلاكو وحساباته":"Trabalhos BA13 e cálculos","الرسم الهندسي والمجسمات":"Desenhos técnicos e modelos 3D","مشاريعك المحفوظة":"Seus projetos salvos","المواد والتكاليف":"Materiais e custos","إدارة العملاء":"Gestão de clientes","التقارير وعروض الأسعار":"Relatórios e orçamentos","فتح مساحة العمل":"Abrir espaço de trabalho","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"Desenhe sua planta 2D e converta-a em um modelo editável.","اسم المشروع":"Nome do projeto","الموقع":"Localização","المساحة بالمتر²":"Área em m²","إضافة مشروع":"Adicionar projeto","حفظ":"Guardar","حذف":"Eliminar","تعديل":"Editar","اسم الزبون":"Nome do cliente","رقم الهاتف":"Telefone","السعر بالدينار":"Preço em DZD","نوع الوثيقة":"Tipo de documento","عرض سعر":"Orçamento","فاتورة":"Fatura","نوع العمل":"Tipo de trabalho","الطول بالمتر":"Comprimento (m)","العرض بالمتر":"Largura (m)","السماكة بالسنتيمتر":"Espessura (cm)","حساب":"Calcular","النتيجة":"Resultado","المساحة":"Área","الكمية":"Quantidade","المواد المطلوبة":"Materiais necessários"},"zh":{"مساحة العمل":"工作区","مساعد PRO BUILD الذكي":"PRO BUILD 智能助手","مساعد الذكاء الاصطناعي":"人工智能助手","تحليل القياسات · اقتراح المواد · أفكار التصميم":"测量分析 · 材料建议 · 设计创意","اكتب سؤالك أو وصف العمل":"输入问题或描述施工内容","إرسال إلى المساعد الذكي ✧":"发送给 AI 助手 ✧","افتح مساحة التخصص":"打开专业工作区","التصميم 3D":"三维设计","أعمال البلاكو وحساباته":"BA13 工程与计算","الرسم الهندسي والمجسمات":"技术图纸与三维模型","مشاريعك المحفوظة":"已保存的项目","المواد والتكاليف":"材料与成本","إدارة العملاء":"客户管理","التقارير وعروض الأسعار":"报告与报价","فتح مساحة العمل":"打开工作区","ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.":"绘制二维平面图并转换为可编辑模型。","اسم المشروع":"项目名称","الموقع":"位置","المساحة بالمتر²":"面积（平方米）","إضافة مشروع":"添加项目","حفظ":"保存","حذف":"删除","تعديل":"编辑","اسم الزبون":"客户名称","رقم الهاتف":"电话号码","السعر بالدينار":"DZD 价格","نوع الوثيقة":"文档类型","عرض سعر":"报价单","فاتورة":"发票","نوع العمل":"工作类型","الطول بالمتر":"长度（米）","العرض بالمتر":"宽度（米）","السماكة بالسنتيمتر":"厚度（厘米）","حساب":"计算","النتيجة":"结果","المساحة":"面积","الكمية":"数量","المواد المطلوبة":"所需材料"}};
+Object.entries(EXTRA_TRANSLATIONS).forEach(([code, strings]) => { if (LANGUAGES[code]) Object.assign(LANGUAGES[code].strings, strings); });
+
 const originalTextNodes = new WeakMap();
 function applyLanguage() {
   const lang = LANGUAGES[data.settings.language] ? data.settings.language : 'ar';
@@ -208,6 +211,7 @@ const nav = [
   ['materials', 'المواد والأسعار', '▥'],
   ['documents', 'الفواتير والعروض', '▧'],
   ['design', 'التصميم الهندسي', '◇'],
+  ['ai', 'مساعد الذكاء الاصطناعي', '✧'],
   ['backup', 'النسخ الاحتياطي', '⇧'],
   ['settings', 'الإعدادات', '⚙']
 ];
@@ -220,6 +224,7 @@ function shell(content) {
           <div class="pb-logo">PB<span>3D</span></div>
           <div><strong>PRO BUILD 3D</strong><small>منصة البناء والديكور الاحترافية</small></div>
         </div>
+        <button class="pb-language-shortcut" data-page="settings" type="button" aria-label="تغيير اللغة">🌐 ${LANGUAGES[data.settings.language]?.name || "العربية"}</button>
         <div class="pb-network-status" id="networkStatus" role="status" aria-live="polite"><span class="pb-network-dot"></span><span>جارٍ فحص الاتصال…</span></div>
         <button class="pb-menu" id="menuBtn" aria-label="القائمة">☰</button>
       </header>
@@ -258,36 +263,43 @@ function homePage() {
   const clients = data.clients.length;
   const materials = data.materials.length;
   const docs = data.documents.length;
+  const dashboardTiles = [
+    ['work','BA13','▦','أعمال البلاكو وحساباته'],
+    ['design','التصميم 3D','◇','الرسم الهندسي والمجسمات'],
+    ['projects','المشاريع','▤','مشاريعك المحفوظة'],
+    ['materials','المواد والأسعار','▥','المواد والتكاليف'],
+    ['clients','الزبائن','♙','إدارة العملاء'],
+    ['documents','الفواتير والعروض','▧','التقارير وعروض الأسعار']
+  ];
   return `
-    ${heading('مرحباً بك في PRO BUILD 3D', 'أدوات حساب وإدارة مختلف أشغال البناء والتشطيب والديكور.')}
-    <section class="pb-hero">
+    <section class="pb-hero pb-hero-reference">
       <div><span class="pb-kicker">PROFESSIONAL CONSTRUCTION</span>
-        <h2>أنجز مشاريعك<br>بدقة واحترافية</h2>
-        <p>احسب كميات الأشغال، نظّم مشاريعك، وتابع المواد والتكاليف.</p>
-        <button class="pb-button" data-page="calculator">ابدأ حساب الكميات ←</button>
+        <h1>مرحباً بك في PRO BUILD 3D</h1>
+        <p>منصة احترافية لحسابات البناء والتصميم الهندسي ثلاثي الأبعاد.</p>
       </div>
-      <div class="pb-hero-visual">
-        <div class="pb-hero-visual-label"><span class="pb-live-dot"></span> معاينة بناء ثلاثية الأبعاد</div>
-        <div class="pb-hero-scene" id="homeConstruction3d"><div class="pb-3d-loading">جارٍ تجهيز المشهد ثلاثي الأبعاد…</div></div>
-        <div class="pb-hero-visual-foot"><span>تصميم · بناء · تشطيب</span><strong>PRO BUILD <b>3D</b></strong></div>
-      </div>
+      <div class="pb-hero-mark">PRO BUILD <strong>3D</strong></div>
     </section>
+    <h2 class="pb-section-title">أدوات التطبيق</h2>
+    <div class="pb-cards pb-dashboard-six">
+      ${dashboardTiles.map(([key,label,icon,description]) => `
+        <button class="pb-card" data-page="${key}" type="button">
+          <span class="pb-card-icon">${icon}</span><strong>${label}</strong>
+          <small>${description}</small>
+        </button>`).join('')}
+    </div>
+    <h2 class="pb-section-title">مساحة العمل</h2>
     <div class="pb-stats">
       ${stat('المشاريع', total, '▤')}
       ${stat('الزبائن', clients, '♙')}
       ${stat('المواد', materials, '▥')}
       ${stat('الفواتير والعروض', docs, '▧')}
     </div>
-    <h2 class="pb-section-title">أدوات التطبيق</h2>
-    <div class="pb-cards">
-      ${nav.slice(1, 9).map(([key, label, icon]) => `
-        <button class="pb-card" data-page="${key}">
-          <span class="pb-card-icon">${icon}</span><strong>${label}</strong>
-          <small>فتح القسم ←</small>
-        </button>`).join('')}
+    <div class="pb-workspace-shortcut">
+      <div><strong>التصميم الهندسي ثلاثي الأبعاد</strong><small>ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.</small></div>
+      <button class="pb-button" data-page="design" type="button">فتح مساحة العمل</button>
     </div>
     <h2 class="pb-section-title">جميع تخصصات البناء والتشطيب</h2>
-    <p class="pb-services-intro">من الأساسات إلى أدق تفاصيل الديكور والتجهيزات، في منصة واحدة.</p>
+    <p class="pb-services-intro">كل تخصص يفتح مساحة عمل مستقلة بحساباته ومجسمه وأدواته.</p>
     <div class="pb-service-gallery">
       ${[
         ['الحفر والردم',serviceImage1,'excavation'],['الأساسات والخرسانة',serviceImage2,'footing_concrete'],['الحديد والتسليح',serviceImage3,'reinforcement'],['البناء بالطوب والحجر',serviceImage4,'brick_wall'],
@@ -297,10 +309,11 @@ function homePage() {
       ].map(([label,image,work]) => `
         <button class="pb-service-tile" data-work="${work}" type="button">
           <img src="${image}" alt="${label}" loading="lazy">
-          <span>${label}</span><small>افتح ملف العمل ←</small>
+          <span>${label}</span><small>افتح مساحة التخصص ←</small>
         </button>`).join('')}
     </div>
-    <div class="pb-note">الحاسبات والبيانات المحلية تعمل دون اتصال. تسجيل الدخول إلى Firebase يتيح مزامنة بياناتك عند توفر الإنترنت.</div>`;
+    <div class="pb-note">تُحفظ الحسابات والمشاريع محلياً، ويمكن مزامنتها عبر Firebase عند تسجيل الدخول وتوفر الإنترنت.</div>
+    <footer class="pb-app-footer">PRO BUILD 3D © 2026</footer>`;
 }
 
 function updateCalculatorFields(type) {
@@ -694,6 +707,21 @@ function designPage() {
     </section>`;
 }
 
+function aiPage() {
+  return `
+    ${heading('مساعد PRO BUILD الذكي', 'مساعد متخصص في البناء والحسابات والتصميم.')}
+    <section class="pb-panel pb-ai-panel">
+      <div class="pb-ai-intro"><span class="pb-ai-mark">✧</span><div><strong>مساعد الذكاء الاصطناعي</strong><small>تحليل القياسات · اقتراح المواد · أفكار التصميم</small></div></div>
+      <form id="aiForm" class="pb-ai-form">
+        <label>اكتب سؤالك أو وصف العمل
+          <textarea name="prompt" rows="4" required placeholder="مثال: عندي غرفة طولها 5م وعرضها 4م وارتفاعها 3م، ساعدني في تخطيط أعمال البلاكو..."></textarea>
+        </label>
+        <button class="pb-button" type="submit">إرسال إلى المساعد الذكي ✧</button>
+      </form>
+      <div id="aiReply" class="pb-ai-reply" aria-live="polite">اكتب طلبك لبدء المحادثة. المساعد لا يعطي بديلاً عن مراجعة مهندس مختص في القرارات الإنشائية.</div>
+      <p class="pb-note">يتطلب المساعد ربط نقطة خدمة آمنة على الخادم. لا تضع مفتاح API سرياً داخل التطبيق أو ملفات الواجهة.</p>
+    </section>`;
+}
 function backupPage() {
   return `
     ${heading('النسخ الاحتياطي', 'احتفظ بنسخة من بياناتك أو استرجع نسخة سابقة.')}
@@ -750,6 +778,7 @@ function render() {
     materials: materialsPage,
     documents: documentsPage,
     design: designPage,
+    ai: aiPage,
     backup: backupPage,
     settings: settingsPage
   };
@@ -768,7 +797,13 @@ function render() {
       : type === 'column_concrete' ? 'column'
       : type === 'beam_concrete' ? 'beam'
       : type === 'excavation' ? 'excavation'
-      : ['ba13_wall','paint','plaster'].includes(type) ? 'wall' : 'room';
+      : type === 'paint' ? 'paint'
+      : type === 'plaster' ? 'plaster'
+      : type === 'insulation' ? 'insulation'
+      : type === 'openings' ? 'openings'
+      : type === 'facade' ? 'facade'
+      : type === 'hvac' ? 'hvac'
+      : type === 'ba13_wall' ? 'wall' : 'room';
     const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13'
       : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
     const modelHeight = ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 0.5 : 3;
@@ -1026,6 +1061,26 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('submit', async event => {
+  if(event.target?.id === 'aiForm') {
+    event.preventDefault();
+    const form=event.target, prompt=String(new FormData(form).get('prompt')||'').trim();
+    const reply=document.querySelector('#aiReply');
+    const endpoint=import.meta.env.VITE_AI_ASSISTANT_ENDPOINT || 'https://us-central1-pro-build-3d-bca21.cloudfunctions.net/askConstructionAssistant';
+    if(!prompt) return;
+    if(!auth.currentUser) { if(reply) reply.textContent='سجّل الدخول أولاً من الإعدادات حتى تستعمل المساعد الذكي.'; return; }
+    const submit=form.querySelector('[type="submit"]');
+    if(submit) submit.disabled=true;
+    if(reply) reply.textContent='جارٍ تحليل طلبك...';
+    try {
+      const token=await auth.currentUser.getIdToken();
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt,language:data.settings.language||'ar',product:'PRO BUILD 3D',context:{projects:data.projects.length,materials:data.materials.length}})});
+      const payload=await response.json().catch(()=>({}));
+      if(!response.ok) throw new Error(payload.error||('HTTP '+response.status));
+      if(reply) reply.textContent=String(payload.reply||payload.answer||'لم تصل إجابة صالحة من خدمة المساعد.');
+    } catch(error) { console.error('AI assistant request failed:',error); if(reply) reply.textContent='تعذر الاتصال بالمساعد الذكي: '+String(error.message||'خطأ غير معروف'); }
+    finally { if(submit) submit.disabled=false; }
+    return;
+  }
   const form=event.target;
   if(!form.matches('#calcForm,#projectForm,#personForm,#materialForm,#documentForm,#authForm'))return;
   event.preventDefault();

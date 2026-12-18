@@ -332,6 +332,48 @@ export function initConstructionScene(host, config = {}) {
     if(type==='electrical') {
       for(let i=0;i<3;i++) addBox(0.08,0.12,0.06,-length/2+0.5+i*0.18,0.55,0.16,darkMat);
     }
+  } else if (type === 'paint' || type === 'plaster' || type === 'insulation' || type === 'openings' || type === 'facade' || type === 'hvac') {
+    const baseWall = new THREE.MeshStandardMaterial({color: type === 'paint' ? 0xd7c7a9 : 0x85817a, roughness: 0.86});
+    const finishWall = new THREE.MeshStandardMaterial({color: type === 'paint' ? 0xd7b66b : 0xe1ddd4, roughness: 0.62});
+    if (type === 'paint') {
+      addBox(length, height, 0.22, 0, height/2, 0, baseWall);
+      addBox(length*0.985, height*0.985, 0.035, 0, height/2, 0.13, finishWall, false);
+      for (let x=-length/2+0.2; x<length/2; x+=Math.max(0.5,length/8)) addBox(0.012,height*0.96,0.012,x,height/2,0.155,goldMat,false);
+      addBox(0.12,0.72,0.08,length*0.28,height*0.42,0.22,goldMat,false);
+    } else if (type === 'plaster') {
+      addBox(length,height,0.28,0,height/2,0,baseWall);
+      addBox(length*0.985,height*0.985,0.045,0,height/2,0.17,finishWall,false);
+      for(let y=0.2;y<height;y+=0.45) addBox(length*0.98,0.012,0.055,0,y,0.19,goldMat,false);
+    } else if (type === 'insulation') {
+      addBox(length,height,0.18,0,height/2,-0.08,baseWall);
+      addBox(length*0.96,height*0.92,0.12,0,height/2,0.08,new THREE.MeshStandardMaterial({color:0xd5b85e,roughness:0.95}));
+      for(let x=-length/2+0.18;x<length/2;x+=0.42) addBox(0.035,height*0.96,0.2,x,height/2,0.17,goldMat,false);
+      addBox(length*0.98,height*0.98,0.035,0,height/2,0.23,finishWall,false);
+    } else if (type === 'openings') {
+      const openingW=Math.min(1.35,length*0.36), openingH=Math.min(1.2,height*0.4), sill=Math.min(0.95,height*0.28);
+      addBox((length-openingW)/2,height,0.2,-(length+openingW)/4,height/2,0,baseWall);
+      addBox((length-openingW)/2,height,0.2,(length+openingW)/4,height/2,0,baseWall);
+      addBox(openingW,sill,0.2,0,sill/2,0,baseWall);
+      addBox(openingW,Math.max(0.08,height-sill-openingH),0.2,0,sill+openingH+(height-sill-openingH)/2,0,baseWall);
+      const glass=new THREE.MeshPhysicalMaterial({color:0x79b9d0,transparent:true,opacity:0.48,roughness:0.12});
+      addBox(openingW-0.08,openingH-0.08,0.035,0,sill+openingH/2,0.11,glass,false);
+      addBox(0.045,openingH,0.08,-openingW/2,sill+openingH/2,0.15,goldMat,false);
+      addBox(0.045,openingH,0.08,openingW/2,sill+openingH/2,0.15,goldMat,false);
+      addBox(openingW,0.045,0.08,0,sill+openingH,0.15,goldMat,false);
+    } else if (type === 'facade') {
+      addBox(length,height,0.22,0,height/2,0,baseWall);
+      const count=Math.max(3,Math.round(length/0.65));
+      for(let i=0;i<count;i++) addBox(length/count-0.035,height*0.94,0.06,-length/2+(i+0.5)*length/count,height/2,0.15,i%2?finishWall:goldMat,false);
+      addBox(length,0.12,0.32,0,height+0.05,0.02,darkMat,false);
+      addBox(length,0.12,0.32,0,0.06,0.02,darkMat,false);
+    } else {
+      addBox(length,height,width,0,height/2,0,baseWall);
+      const ductMat=new THREE.MeshStandardMaterial({color:0xaeb7bf,metalness:0.55,roughness:0.38});
+      addBox(length*0.72,0.24,0.28,0,height-0.24,-width*0.25,ductMat);
+      addBox(0.28,0.28,width*0.5,length*0.36,height-0.24,0,ductMat);
+      addBox(0.9,0.36,0.24,0.15,height*0.68,width*0.25,darkMat);
+      for(let i=0;i<5;i++) addBox(0.7,0.018,0.035,0.15,height*0.68-0.1+i*0.05,width*0.25+0.14,goldMat,false);
+    }
   } else if (type === 'footing' || type === 'column' || type === 'beam' || type === 'excavation') {
     const depth = Math.max(0.25, Math.min(8,height));
     if(type==='footing') {
@@ -369,6 +411,8 @@ export function initConstructionScene(host, config = {}) {
   scene.add(floor);
 
   let dragging = false, lastX = 0, lastY = 0, downX = 0, downY = 0;
+  const activePointers = new Map();
+  let pinchDistance = 0;
   let selectedMesh = null;
   const raycaster = new THREE.Raycaster();
   const pointer = new THREE.Vector2();
@@ -387,34 +431,49 @@ export function initConstructionScene(host, config = {}) {
       x: mesh.position.x, y: mesh.position.y, z: mesh.position.z
     });
   };
+  const distanceBetweenPointers = () => {
+    const pts=[...activePointers.values()];
+    return pts.length<2?0:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+  };
   const down = e => {
-    dragging = true; lastX = downX = e.clientX; lastY = downY = e.clientY;
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
     renderer.domElement.setPointerCapture?.(e.pointerId);
+    if(activePointers.size===1){dragging=true;lastX=downX=e.clientX;lastY=downY=e.clientY;}
+    if(activePointers.size===2){pinchDistance=distanceBetweenPointers();dragging=false;}
   };
   const move = e => {
-    if (!dragging) return;
-    const dx = e.clientX - lastX, dy = e.clientY - lastY;
-    if (Math.hypot(e.clientX-downX,e.clientY-downY) > 5) {
-      theta -= dx * 0.008;
-      phi = Math.max(0.25, Math.min(1.48, phi + dy * 0.008));
-      updateCamera();
+    if(!activePointers.has(e.pointerId)) return;
+    activePointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(activePointers.size>=2){
+      const nextDistance=distanceBetweenPointers();
+      if(pinchDistance>0&&nextDistance>0){radius=Math.max(2,Math.min(55,radius+(pinchDistance-nextDistance)*0.035));updateCamera();}
+      pinchDistance=nextDistance;
+      return;
     }
-    lastX = e.clientX; lastY = e.clientY;
+    if(!dragging) return;
+    const dx=e.clientX-lastX,dy=e.clientY-lastY;
+    if(Math.hypot(e.clientX-downX,e.clientY-downY)>5){theta-=dx*0.008;phi=Math.max(0.25,Math.min(1.48,phi+dy*0.008));updateCamera();}
+    lastX=e.clientX;lastY=e.clientY;
   };
   const up = e => {
-    if (!dragging) return;
-    dragging = false;
-    if (Math.hypot(e.clientX-downX,e.clientY-downY) > 6) return;
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((e.clientX-rect.left)/rect.width)*2-1;
-    pointer.y = -((e.clientY-rect.top)/rect.height)*2+1;
-    raycaster.setFromCamera(pointer,camera);
-    const candidates = group.children.filter(obj => obj.isMesh && obj.visible);
-    const hit = raycaster.intersectObjects(candidates,false)[0]?.object || null;
-    selectedMesh = hit;
-    selectionBox.visible = !!hit;
-    if (hit) selectionBox.setFromObject(hit);
-    describeSelection(hit);
+    const wasSingle=activePointers.size===1;
+    activePointers.delete(e.pointerId);
+    if(activePointers.size===0){
+      dragging=false;pinchDistance=0;
+      if(wasSingle&&Math.hypot(e.clientX-downX,e.clientY-downY)<=6){
+        const rect=renderer.domElement.getBoundingClientRect();
+        pointer.x=((e.clientX-rect.left)/rect.width)*2-1;
+        pointer.y=-((e.clientY-rect.top)/rect.height)*2+1;
+        raycaster.setFromCamera(pointer,camera);
+        const candidates=group.children.filter(obj=>obj.isMesh&&obj.visible);
+        const hit=raycaster.intersectObjects(candidates,false)[0]?.object||null;
+        selectedMesh=hit;selectionBox.visible=!!hit;
+        if(hit) selectionBox.setFromObject(hit);
+        describeSelection(hit);
+      }
+    }else if(activePointers.size===1){
+      const remaining=[...activePointers.values()][0];lastX=remaining.x;lastY=remaining.y;downX=remaining.x;downY=remaining.y;dragging=true;pinchDistance=0;
+    }
   };
   const wheel = e => { e.preventDefault(); radius = Math.max(2, Math.min(55, radius + e.deltaY * 0.012)); updateCamera(); };
   renderer.domElement.addEventListener('pointerdown', down);
