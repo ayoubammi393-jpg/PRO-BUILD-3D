@@ -158,7 +158,7 @@ function tradePage(){
  ${t[0]==='hvac'?'<label>عدد وحدات التكييف<input name="units" type="number" min="1" value="1"></label>':''}
  ${t[0]==='electric'?'<label>عدد نقاط الكهرباء<input name="points" type="number" min="1" value="8"></label>':''}
  ${t[0]==='plumbing'?'<label>عدد نقاط المياه<input name="points" type="number" min="1" value="4"></label>':''}
- ${['ba13','tiling','painting','plaster','insulation','roof'].includes(t[0])?'<label>نوع السطح<select name="surface"><option value="floor">أرضية</option><option value="wall">جدران</option><option value="ceiling">سقف</option></select></label>':''}
+ ${['ba13','tiling','painting','plaster','insulation','roof'].includes(t[0])?'<label>نوع السطح<select name="surface"><option value="floor" '+(['tiling','roof'].includes(t[0])?'selected':'')+'>أرضية</option><option value="wall" '+(['painting','plaster'].includes(t[0])?'selected':'')+'>جدران</option><option value="ceiling">سقف</option></select></label>':''}
  ${t[0]==='ba13'?'<label>نوع التركيب<select name="system"><option value="ceiling">سقف مستعار</option><option value="partition">قاطع مزدوج الوجه</option><option value="lining">تلبيس جدار</option></select></label>':''}
  ${t[0]==='masonry'?'<label>سماكة الجدار (م)<input name="thickness" type="number" value=".15" step=".01"></label><label>نوع البناء<select name="wallType"><option value="brick">آجر</option><option value="block">بلوك</option></select></label>':''}
  ${t[0]==='concrete'?'<label>السماكة (م)<input name="thickness" type="number" value=".2" step=".01"></label>':''}
@@ -218,7 +218,7 @@ function calculate(form){
    qty=N;unit='وحدة';label=k==='carpentry'?'عدد الأبواب/النوافذ':'عدد النوافذ/الواجهات';
    extra.push(['مساحة الفتحات المرجعية',openingArea.toFixed(2)+' م²']);
  }else if(k==='steel'){
-   qty=floor*thickness*7850;unit='كغ تقديري';label='وزن الفولاذ النظري';
+   qty=floor*thickness*7850;unit='كغ تقديري';label='وزن الفولاذ النظري';addMat('حديد التسليح',qty,'كغ');
    extra.push(['حجم العنصر الخرساني',(floor*thickness).toFixed(2)+' م³'],['تنبيه','الوزن الفعلي حسب المخططات الإنشائية والتسليح']);
  }else if(k==='decoration'){
    qty=wallNet+floor;unit='م²';label='مساحة التشطيب والديكور';
