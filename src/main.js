@@ -91,7 +91,8 @@ let cloudQueue=Promise.resolve();
 function persist(){
   const snapshot=JSON.stringify(data);
   localStorage.setItem(STORE,snapshot);
-  if(user){localStorage.setItem(STORE+'_user_'+user.uid,snapshot);localStorage.setItem(STORE+'_owner',user.uid);}
+  const ownerId=user?.uid||localStorage.getItem(STORE+'_owner');
+  if(ownerId){localStorage.setItem(STORE+'_user_'+ownerId,snapshot);localStorage.setItem(STORE+'_owner',ownerId);}
   if(user&&cloudReady&&navigator.onLine){
     const payload=JSON.parse(snapshot),uid=user.uid;
     cloudQueue=cloudQueue.then(()=>setDoc(doc(db,'users',uid,'appData','main'),{data:payload,updatedAt:serverTimestamp()},{merge:true}))
