@@ -63,7 +63,9 @@ const initial = {
 
 let data;
 try {
-  data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(initial);
+  const stored = JSON.parse(localStorage.getItem(KEY)) || {};
+  data = { ...structuredClone(initial), ...stored, settings: { ...initial.settings, ...(stored.settings || {}) } };
+  for (const key of ['projects','clients','workers','materials','documents','designs']) if (!Array.isArray(data[key])) data[key] = structuredClone(initial[key]);
 } catch {
   data = structuredClone(initial);
 }
@@ -95,9 +97,9 @@ onAuthStateChanged(auth, async user => {
       const snapshot = await getDoc(ref);
       if (snapshot.exists() && snapshot.data()?.data) {
         const remote = snapshot.data().data;
-        const keys = ['projects', 'clients', 'workers', 'materials', 'documents', 'designs'];
+        const keys = ['projects', 'clients', 'workers', 'materials', 'documents'];
         if (keys.every(key => Array.isArray(remote[key]))) {
-          data = { ...initial, ...remote, settings: { ...initial.settings, ...(remote.settings || {}) } };
+          data = { ...initial, ...remote, designs: Array.isArray(remote.designs) ? remote.designs : [], settings: { ...initial.settings, ...(remote.settings || {}) } };
           localStorage.setItem(KEY, JSON.stringify(data));
         }
       } else {
