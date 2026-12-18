@@ -5,6 +5,12 @@ let active = null;
 export function updateSelectedConstructionObject(patch = {}) {
   if (active?.updateSelected) active.updateSelected(patch);
 }
+export function getConstructionSceneSnapshot() {
+  return active?.getSnapshot ? active.getSnapshot() : [];
+}
+export function applyConstructionSceneSnapshot(snapshot = []) {
+  if (active?.applySnapshot) active.applySnapshot(snapshot);
+}
 
 const finishes = {
   plaster: 0xd8d2c6,
@@ -374,6 +380,19 @@ export function initConstructionScene(host, config = {}) {
       addBox(0.9,0.36,0.24,0.15,height*0.68,width*0.25,darkMat);
       for(let i=0;i<5;i++) addBox(0.7,0.018,0.035,0.15,height*0.68-0.1+i*0.05,width*0.25+0.14,goldMat,false);
     }
+  } else if (type === 'roof') {
+    const pitch = Math.atan(Math.max(0,Math.min(100,Number(config.pitch)||20))/100);
+    const roofMaterial = new THREE.MeshStandardMaterial({color:0x77736b,metalness:0.35,roughness:0.55});
+    const span = width / 2 / Math.cos(pitch);
+    const left = addBox(length,0.14,span,0,height+width*0.18,-width/4,roofMaterial);
+    left.rotation.x = pitch;
+    const right = addBox(length,0.14,span,0,height+width*0.18,width/4,roofMaterial);
+    right.rotation.x = -pitch;
+    addBox(length+0.12,0.12,0.16,0,height+width*0.18,0,goldMat,false);
+    for(let z=-width/2+0.18;z<width/2;z+=0.55) {
+      const rafter=addBox(length,0.07,0.07,0,height+0.08,z,darkMat,false);
+      rafter.position.y=height+0.08+Math.abs(z)*0.36;
+    }
   } else if (type === 'footing' || type === 'column' || type === 'beam' || type === 'excavation') {
     const depth = Math.max(0.25, Math.min(8,height));
     if(type==='footing') {
@@ -504,6 +523,23 @@ export function initConstructionScene(host, config = {}) {
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   active = {
+    getSnapshot() {
+      return group.children.filter(obj=>obj.isMesh).map((obj,index)=>({
+        index,name:obj.name||'',position:obj.position.toArray(),rotation:obj.rotation.toArray(),scale:obj.scale.toArray(),visible:obj.visible
+      }));
+    },
+    applySnapshot(snapshot = []) {
+      const meshes=group.children.filter(obj=>obj.isMesh);
+      snapshot.forEach(item=>{
+        const obj=meshes[Number(item.index)];
+        if(!obj)return;
+        if(Array.isArray(item.position)&&item.position.length>=3)obj.position.fromArray(item.position);
+        if(Array.isArray(item.rotation)&&item.rotation.length>=3)obj.rotation.set(item.rotation[0],item.rotation[1],item.rotation[2]);
+        if(Array.isArray(item.scale)&&item.scale.length>=3)obj.scale.fromArray(item.scale);
+        if(typeof item.visible==='boolean')obj.visible=item.visible;
+      });
+      if(selectedMesh)selectionBox.setFromObject(selectedMesh);
+    },
     updateSelected(patch = {}) {
       if (!selectedMesh) return;
       const base = selectedMesh.userData.editorBaseSize;
