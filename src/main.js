@@ -208,6 +208,7 @@ const nav = [
   ['materials', 'المواد والأسعار', '▥'],
   ['documents', 'الفواتير والعروض', '▧'],
   ['design', 'التصميم الهندسي', '◇'],
+  ['ai', 'مساعد الذكاء الاصطناعي', '✧'],
   ['backup', 'النسخ الاحتياطي', '⇧'],
   ['settings', 'الإعدادات', '⚙']
 ];
@@ -703,6 +704,21 @@ function designPage() {
     </section>`;
 }
 
+function aiPage() {
+  return `
+    ${heading('مساعد PRO BUILD الذكي', 'مساعد متخصص في البناء والحسابات والتصميم.')}
+    <section class="pb-panel pb-ai-panel">
+      <div class="pb-ai-intro"><span class="pb-ai-mark">✧</span><div><strong>مساعد الذكاء الاصطناعي</strong><small>تحليل القياسات · اقتراح المواد · أفكار التصميم</small></div></div>
+      <form id="aiForm" class="pb-ai-form">
+        <label>اكتب سؤالك أو وصف العمل
+          <textarea name="prompt" rows="4" required placeholder="مثال: عندي غرفة طولها 5م وعرضها 4م وارتفاعها 3م، ساعدني في تخطيط أعمال البلاكو..."></textarea>
+        </label>
+        <button class="pb-button" type="submit">إرسال إلى المساعد الذكي ✧</button>
+      </form>
+      <div id="aiReply" class="pb-ai-reply" aria-live="polite">اكتب طلبك لبدء المحادثة. المساعد لا يعطي بديلاً عن مراجعة مهندس مختص في القرارات الإنشائية.</div>
+      <p class="pb-note">يتطلب المساعد ربط نقطة خدمة آمنة على الخادم. لا تضع مفتاح API سرياً داخل التطبيق أو ملفات الواجهة.</p>
+    </section>`;
+}
 function backupPage() {
   return `
     ${heading('النسخ الاحتياطي', 'احتفظ بنسخة من بياناتك أو استرجع نسخة سابقة.')}
@@ -759,6 +775,7 @@ function render() {
     materials: materialsPage,
     documents: documentsPage,
     design: designPage,
+    ai: aiPage,
     backup: backupPage,
     settings: settingsPage
   };
@@ -1041,6 +1058,24 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('submit', async event => {
+  if(event.target?.id === 'aiForm') {
+    event.preventDefault();
+    const form=event.target, prompt=String(new FormData(form).get('prompt')||'').trim();
+    const reply=document.querySelector('#aiReply');
+    const endpoint=import.meta.env.VITE_AI_ASSISTANT_ENDPOINT;
+    if(!prompt) return;
+    if(!endpoint) { if(reply) reply.textContent='لم يتم ربط خدمة الذكاء الاصطناعي الآمنة بعد. يلزم إعداد VITE_AI_ASSISTANT_ENDPOINT على الخادم ثم إعادة بناء التطبيق.'; return; }
+    const submit=form.querySelector('[type="submit"]); if(submit) submit.disabled=true;
+    if(reply) reply.textContent='جارٍ تحليل طلبك...';
+    try {
+      const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt,language:data.settings.language||'ar',product:'PRO BUILD 3D',context:{projects:data.projects.length,materials:data.materials.length}})});
+      if(!response.ok) throw new Error('HTTP '+response.status);
+      const payload=await response.json();
+      if(reply) reply.textContent=String(payload.reply||payload.answer||'لم تصل إجابة صالحة من خدمة المساعد.');
+    } catch(error) { console.error('AI assistant request failed:',error); if(reply) reply.textContent='تعذر الاتصال بالمساعد الذكي. تحقق من إعداد الخادم والإنترنت ثم أعد المحاولة.'; }
+    finally { if(submit) submit.disabled=false; }
+    return;
+  }
   const form=event.target;
   if(!form.matches('#calcForm,#projectForm,#personForm,#materialForm,#documentForm,#authForm'))return;
   event.preventDefault();
