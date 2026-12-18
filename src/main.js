@@ -209,7 +209,7 @@ function calculate(form){
  }else if(k==='ba13'){
    const system=f.get('system'),area=system==='partition'?wallNet*2:system==='lining'?wallNet:ceiling;
    qty=area;unit='م²';label='مساحة ألواح الجبس';
-   const boards=Math.ceil(qty/2.88);addMat('لوح BA13',boards,'لوح');addMat('سكة معدنية',Math.ceil(qty*1.5),'قطعة');
+   const boards=Math.ceil(qty/2.88);addMat('لوح BA13',boards,'لوح');addMat('سكة معدنية',Math.ceil(qty*1.5/3),'قطعة');
    extra.push(['عدد الألواح 1.2×2.4',boards+' لوح'],['طول القنوات التقريبي',(qty*1.5).toFixed(1)+' م طولي']);
  }else if(k==='painting'){
    qty=selectedArea;extra.push(['كمية الطلاء لطبقتين',Math.ceil(qty*.2)+' لتر']);addMat('طلاء داخلي',qty*.2,'لتر');
