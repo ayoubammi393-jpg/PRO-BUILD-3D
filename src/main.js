@@ -1,5 +1,5 @@
 import './style.css';
-import * as tradeExcavation from '../01.svg';
+import tradeExcavation from '../01.svg';
 import tradeConcrete from '../02.svg';
 import tradeSteel from '../03.svg';
 import tradeMasonry from '../04.svg';
