@@ -38,6 +38,24 @@ const trades = [
  ['plumbing','السباكة والصرف','⌁','plumbing'],['electric','الكهرباء والإنارة','ϟ','electric'],['hvac','التكييف والتهوية','❄','hvac'],['carpentry','النجارة والأبواب','▤','carpentry'],
  ['aluminium','الألمنيوم والزجاج','▥','aluminium'],['steel','الحدادة والهياكل المعدنية','⚒','steel'],['excavation','الحفر والردم','▱','excavation'],['decoration','الديكور والتصميم الداخلي','✧','decoration']
 ];
+const servicePhotos = {
+ ba13:'https://www.maisonactu.fr/assets/photos/gros-oeuvre/panel-3.png',
+ concrete:'https://sujeetengineering.solutions/image/finishing-works.webp',
+ masonry:'https://files.cdn-files-a.com/uploads/10965932/800_69037cc163318.png',
+ plaster:'https://contractors.net.za/_media/contrac/ceilings-drywall/pretoria-pta-east/bg.jpg',
+ painting:'https://www.radioromania.ro/img.php?c=1&h=540&u=https%3A%2F%2Fwww.radioromania.ro%2Fuploads%2Fmodules%2Fnews%2F0%2F2026%2F3%2F21%2F163290%2Fc177-75dc20aa-17740900753619634e.jpg&w=960',
+ tiling:'https://d1aj1t8m7tqg8v.cloudfront.net/images/upload/2092/card/657df54c694a25.68909042.jpg',
+ roof:'https://www.ndinesipho.co.za/_next/image?q=75&url=%2Fimages%2Fservice-renovation.webp&w=3840',
+ insulation:'https://static.ssb.ee/images/universal/TERVIKLIK-KATUSE-JA-FASSAADILAHENDUS-KATUSEEHITUS-KATUSEKATTE-PAIGALDUS-JA-SOOJUSTUSTOOD_00856033_m_xl.jpeg',
+ plumbing:'https://resize-image.vocus.cc/resize?norotation=true&quality=80&sign=V2ydO7rNQK9BKBY3NVWBVgrNDXK4aDPH4y2LIPWchvI&url=https%3A%2F%2Fimages.vocus.cc%2Fdcbd4bef-a802-4acb-afbc-682811313a3a.jpg&width=740',
+ electric:'https://www.tilecompany.com.au/cdn/shop/files/03_-_Marvel_Pro_Statuario_Select_450x900mm_Polished_Finish_Floor_Tile_1.215m2_box_-_Kitchen_or_Living_Scene_700x700.png?v=1782306749',
+ hvac:'https://www.machmal38.de/uploads/subcategories/131/img_699ed95439bcf9.60878046.png',
+ carpentry:'https://www.cronista.com/resizer/v2/QKTL3QF675GPPGRBXX4OLKJQRI.jpg?auth=0e7c34dff098c2ea2e3f8d00368546d20d7c42202b57f313e17ccbcc07623ec4&height=630&quality=70&smart=true&width=1200',
+ aluminium:'https://www.goafricaonline.com/uploads/media/cms/0008/12/6a143ae47add3-article-gros-second-oeuvre-ci-second.png',
+ steel:'https://art.jsviat.edu.cn/_upload/article/images/ef/61/fb6e553a4170807a1a97eacccf50/4d183fe2-9cdc-4d47-84e4-5f30c7de5065.png',
+ excavation:'https://www.maisonactu.fr/assets/photos/gros-oeuvre/panel-3.png',
+ decoration:'https://www.sujeetengineering.solutions/image/finishing-works.webp'
+};
 const langs = {
  ar:{dir:'rtl',name:'العربية'},fr:{dir:'ltr',name:'Français'},en:{dir:'ltr',name:'English'},es:{dir:'ltr',name:'Español'},de:{dir:'ltr',name:'Deutsch'},it:{dir:'ltr',name:'Italiano'},tr:{dir:'ltr',name:'Türkçe'},pt:{dir:'ltr',name:'Português'},zh:{dir:'ltr',name:'中文'}
 };
@@ -88,7 +106,7 @@ function home(){
  <section class="section-head"><div><h2>التخصصات المهنية</h2><p>16 مجالاً للبناء والتشطيب والصيانة</p></div><button class="text-btn" data-page="trades">عرض الكل ←</button></section><section class="trade-grid">${trades.slice(0,6).map(tradeCard).join('')}</section>
  <section class="section-head"><div><h2>مساحة العمل</h2><p>تابع أعمالك اليومية</p></div></section><div class="quick-grid"><button data-page="projects">＋ مشروع جديد</button><button data-page="design">◫ افتح المصمم 3D</button><button data-page="materials">▤ حدّث أسعار المواد</button><button data-page="documents">▧ أنشئ عرض سعر</button></div>`;
 }
-function tradeCard(t){return `<button class="trade-card" data-trade="${t[0]}"><span class="trade-icon">${t[2]}</span><span><b>${t[1]}</b><small>الحسابات • الكميات • التكلفة</small></span><i>↗</i></button>`;}
+function tradeCard(t){return `<button class="trade-card" data-trade="${t[0]}"><img class="trade-photo" src="${servicePhotos[t[0]]||''}" alt="" loading="lazy" onerror="this.style.display='none'"><span class="trade-icon">${t[2]}</span><span class="trade-copy"><b>${t[1]}</b><small>الحسابات • الكميات • التكلفة</small></span><i>↗</i></button>`;}
 function tradesPage(){return title('التخصصات المهنية','اختر مجال العمل لفتح الحاسبة والأدوات المناسبة.')+`<div class="trade-grid all-trades">${trades.map(tradeCard).join('')}</div>`;}
 function tradePage(){
  const t=trades.find(x=>x[0]===currentTrade)||trades[0];
