@@ -236,8 +236,8 @@ function calculate(form){
    qty=N;unit='وحدة';label=k==='carpentry'?'عدد الأبواب/النوافذ':'عدد النوافذ/الواجهات';
    extra.push(['مساحة الفتحات المرجعية',openingArea.toFixed(2)+' م²']);
  }else if(k==='steel'){
-   qty=floor*thickness*7850;unit='كغ تقديري';label='وزن الفولاذ النظري';addMat('حديد التسليح',qty,'كغ');
-   extra.push(['حجم العنصر الخرساني',(floor*thickness).toFixed(2)+' م³'],['تنبيه','الوزن الفعلي حسب المخططات الإنشائية والتسليح']);
+   qty=floor*thickness*100;unit='كغ تقديري';label='وزن حديد التسليح التقريبي';addMat('حديد التسليح',qty,'كغ');
+   extra.push(['حجم العنصر الخرساني',(floor*thickness).toFixed(2)+' م³'],['معدل التسليح المفترض','100 كغ/م³ (قابل للتعديل حسب المخطط)'],['تنبيه','لا تعتمد هذه القيمة للتنفيذ؛ التسليح يحدده المهندس الإنشائي']);
  }else if(k==='decoration'){
    qty=wallNet+floor;unit='م²';label='مساحة التشطيب والديكور';
  }else{
