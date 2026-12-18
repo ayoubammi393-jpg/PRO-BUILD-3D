@@ -161,11 +161,11 @@ function tradePage(){
  ${['ba13','tiling','painting','plaster','insulation','roof'].includes(t[0])?'<label>نوع السطح<select name="surface"><option value="floor" '+(['tiling','roof'].includes(t[0])?'selected':'')+'>أرضية</option><option value="wall" '+(['painting','plaster'].includes(t[0])?'selected':'')+'>جدران</option><option value="ceiling">سقف</option></select></label>':''}
  ${t[0]==='ba13'?'<label>نوع التركيب<select name="system"><option value="ceiling">سقف مستعار</option><option value="partition">قاطع مزدوج الوجه</option><option value="lining">تلبيس جدار</option></select></label>':''}
  ${t[0]==='masonry'?'<label>سماكة الجدار (م)<input name="thickness" type="number" value=".15" step=".01"></label><label>نوع البناء<select name="wallType"><option value="brick">آجر</option><option value="block">بلوك</option></select></label>':''}
- ${t[0]==='concrete'?'<label>السماكة (م)<input name="thickness" type="number" value=".2" step=".01"></label>':''}
+ ${['concrete','steel'].includes(t[0])?'<label>السماكة (م)<input name="thickness" type="number" value=".2" step=".01"></label>':''}
  <label>سعر اليد العاملة للوحدة (دج)<input name="rate" type="number" min="0" value="${defaultRate(t[0])}"></label><button class="gold-btn full" type="submit">احسب الكميات والتكلفة</button></form><div id="calc-output" class="calc-output"><span>⌁</span><p>أدخل القياسات واضغط على احسب لعرض النتائج.</p></div></section>
  <section class="panel preview-panel"><div class="panel-title"><div><b>معاينة ثلاثية الأبعاد</b><small>نموذج توضيحي قابل للدوران والتكبير</small></div></div><div id="trade-scene" class="scene-host"></div><p class="hint">المعاينة الهندسية توضيحية؛ راجع القياسات والمواصفات التنفيذية قبل الشراء أو التنفيذ.</p></section></div>`;
 }
-function defaultRate(k){return ({ba13:1800,concrete:18000,masonry:4500,plaster:900,painting:500,tiling:1600,roof:3500,insulation:1200,plumbing:2500,electric:1800,hvac:4500,carpentry:6000,aluminium:8500,steel:9000,excavation:1200,decoration:5000})[k]||1000;}
+function defaultRate(k){return ({ba13:1800,concrete:18000,masonry:4500,plaster:900,painting:500,tiling:1600,roof:3500,insulation:1200,plumbing:2500,electric:1800,hvac:4500,carpentry:6000,aluminium:8500,steel:25,excavation:1200,decoration:5000})[k]||1000;}
 function calculate(form){
  const f=new FormData(form), L=Math.max(0,+f.get('length')||0),W=Math.max(0,+f.get('width')||0),H=Math.max(0,+f.get('height')||0),N=Math.max(1,+f.get('count')||1),rate=Math.max(0,+f.get('rate')||0),k=currentTrade;
  if(!(L>0&&W>0)){toast('أدخل طولاً وعرضاً صحيحين');return;}
