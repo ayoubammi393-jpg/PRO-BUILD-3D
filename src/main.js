@@ -127,7 +127,7 @@ function calculate(form){
  $('#calc-output').innerHTML=`<div class="result-top"><small>${label}</small><b>${qty.toFixed(2)} ${unit}</b></div><div class="result-line"><span>سعر الوحدة</span><b>${money(rate)}</b></div>${extra.map(x=>`<div class="result-line"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}<div class="result-total"><span>التكلفة التقديرية</span><b>${money(total)}</b></div><button type="button" class="outline-btn full" id="save-calc">حفظ في المشاريع</button>`;
 }
 function designPage(){return title('التصميم الهندسي 3D','أنشئ غرفة أو مساحة عمل، وعدّل الأبعاد وشاهد النموذج مباشرة.',`<button class="gold-btn" id="save-design">حفظ التصميم</button>`)+
- `<div class="design-layout"><section class="panel"><div class="panel-title"><b>أبعاد النموذج</b><small>التغييرات تظهر مباشرة</small></div><div class="form-grid"><label>الطول (م)<input id="d-length" type="number" min="1" max="30" step=".1" value="5"></label><label>العرض (م)<input id="d-width" type="number" min="1" max="30" step=".1" value="4"></label><label>الارتفاع (م)<input id="d-height" type="number" min="2" max="8" step=".1" value="3"></label><label>التشطيب<select id="d-finish"><option value="plaster">لياسة</option><option value="concrete">خرسانة</option><option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">BA13</option></select></label></div><div class="saved-designs"><b>تصاميمي المحفوظة</b><div id="design-list">${data.designs.map(d=>`<div class="saved-row"><button data-open-design="${d.id}">${esc(d.name)}</button><button class="danger-link" data-delete-design="${d.id}">حذف</button></div>`).join('')||'<small>لا توجد تصاميم محفوظة بعد.</small>'}</div></div></section><section class="panel preview-panel"><div class="panel-title"><b>المجسم ثلاثي الأبعاد</b><small>اسحب للتدوير • عجلة للتكبير</small></div><div id="main-scene" class="scene-host large"></div><div class="scene-caption">نموذج هندسي قابل للتفاعل وليس مخططاً إنشائياً مرخصاً.</div></section></div>`;}
+ `<div class="design-layout"><section class="panel"><div class="panel-title"><b>أبعاد النموذج</b><small>التغييرات تظهر مباشرة</small></div><div class="form-grid"><label>الطول (م)<input id="d-length" type="number" min="1" max="30" step=".1" value="5"></label><label>العرض (م)<input id="d-width" type="number" min="1" max="30" step=".1" value="4"></label><label>الارتفاع (م)<input id="d-height" type="number" min="2" max="8" step=".1" value="3"></label><label>زاوية الركن (°)<input id="d-angle" type="number" min="45" max="135" step="1" value="90"></label><label>التشطيب<select id="d-finish"><option value="plaster">لياسة</option><option value="concrete">خرسانة</option><option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">BA13</option></select></label></div><div class="saved-designs"><b>تصاميمي المحفوظة</b><div id="design-list">${data.designs.map(d=>`<div class="saved-row"><button data-open-design="${d.id}">${esc(d.name)}</button><button class="danger-link" data-delete-design="${d.id}">حذف</button></div>`).join('')||'<small>لا توجد تصاميم محفوظة بعد.</small>'}</div></div></section><section class="panel preview-panel"><div class="panel-title"><b>المجسم ثلاثي الأبعاد</b><small>اسحب للتدوير • عجلة للتكبير</small></div><div id="main-scene" class="scene-host large"></div><div class="scene-caption">المخطط 2D مرتبط بأبعاد المجسم 3D</div><div id="plan-2d" class="plan-2d"></div></section></div>`;}
 function listPage(kind){
  const config={
  projects:['المشاريع','إدارة ومتابعة مشاريعك','اسم المشروع','الموقع','إضافة مشروع',data.projects],
@@ -146,10 +146,19 @@ function render(){
  if(page==='home')body=home();else if(page==='trades')body=tradesPage();else if(page==='trade')body=tradePage();else if(page==='design')body=designPage();else if(['projects','clients','workers'].includes(page))body=listPage(page);else if(page==='materials')body=materialsPage();else if(page==='documents')body=docsPage();else body=accountPage();
  root.innerHTML=shell(body);
  if(page==='trade')setTimeout(()=>mountScene('#trade-scene',5,4,3,'plaster',currentTrade),80);
- if(page==='design')setTimeout(()=>mountScene('#main-scene',5,4,3,'plaster','room'),80);
+ if(page==='design')setTimeout(()=>refreshDesign(),80);
 }
-function mountScene(selector,L,W,H,finish,type){const host=$(selector);if(!host)return;initConstructionScene(host,{width:L,length:W,height:H,finish,type:type==='ba13'?'ceiling':'room'});}
-function refreshDesign(){mountScene('#main-scene',+$('#d-length')?.value||5,+$('#d-width')?.value||4,+$('#d-height')?.value||3,$('#d-finish')?.value||'plaster','room');}
+function mountScene(selector,L,W,H,finish,type,angle=90){const host=$(selector);if(!host)return;initConstructionScene(host,{width:L,length:W,height:H,finish,type:type==='ba13'?'ceiling':'room',angle});}
+function refreshDesign(){
+ const L=Math.max(1,+$('#d-length')?.value||5),W=Math.max(1,+$('#d-width')?.value||4),H=Math.max(2,+$('#d-height')?.value||3),angle=Math.max(45,Math.min(135,+$('#d-angle')?.value||90)),finish=$('#d-finish')?.value||'plaster';
+ mountScene('#main-scene',L,W,H,finish,'room',angle);
+ const plan=$('#plan-2d');
+ if(plan){
+   const inset=26,scale=Math.min(210/L,150/W),w=L*scale,h=W*scale,skew=Math.tan((angle-90)*Math.PI/180)*Math.min(45,h*.35);
+   const pts=`${inset+skew},${inset} ${inset+w},${inset} ${inset+w},${inset+h} ${inset},${inset+h} `;
+   plan.innerHTML=`<svg viewBox="0 0 270 205" role="img" aria-label="مخطط ثنائي الأبعاد"><polygon points="${pts}" fill="#d6ad5520" stroke="#d6ad55" stroke-width="3"/><text x="135" y="18" text-anchor="middle" fill="#e9d49f" font-size="10">${L.toFixed(1)} m</text><text x="14" y="110" fill="#e9d49f" font-size="10" transform="rotate(-90 14 110)">${W.toFixed(1)} m</text><text x="135" y="194" text-anchor="middle" fill="#a99c83" font-size="9">زاوية الركن: ${angle}°</text></svg>`;
+ }
+}
 function promptAdd(kind){
  const labels={projects:['اسم المشروع','الموقع'],clients:['اسم الزبون','رقم الهاتف'],workers:['اسم العامل','التخصص'],materials:['اسم المادة','الوحدة'],documents:['اسم الزبون','المبلغ بالدينار']};
  const a=labels[kind];if(!a)return;
@@ -164,10 +173,10 @@ function promptAdd(kind){
 }
 function saveDesign(){
  const name=prompt('اسم التصميم');if(!name?.trim())return;
- const d={id:uid(),name:name.trim(),width:+$('#d-width').value,length:+$('#d-length').value,height:+$('#d-height').value,finish:$('#d-finish').value,createdAt:Date.now()};
+ const d={id:uid(),name:name.trim(),width:+$('#d-width').value,length:+$('#d-length').value,height:+$('#d-height').value,angle:+$('#d-angle').value||90,finish:$('#d-finish').value,createdAt:Date.now()};
  data.designs.unshift(d);persist();render();toast('تم حفظ التصميم');
 }
-function openDesign(id){const d=data.designs.find(x=>String(x.id)===String(id));if(!d)return;page='design';render();setTimeout(()=>{$('#d-width').value=d.width;$('#d-length').value=d.length;$('#d-height').value=d.height;$('#d-finish').value=d.finish;refreshDesign();},100);}
+function openDesign(id){const d=data.designs.find(x=>String(x.id)===String(id));if(!d)return;page='design';render();setTimeout(()=>{$('#d-width').value=d.width;$('#d-length').value=d.length;$('#d-height').value=d.height;$('#d-angle').value=d.angle||90;$('#d-finish').value=d.finish;refreshDesign();},100);}
 function exportDoc(id){const d=data.documents.find(x=>String(x.id)===String(id));if(!d)return;const w=window.open('','_blank');if(!w){toast('اسمح بفتح نافذة الطباعة');return;}w.document.write(`<!doctype html><html lang="ar" dir="rtl"><meta charset="utf-8"><title>${esc(d.number)}</title><style>body{font-family:Arial;padding:40px;color:#222}h1{color:#9a762c}table{width:100%;border-collapse:collapse}td{padding:14px;border:1px solid #ddd}</style><h1>PRO BUILD 3D</h1><h2>${esc(d.type)}</h2><p>رقم المستند: ${esc(d.number)}</p><p>الزبون: ${esc(d.client)}</p><table><tr><td>المبلغ الإجمالي</td><td>${money(d.total)}</td></tr></table><p>حرر بواسطة PRO BUILD 3D</p><script>window.print()<\/script></html>`);w.document.close();}
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
@@ -198,7 +207,7 @@ document.addEventListener('input',e=>{
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='language'){data.settings.language=e.target.value;persist();render();}
- if(['d-length','d-width','d-height','d-finish'].includes(e.target.id))refreshDesign();
+ if(['d-length','d-width','d-height','d-angle','d-finish'].includes(e.target.id))refreshDesign();
 });
 function authError(code){return ({'auth/email-already-in-use':'هذا البريد مسجل من قبل','auth/invalid-email':'البريد الإلكتروني غير صحيح','auth/weak-password':'كلمة المرور يجب أن تكون 6 أحرف على الأقل','auth/invalid-credential':'البريد أو كلمة المرور غير صحيحة','auth/network-request-failed':'تحقق من اتصال الإنترنت'})[code]||'تعذر إتمام العملية. تحقق من البيانات واتصال الإنترنت.';}
 render();
