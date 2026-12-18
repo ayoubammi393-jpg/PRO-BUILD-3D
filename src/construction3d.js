@@ -5,6 +5,12 @@ let active = null;
 export function updateSelectedConstructionObject(patch = {}) {
   if (active?.updateSelected) active.updateSelected(patch);
 }
+export function getConstructionSceneSnapshot() {
+  return active?.getSnapshot ? active.getSnapshot() : [];
+}
+export function applyConstructionSceneSnapshot(snapshot = []) {
+  if (active?.applySnapshot) active.applySnapshot(snapshot);
+}
 
 const finishes = {
   plaster: 0xd8d2c6,
@@ -517,6 +523,23 @@ export function initConstructionScene(host, config = {}) {
   const observer = new ResizeObserver(resize);
   observer.observe(host);
   active = {
+    getSnapshot() {
+      return group.children.filter(obj=>obj.isMesh).map((obj,index)=>({
+        index,name:obj.name||'',position:obj.position.toArray(),rotation:obj.rotation.toArray(),scale:obj.scale.toArray(),visible:obj.visible
+      }));
+    },
+    applySnapshot(snapshot = []) {
+      const meshes=group.children.filter(obj=>obj.isMesh);
+      snapshot.forEach(item=>{
+        const obj=meshes[Number(item.index)];
+        if(!obj)return;
+        if(Array.isArray(item.position)&&item.position.length>=3)obj.position.fromArray(item.position);
+        if(Array.isArray(item.rotation)&&item.rotation.length>=3)obj.rotation.set(item.rotation[0],item.rotation[1],item.rotation[2]);
+        if(Array.isArray(item.scale)&&item.scale.length>=3)obj.scale.fromArray(item.scale);
+        if(typeof item.visible==='boolean')obj.visible=item.visible;
+      });
+      if(selectedMesh)selectionBox.setFromObject(selectedMesh);
+    },
     updateSelected(patch = {}) {
       if (!selectedMesh) return;
       const base = selectedMesh.userData.editorBaseSize;
