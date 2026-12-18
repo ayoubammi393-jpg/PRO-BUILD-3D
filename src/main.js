@@ -96,6 +96,7 @@ function tradePage(){
  `<div class="work-grid"><section class="panel"><div class="panel-title"><span class="trade-icon">${t[2]}</span><div><b>حاسبة ${t[1]}</b><small>القياسات بالمتر • الأسعار بالدينار الجزائري</small></div></div><form id="calc-form" class="form-grid">
  <label>الطول (م)<input name="length" type="number" min="0" step=".01" value="5" required></label><label>العرض (م)<input name="width" type="number" min="0" step=".01" value="4" required></label><label>الارتفاع (م)<input name="height" type="number" min="0" step=".01" value="3"></label><label>عدد الوحدات<input name="count" type="number" min="1" step="1" value="1"></label>
  ${['ba13','masonry','painting','plaster','tiling','insulation','roof','decoration'].includes(t[0])?'<label>عدد الفتحات (أبواب/نوافذ)<input name="openings" type="number" min="0" step="1" value="0"></label><label>عرض الفتحة (م)<input name="openingWidth" type="number" min="0" step=".01" value=".9"></label><label>ارتفاع الفتحة (م)<input name="openingHeight" type="number" min="0" step=".01" value="2.1"></label>':''}
+ ${t[0]==='roof'?'<label>ميل السقف (%)<input name="pitch" type="number" min="0" max="100" value="20"></label>':''}
  ${t[0]==='hvac'?'<label>عدد وحدات التكييف<input name="units" type="number" min="1" value="1"></label>':''}
  ${t[0]==='electric'?'<label>عدد نقاط الكهرباء<input name="points" type="number" min="1" value="8"></label>':''}
  ${t[0]==='plumbing'?'<label>عدد نقاط المياه<input name="points" type="number" min="1" value="4"></label>':''}
