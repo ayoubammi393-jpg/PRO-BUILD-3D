@@ -374,6 +374,19 @@ export function initConstructionScene(host, config = {}) {
       addBox(0.9,0.36,0.24,0.15,height*0.68,width*0.25,darkMat);
       for(let i=0;i<5;i++) addBox(0.7,0.018,0.035,0.15,height*0.68-0.1+i*0.05,width*0.25+0.14,goldMat,false);
     }
+  } else if (type === 'roof') {
+    const pitch = Math.PI / 7;
+    const roofMaterial = new THREE.MeshStandardMaterial({color:0x77736b,metalness:0.35,roughness:0.55});
+    const span = width / 2 / Math.cos(pitch);
+    const left = addBox(length,0.14,span,0,height+width*0.18,-width/4,roofMaterial);
+    left.rotation.x = pitch;
+    const right = addBox(length,0.14,span,0,height+width*0.18,width/4,roofMaterial);
+    right.rotation.x = -pitch;
+    addBox(length+0.12,0.12,0.16,0,height+width*0.18,0,goldMat,false);
+    for(let z=-width/2+0.18;z<width/2;z+=0.55) {
+      const rafter=addBox(length,0.07,0.07,0,height+0.08,z,darkMat,false);
+      rafter.position.y=height+0.08+Math.abs(z)*0.36;
+    }
   } else if (type === 'footing' || type === 'column' || type === 'beam' || type === 'excavation') {
     const depth = Math.max(0.25, Math.min(8,height));
     if(type==='footing') {
