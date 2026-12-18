@@ -253,10 +253,10 @@ function render(){
  if(page==='trade')setTimeout(()=>mountScene('#trade-scene',5,4,3,'plaster',currentTrade),80);
  if(page==='design')setTimeout(()=>refreshDesign(),80);
 }
-function mountScene(selector,L,W,H,finish,type,angle=90){
+function mountScene(selector,L,W,H,finish,type,angle=90,pitch=20){
  const host=$(selector);if(!host)return;
  const sceneTypes={ba13:'ceiling',concrete:'footing',masonry:'masonry',plaster:'plaster',painting:'paint',tiling:'floor',roof:'roof',insulation:'insulation',plumbing:'plumbing',electric:'electrical',hvac:'hvac',carpentry:'openings',aluminium:'openings',steel:'rebar',excavation:'excavation',decoration:'facade',room:'room'};
- initConstructionScene(host,{width:L,length:W,height:H,finish,type:sceneTypes[type]||'room',angle,onSelect:selection=>{
+ initConstructionScene(host,{width:L,length:W,height:H,finish,type:sceneTypes[type]||'room',angle,pitch,onSelect:selection=>{
    const editor=$('#object-editor');
    if(!editor)return;
    editor.hidden=!selection;
@@ -346,7 +346,7 @@ document.addEventListener('input',e=>{
  if(e.target.matches('[data-object-field]')){updateSelectedConstructionObject({[e.target.dataset.objectField]:Number(e.target.value)});return;}
  if(page==='trade'&&e.target.closest('#calc-form')){
    const form=$('#calc-form');
-   if(form){const v=new FormData(form);mountScene('#trade-scene',+v.get('length')||5,+v.get('width')||4,+v.get('height')||3,'plaster',currentTrade);}
+   if(form){const v=new FormData(form);mountScene('#trade-scene',+v.get('length')||5,+v.get('width')||4,+v.get('height')||3,'plaster',currentTrade,90,+v.get('pitch')||20);}
  }
 });
 document.addEventListener('change',e=>{
