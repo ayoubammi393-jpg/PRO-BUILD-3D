@@ -27,3 +27,7 @@
 .scene-tools>div:last-child{display:flex;gap:6px;flex-wrap:wrap}
 .scene-tool{background:#171510;border:1px solid #69512e;color:#e7cd91;border-radius:7px;padding:7px 9px;font-size:9px}
 .scene-tool:hover{background:#2b2418}
+
+.materials-breakdown{margin:12px 0;padding:10px;border:1px solid #51432c;border-radius:10px;background:#17140f}
+.materials-breakdown>b{display:block;color:var(--gold2);font-size:12px;margin-bottom:6px}
+.materials-breakdown .result-line{font-size:11px}
