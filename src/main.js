@@ -768,7 +768,13 @@ function render() {
       : type === 'column_concrete' ? 'column'
       : type === 'beam_concrete' ? 'beam'
       : type === 'excavation' ? 'excavation'
-      : ['ba13_wall','paint','plaster'].includes(type) ? 'wall' : 'room';
+      : type === 'paint' ? 'paint'
+      : type === 'plaster' ? 'plaster'
+      : type === 'insulation' ? 'insulation'
+      : type === 'openings' ? 'openings'
+      : type === 'facade' ? 'facade'
+      : type === 'hvac' ? 'hvac'
+      : type === 'ba13_wall' ? 'wall' : 'room';
     const finish = type === 'tiles' ? 'tile' : type.startsWith('ba13_') ? 'ba13'
       : ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 'concrete' : 'plaster';
     const modelHeight = ['footing_concrete','column_concrete','beam_concrete','excavation'].includes(type) ? 0.5 : 3;
