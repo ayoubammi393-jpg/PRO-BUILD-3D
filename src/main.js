@@ -187,7 +187,7 @@ function tradePage(){
  const t=trades.find(x=>x[0]===currentTrade)||trades[0];
  return title(t[1],'أدخل القياسات لحساب الكميات والتكلفة بدقة.',`<button class="outline-btn" data-page="trades">رجوع للتخصصات</button>`)+
  `<div class="work-grid"><section class="panel"><div class="panel-title"><span class="trade-icon">${t[2]}</span><div><b>حاسبة ${t[1]}</b><small>القياسات بالمتر • الأسعار بالدينار الجزائري</small></div></div><form id="calc-form" class="form-grid">
- <label>الطول (م)<input name="length" type="number" min="0" step=".01" value="5" required></label><label>العرض (م)<input name="width" type="number" min="0" step=".01" value="4" required></label><label>الارتفاع (م)<input name="height" type="number" min="0" step=".01" value="3"></label><label>عدد الوحدات<input name="count" type="number" min="1" step="1" value="1"></label>
+ <label>الطول (م)<input name="length" type="number" min="0" step=".001" value="5" required></label><label>العرض (م)<input name="width" type="number" min="0" step=".001" value="4" required></label><label>الارتفاع (م)<input name="height" type="number" min="0" step=".001" value="3"></label><label>عدد الوحدات<input name="count" type="number" min="1" step="1" value="1"></label>
  ${['ba13','masonry','painting','plaster','tiling','insulation','roof','decoration','carpentry','aluminium'].includes(t[0])?'<label>عدد الفتحات (اختياري)<input name="openings" type="number" min="0" step="1" value="0"></label><label>المساحة الإجمالية للفتحات لكل وحدة (م²)<input name="openingAreaTotal" type="number" min="0" step=".001" value="0"></label>':''}
  ${t[0]==='roof'?'<label>ميل السقف (%)<input name="pitch" type="number" min="0" max="100" value="20"></label>':''}
  ${t[0]==='hvac'?'<label>عدد وحدات التكييف<input name="units" type="number" min="1" value="1"></label>':''}
@@ -195,17 +195,21 @@ function tradePage(){
  ${t[0]==='plumbing'?'<label>عدد نقاط المياه<input name="points" type="number" min="1" value="4"></label>':''}
  ${['ba13','tiling','painting','plaster','insulation','roof'].includes(t[0])?'<label>نوع السطح<select name="surface"><option value="floor" '+(['tiling','roof'].includes(t[0])?'selected':'')+'>أرضية</option><option value="wall" '+(['painting','plaster'].includes(t[0])?'selected':'')+'>جدران</option><option value="ceiling">سقف</option></select></label>':''}
  ${t[0]==='ba13'?'<label>نوع التركيب<select name="system"><option value="ceiling">سقف مستعار</option><option value="partition">قاطع مزدوج الوجه</option><option value="lining">تلبيس جدار</option></select></label>':''}
- ${t[0]==='masonry'?'<label>سماكة الجدار (م)<input name="thickness" type="number" value=".15" step=".01"></label><label>نوع البناء<select name="wallType"><option value="brick">آجر</option><option value="block">بلوك</option></select></label>':''}
- ${['concrete','steel'].includes(t[0])?'<label>السماكة (م)<input name="thickness" type="number" value=".2" step=".01"></label>':''}
+ ${t[0]==='masonry'?'<label>سماكة الجدار (م)<input name="thickness" type="number" min=".001" value=".15" step=".001"></label><label>نوع البناء<select name="wallType"><option value="brick">آجر</option><option value="block">بلوك</option></select></label>':''}
+ ${['concrete','steel'].includes(t[0])?'<label>السماكة (م)<input name="thickness" type="number" min=".001" value=".2" step=".001"></label>':''}
  <label>سعر اليد العاملة للوحدة (دج)<input name="rate" type="number" min="0" value="${defaultRate(t[0])}"></label><button class="gold-btn full" type="submit">احسب الكميات والتكلفة</button></form><div id="calc-output" class="calc-output"><span>⌁</span><p>أدخل القياسات واضغط على احسب لعرض النتائج.</p></div></section>
  <section class="panel preview-panel"><div class="panel-title"><div><b>معاينة ثلاثية الأبعاد</b><small>نموذج توضيحي قابل للدوران والتكبير</small></div></div><div id="trade-scene" class="scene-host"></div><p class="hint">المعاينة الهندسية توضيحية؛ راجع القياسات والمواصفات التنفيذية قبل الشراء أو التنفيذ.</p></section></div>`;
 }
 function defaultRate(k){return ({ba13:1800,concrete:18000,masonry:4500,plaster:900,painting:500,tiling:1600,roof:3500,insulation:1200,plumbing:2500,electric:1800,hvac:4500,carpentry:6000,aluminium:8500,steel:25,excavation:1200,decoration:5000})[k]||1000;}
 function calculate(form){
- const f=new FormData(form), L=Math.max(0,+f.get('length')||0),W=Math.max(0,+f.get('width')||0),H=Math.max(0,+f.get('height')||0),N=Math.max(1,+f.get('count')||1),rate=Math.max(0,+f.get('rate')||0),k=currentTrade;
- if(!(L>0&&W>0)){toast('أدخل طولاً وعرضاً صحيحين');return;}
- const openingCount=Math.max(0,+f.get('openings')||0),openingAreaPerUnit=f.has('openingAreaTotal')?Math.max(0,+f.get('openingAreaTotal')||0):openingCount*Math.max(0,+f.get('openingWidth')||0)*Math.max(0,+f.get('openingHeight')||0),openingArea=openingAreaPerUnit*N;
+ const f=new FormData(form), L=Math.max(0,+f.get('length')||0),W=Math.max(0,+f.get('width')||0),H=Math.max(0,+f.get('height')||0),N=Number(f.get('count')||1),rate=Number(f.get('rate')||0),k=currentTrade;
+ if(!(Number.isFinite(L)&&L>0&&Number.isFinite(W)&&W>0)){toast('أدخل طولاً وعرضاً صحيحين');return;}
+ if(!Number.isInteger(N)||N<1){toast('عدد الوحدات لازم يكون عدداً صحيحاً موجباً');return;}
+ if(!Number.isFinite(rate)||rate<0){toast('سعر اليد العاملة غير صالح');return;}
+ if(['concrete','steel','masonry','excavation','painting','plaster','roof','plumbing','electric','hvac'].includes(currentTrade)&&!(H>0)){toast('أدخل ارتفاعاً أو عمقاً صحيحاً');return;}
+ const openingCount=Math.max(0,+f.get('openings')||0),openingAreaPerUnit=f.has('openingAreaTotal')?Math.max(0,+f.get('openingAreaTotal')||0):openingCount*Math.max(0,+f.get('openingWidth')||0)*Math.max(0,+f.get('openingHeight')||0);
  const floor=L*W*N,wallGross=2*(L+W)*H*N,wallNet=Math.max(0,wallGross-openingArea),ceiling=floor;
+ if(!Number.isInteger(openingCount)||openingCount<0||!Number.isFinite(openingAreaPerUnit)||openingAreaPerUnit<0){toast('تحقق من عدد الفتحات ومساحتها');return;}
  if(openingArea>wallGross+1e-9){toast('مساحة الفتحات أكبر من مساحة الجدران الإجمالية');return;}
  const fmtQty=v=>Number(v).toFixed(3);
  const thickness=Math.max(.01,+f.get('thickness')||.2);
