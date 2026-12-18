@@ -1,5 +1,5 @@
 import './style.css';
-import { initConstructionScene } from './construction3d.js';
+import { initConstructionScene, updateSelectedConstructionObject } from './construction3d.js';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
@@ -127,7 +127,7 @@ function calculate(form){
  $('#calc-output').innerHTML=`<div class="result-top"><small>${label}</small><b>${qty.toFixed(2)} ${unit}</b></div><div class="result-line"><span>سعر الوحدة</span><b>${money(rate)}</b></div>${extra.map(x=>`<div class="result-line"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}<div class="result-total"><span>التكلفة التقديرية</span><b>${money(total)}</b></div><button type="button" class="outline-btn full" id="save-calc">حفظ في المشاريع</button>`;
 }
 function designPage(){return title('التصميم الهندسي 3D','أنشئ غرفة أو مساحة عمل، وعدّل الأبعاد وشاهد النموذج مباشرة.',`<button class="gold-btn" id="save-design">حفظ التصميم</button>`)+
- `<div class="design-layout"><section class="panel"><div class="panel-title"><b>أبعاد النموذج</b><small>التغييرات تظهر مباشرة</small></div><div class="form-grid"><label>الطول (م)<input id="d-length" type="number" min="1" max="30" step=".1" value="5"></label><label>العرض (م)<input id="d-width" type="number" min="1" max="30" step=".1" value="4"></label><label>الارتفاع (م)<input id="d-height" type="number" min="2" max="8" step=".1" value="3"></label><label>زاوية الركن (°)<input id="d-angle" type="number" min="45" max="135" step="1" value="90"></label><label>التشطيب<select id="d-finish"><option value="plaster">لياسة</option><option value="concrete">خرسانة</option><option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">BA13</option></select></label></div><div class="saved-designs"><b>تصاميمي المحفوظة</b><div id="design-list">${data.designs.map(d=>`<div class="saved-row"><button data-open-design="${d.id}">${esc(d.name)}</button><button class="danger-link" data-delete-design="${d.id}">حذف</button></div>`).join('')||'<small>لا توجد تصاميم محفوظة بعد.</small>'}</div></div></section><section class="panel preview-panel"><div class="panel-title"><b>المجسم ثلاثي الأبعاد</b><small>اسحب للتدوير • عجلة للتكبير</small></div><div id="main-scene" class="scene-host large"></div><div class="scene-caption">المخطط 2D مرتبط بأبعاد المجسم 3D</div><div id="plan-2d" class="plan-2d"></div></section></div>`;}
+ `<div class="design-layout"><section class="panel"><div class="panel-title"><b>أبعاد النموذج</b><small>التغييرات تظهر مباشرة</small></div><div class="form-grid"><label>الطول (م)<input id="d-length" type="number" min="1" max="30" step=".1" value="5"></label><label>العرض (م)<input id="d-width" type="number" min="1" max="30" step=".1" value="4"></label><label>الارتفاع (م)<input id="d-height" type="number" min="2" max="8" step=".1" value="3"></label><label>زاوية الركن (°)<input id="d-angle" type="number" min="45" max="135" step="1" value="90"></label><label>التشطيب<select id="d-finish"><option value="plaster">لياسة</option><option value="concrete">خرسانة</option><option value="tile">بلاط</option><option value="wood">خشب</option><option value="ba13">BA13</option></select></label></div><div class="saved-designs"><b>تصاميمي المحفوظة</b><div id="design-list">${data.designs.map(d=>`<div class="saved-row"><button data-open-design="${d.id}">${esc(d.name)}</button><button class="danger-link" data-delete-design="${d.id}">حذف</button></div>`).join('')||'<small>لا توجد تصاميم محفوظة بعد.</small>'}</div></div></section><section class="panel preview-panel"><div class="panel-title"><b>المجسم ثلاثي الأبعاد</b><small>اسحب للتدوير • عجلة للتكبير</small></div><div id="main-scene" class="scene-host large"></div><div class="scene-caption">المخطط 2D مرتبط بأبعاد المجسم 3D</div><div id="plan-2d" class="plan-2d"></div><div id="object-editor" class="object-editor" hidden><b id="selected-object-name">العنصر المحدد</b><div class="object-fields">${[['width','العرض'],['height','الارتفاع'],['depth','العمق'],['x','الموضع X'],['y','الموضع Y'],['z','الموضع Z']].map(([key,label])=>`<label>${label}<input type="number" step=".05" data-object-field="${key}"></label>`).join('')}</div><small>اضغط على عنصر في المجسم ثم عدّل أبعاده أو موقعه.</small></div></section></div>`;}
 function listPage(kind){
  const config={
  projects:['المشاريع','إدارة ومتابعة مشاريعك','اسم المشروع','الموقع','إضافة مشروع',data.projects],
@@ -151,7 +151,17 @@ function render(){
 function mountScene(selector,L,W,H,finish,type,angle=90){
  const host=$(selector);if(!host)return;
  const sceneTypes={ba13:'ceiling',concrete:'footing',masonry:'masonry',plaster:'plaster',painting:'paint',tiling:'floor',roof:'roof',insulation:'insulation',plumbing:'plumbing',electric:'electrical',hvac:'hvac',carpentry:'openings',aluminium:'openings',steel:'rebar',excavation:'excavation',decoration:'facade',room:'room'};
- initConstructionScene(host,{width:L,length:W,height:H,finish,type:sceneTypes[type]||'room',angle});
+ initConstructionScene(host,{width:L,length:W,height:H,finish,type:sceneTypes[type]||'room',angle,onSelect:selection=>{
+   const editor=$('#object-editor');
+   if(!editor)return;
+   editor.hidden=!selection;
+   if(selection){
+     $('#selected-object-name').textContent=selection.name;
+     Object.entries({width:selection.width,height:selection.height,depth:selection.depth,x:selection.x,y:selection.y,z:selection.z}).forEach(([key,value])=>{
+       const field=editor.querySelector(`[data-object-field="${key}"]`);if(field)field.value=Number(value).toFixed(2);
+     });
+   }
+ }});
 }
 function refreshDesign(){
  const L=Math.max(1,+$('#d-length')?.value||5),W=Math.max(1,+$('#d-width')?.value||4),H=Math.max(2,+$('#d-height')?.value||3),angle=Math.max(45,Math.min(135,+$('#d-angle')?.value||90)),finish=$('#d-finish')?.value||'plaster';
@@ -204,6 +214,7 @@ document.addEventListener('submit',async e=>{
  if(e.target.id==='auth-form'){e.preventDefault();const f=new FormData(e.target);try{if(authMode==='signup')await createUserWithEmailAndPassword(auth,f.get('email'),f.get('password'));else await signInWithEmailAndPassword(auth,f.get('email'),f.get('password'));toast('تم تسجيل الدخول');}catch(err){toast(authError(err.code));}return;}
 });
 document.addEventListener('input',e=>{
+ if(e.target.matches('[data-object-field]')){updateSelectedConstructionObject({[e.target.dataset.objectField]:Number(e.target.value)});return;}
  if(page==='trade'&&e.target.closest('#calc-form')){
    const form=$('#calc-form');
    if(form){const v=new FormData(form);mountScene('#trade-scene',+v.get('length')||5,+v.get('width')||4,+v.get('height')||3,'plaster',currentTrade);}
