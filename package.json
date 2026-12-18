@@ -1,8 +1,8 @@
 {
   "name": "pro-build-3d",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "private": true,
-  "description": "PRO BUILD 3D Construction App",
+  "description": "PRO BUILD 3D — construction, estimation, project management and editable 3D design",
   "scripts": {
     "build": "vite build"
   },
