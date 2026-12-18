@@ -49,6 +49,20 @@ jobs:
       - name: Generate Android project
         run: npx cap add android
 
+      - name: Set Android app version
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          path = Path("android/app/build.gradle")
+          source = path.read_text()
+          source, code_count = re.subn(r'versionCode\\s+\\d+', 'versionCode 300', source, count=1)
+          source, name_count = re.subn(r'versionName\\s+"[^"]+"', 'versionName "3.0.0"', source, count=1)
+          if not code_count or not name_count:
+              raise SystemExit("Could not set Android versionCode/versionName")
+          path.write_text(source)
+          PY
+
       - name: Apply PRO BUILD 3D launcher icons
         run: |
           RES=android/app/src/main/res
