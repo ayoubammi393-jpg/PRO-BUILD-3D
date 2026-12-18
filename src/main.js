@@ -148,7 +148,11 @@ function render(){
  if(page==='trade')setTimeout(()=>mountScene('#trade-scene',5,4,3,'plaster',currentTrade),80);
  if(page==='design')setTimeout(()=>refreshDesign(),80);
 }
-function mountScene(selector,L,W,H,finish,type,angle=90){const host=$(selector);if(!host)return;initConstructionScene(host,{width:L,length:W,height:H,finish,type:type==='ba13'?'ceiling':'room',angle});}
+function mountScene(selector,L,W,H,finish,type,angle=90){
+ const host=$(selector);if(!host)return;
+ const sceneTypes={ba13:'ceiling',concrete:'footing',masonry:'masonry',plaster:'plaster',painting:'paint',tiling:'floor',roof:'beam',insulation:'insulation',plumbing:'plumbing',electric:'electrical',hvac:'hvac',carpentry:'openings',aluminium:'openings',steel:'rebar',excavation:'excavation',decoration:'facade',room:'room'};
+ initConstructionScene(host,{width:L,length:W,height:H,finish,type:sceneTypes[type]||'room',angle});
+}
 function refreshDesign(){
  const L=Math.max(1,+$('#d-length')?.value||5),W=Math.max(1,+$('#d-width')?.value||4),H=Math.max(2,+$('#d-height')?.value||3),angle=Math.max(45,Math.min(135,+$('#d-angle')?.value||90)),finish=$('#d-finish')?.value||'plaster';
  mountScene('#main-scene',L,W,H,finish,'room',angle);
