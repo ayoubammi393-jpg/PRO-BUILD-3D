@@ -381,7 +381,7 @@ export function initConstructionScene(host, config = {}) {
       for(let i=0;i<5;i++) addBox(0.7,0.018,0.035,0.15,height*0.68-0.1+i*0.05,width*0.25+0.14,goldMat,false);
     }
   } else if (type === 'roof') {
-    const pitch = Math.PI / 7;
+    const pitch = Math.atan(Math.max(0,Math.min(100,Number(config.pitch)||20))/100);
     const roofMaterial = new THREE.MeshStandardMaterial({color:0x77736b,metalness:0.35,roughness:0.55});
     const span = width / 2 / Math.cos(pitch);
     const left = addBox(length,0.14,span,0,height+width*0.18,-width/4,roofMaterial);
