@@ -121,7 +121,10 @@ async function syncCloudNow(showMessage=false){
    const ref=doc(db,'users',user.uid,'appData','main'),snap=await getDoc(ref);
    if(snap.exists()&&snap.data()?.data)data=mergeRecords(data,snap.data().data);
    await setDoc(ref,{data,updatedAt:serverTimestamp()},{merge:true});
-   localStorage.setItem(STORE,JSON.stringify(data));
+   const snapshot=JSON.stringify(data);
+   localStorage.setItem(STORE,snapshot);
+   localStorage.setItem(STORE+'_user_'+user.uid,snapshot);
+   localStorage.setItem(STORE+'_owner',user.uid);
    cloudReady=true;
    if(showMessage)toast('تمت مزامنة بياناتك مع السحابة');
  }catch(e){
