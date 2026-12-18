@@ -92,11 +92,12 @@ function persist(){
   if(user&&cloudReady) setDoc(doc(db,'users',user.uid,'appData','main'),{data,updatedAt:serverTimestamp()},{merge:true}).catch(e=>{console.error(e);toast('تعذر الحفظ السحابي؛ البيانات المحلية محفوظة');});
 }
 function mergeRecords(local,remote){
-  const merged={...blank(),...remote,settings:{...blank().settings,...(remote.settings||{})}};
+  const hasLocalSnapshot=Boolean(localStorage.getItem(STORE));
+  const merged={...blank(),...remote,settings:{...blank().settings,...(hasLocalSnapshot?(remote.settings||{}):(local.settings||{})),...(hasLocalSnapshot?(local.settings||{}):(remote.settings||{}))}};
   for(const key of ['projects','clients','workers','materials','documents','designs']){
     const a=Array.isArray(local[key])?local[key]:[], b=Array.isArray(remote[key])?remote[key]:[];
     const map=new Map();
-    [...b,...a].forEach(item=>map.set(String(item.id),item));
+    (hasLocalSnapshot?[...b,...a]:[...a,...b]).forEach(item=>map.set(String(item.id),item));
     merged[key]=[...map.values()];
   }
   return merged;
