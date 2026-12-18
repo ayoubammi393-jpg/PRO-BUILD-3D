@@ -187,25 +187,31 @@ function tradePage(){
  const t=trades.find(x=>x[0]===currentTrade)||trades[0];
  return title(t[1],'أدخل القياسات لحساب الكميات والتكلفة بدقة.',`<button class="outline-btn" data-page="trades">رجوع للتخصصات</button>`)+
  `<div class="work-grid"><section class="panel"><div class="panel-title"><span class="trade-icon">${t[2]}</span><div><b>حاسبة ${t[1]}</b><small>القياسات بالمتر • الأسعار بالدينار الجزائري</small></div></div><form id="calc-form" class="form-grid">
- <label>الطول (م)<input name="length" type="number" min="0" step=".01" value="5" required></label><label>العرض (م)<input name="width" type="number" min="0" step=".01" value="4" required></label><label>الارتفاع (م)<input name="height" type="number" min="0" step=".01" value="3"></label><label>عدد الوحدات<input name="count" type="number" min="1" step="1" value="1"></label>
- ${['ba13','masonry','painting','plaster','tiling','insulation','roof','decoration','carpentry','aluminium'].includes(t[0])?'<label>عدد الفتحات (أبواب/نوافذ)<input name="openings" type="number" min="0" step="1" value="0"></label><label>عرض الفتحة (م)<input name="openingWidth" type="number" min="0" step=".01" value=".9"></label><label>ارتفاع الفتحة (م)<input name="openingHeight" type="number" min="0" step=".01" value="2.1"></label>':''}
+ <label>الطول (م)<input name="length" type="number" min="0" step=".001" value="5" required></label><label>العرض (م)<input name="width" type="number" min="0" step=".001" value="4" required></label><label>الارتفاع (م)<input name="height" type="number" min="0" step=".001" value="3"></label><label>عدد الوحدات<input name="count" type="number" min="1" step="1" value="1"></label>
+ ${['ba13','masonry','painting','plaster','tiling','insulation','roof','decoration','carpentry','aluminium'].includes(t[0])?'<label>عدد الفتحات (اختياري)<input name="openings" type="number" min="0" step="1" value="0"></label><label>المساحة الإجمالية للفتحات لكل وحدة (م²)<input name="openingAreaTotal" type="number" min="0" step=".001" value="0"></label>':''}
  ${t[0]==='roof'?'<label>ميل السقف (%)<input name="pitch" type="number" min="0" max="100" value="20"></label>':''}
  ${t[0]==='hvac'?'<label>عدد وحدات التكييف<input name="units" type="number" min="1" value="1"></label>':''}
  ${t[0]==='electric'?'<label>عدد نقاط الكهرباء<input name="points" type="number" min="1" value="8"></label>':''}
  ${t[0]==='plumbing'?'<label>عدد نقاط المياه<input name="points" type="number" min="1" value="4"></label>':''}
  ${['ba13','tiling','painting','plaster','insulation','roof'].includes(t[0])?'<label>نوع السطح<select name="surface"><option value="floor" '+(['tiling','roof'].includes(t[0])?'selected':'')+'>أرضية</option><option value="wall" '+(['painting','plaster'].includes(t[0])?'selected':'')+'>جدران</option><option value="ceiling">سقف</option></select></label>':''}
  ${t[0]==='ba13'?'<label>نوع التركيب<select name="system"><option value="ceiling">سقف مستعار</option><option value="partition">قاطع مزدوج الوجه</option><option value="lining">تلبيس جدار</option></select></label>':''}
- ${t[0]==='masonry'?'<label>سماكة الجدار (م)<input name="thickness" type="number" value=".15" step=".01"></label><label>نوع البناء<select name="wallType"><option value="brick">آجر</option><option value="block">بلوك</option></select></label>':''}
- ${['concrete','steel'].includes(t[0])?'<label>السماكة (م)<input name="thickness" type="number" value=".2" step=".01"></label>':''}
+ ${t[0]==='masonry'?'<label>سماكة الجدار (م)<input name="thickness" type="number" min=".001" value=".15" step=".001"></label><label>نوع البناء<select name="wallType"><option value="brick">آجر</option><option value="block">بلوك</option></select></label>':''}
+ ${['concrete','steel'].includes(t[0])?'<label>السماكة (م)<input name="thickness" type="number" min=".001" value=".2" step=".001"></label>':''}
  <label>سعر اليد العاملة للوحدة (دج)<input name="rate" type="number" min="0" value="${defaultRate(t[0])}"></label><button class="gold-btn full" type="submit">احسب الكميات والتكلفة</button></form><div id="calc-output" class="calc-output"><span>⌁</span><p>أدخل القياسات واضغط على احسب لعرض النتائج.</p></div></section>
  <section class="panel preview-panel"><div class="panel-title"><div><b>معاينة ثلاثية الأبعاد</b><small>نموذج توضيحي قابل للدوران والتكبير</small></div></div><div id="trade-scene" class="scene-host"></div><p class="hint">المعاينة الهندسية توضيحية؛ راجع القياسات والمواصفات التنفيذية قبل الشراء أو التنفيذ.</p></section></div>`;
 }
 function defaultRate(k){return ({ba13:1800,concrete:18000,masonry:4500,plaster:900,painting:500,tiling:1600,roof:3500,insulation:1200,plumbing:2500,electric:1800,hvac:4500,carpentry:6000,aluminium:8500,steel:25,excavation:1200,decoration:5000})[k]||1000;}
 function calculate(form){
- const f=new FormData(form), L=Math.max(0,+f.get('length')||0),W=Math.max(0,+f.get('width')||0),H=Math.max(0,+f.get('height')||0),N=Math.max(1,+f.get('count')||1),rate=Math.max(0,+f.get('rate')||0),k=currentTrade;
- if(!(L>0&&W>0)){toast('أدخل طولاً وعرضاً صحيحين');return;}
- const openingCount=Math.max(0,+f.get('openings')||0),openingArea=openingCount*Math.max(0,+f.get('openingWidth')||0)*Math.max(0,+f.get('openingHeight')||0)*N;
+ const f=new FormData(form), L=Math.max(0,+f.get('length')||0),W=Math.max(0,+f.get('width')||0),H=Math.max(0,+f.get('height')||0),N=Number(f.get('count')||1),rate=Number(f.get('rate')||0),k=currentTrade;
+ if(!(Number.isFinite(L)&&L>0&&Number.isFinite(W)&&W>0)){toast('أدخل طولاً وعرضاً صحيحين');return;}
+ if(!Number.isInteger(N)||N<1){toast('عدد الوحدات لازم يكون عدداً صحيحاً موجباً');return;}
+ if(!Number.isFinite(rate)||rate<0){toast('سعر اليد العاملة غير صالح');return;}
+ if(['concrete','steel','masonry','excavation','painting','plaster','roof','plumbing','electric','hvac'].includes(currentTrade)&&!(H>0)){toast('أدخل ارتفاعاً أو عمقاً صحيحاً');return;}
+ const openingCount=Number(f.get('openings')||0),openingAreaPerUnit=f.has('openingAreaTotal')?Number(f.get('openingAreaTotal')||0):openingCount*Math.max(0,+f.get('openingWidth')||0)*Math.max(0,+f.get('openingHeight')||0),openingArea=openingAreaPerUnit*N;
  const floor=L*W*N,wallGross=2*(L+W)*H*N,wallNet=Math.max(0,wallGross-openingArea),ceiling=floor;
+ if(!Number.isInteger(openingCount)||openingCount<0||!Number.isFinite(openingAreaPerUnit)||openingAreaPerUnit<0){toast('تحقق من عدد الفتحات ومساحتها');return;}
+ if(openingArea>wallGross+1e-9){toast('مساحة الفتحات أكبر من مساحة الجدران الإجمالية');return;}
+ const fmtQty=v=>Number(v).toFixed(3);
  const thickness=Math.max(.01,+f.get('thickness')||.2);
  let qty=0,unit='م²',label='المساحة',extra=[],materials=[];
  const addMat=(name,quantity,unitName)=>{if(quantity>0)materials.push({name,quantity,unit:unitName,price:priceOf(name),total:quantity*priceOf(name)});};
@@ -213,8 +219,8 @@ function calculate(form){
  const selectedArea=surface==='wall'?wallNet:surface==='ceiling'?ceiling:floor;
  if(k==='concrete'){
    qty=floor*thickness;unit='م³';label='حجم الخرسانة';
-   addMat('الإسمنت',qty*7.5,'كيس 50 كغ');addMat('الرمل',qty*.45,'م³');addMat('الحصى',qty*.8,'م³');addMat('حديد التسليح',qty*80,'كغ');
-   extra.push(['سماكة الصب',thickness.toFixed(2)+' م']);
+   addMat('الإسمنت',qty*7.5,'كيس 50 كغ');addMat('الرمل',qty*.45,'م³');addMat('الحصى',qty*.8,'م³');
+   extra.push(['سماكة الصب',fmtQty(thickness)+' م'],['تنبيه الخلطة','كميات الإسمنت والرمل والحصى معدلات افتراضية وليست خلطة تصميمية معتمدة.']);
  }else if(k==='excavation'){
    qty=floor*Math.max(.1,H||1);unit='م³';label='حجم الحفر';
  }else if(k==='masonry'){
@@ -222,39 +228,39 @@ function calculate(form){
    const blocks= f.get('wallType')==='block';
    addMat(blocks?'البلوك':'الآجر',wallNet*(blocks?12.5:55),blocks?'قطعة':'قطعة');
    addMat('الإسمنت',wallNet*1.5,'كيس 50 كغ');addMat('الرمل',wallNet*.12,'م³');
-   extra.push(['مساحة الجدران بعد خصم الفتحات',wallNet.toFixed(2)+' م²'],['عدد الوحدات التقريبي',Math.ceil(wallNet*(blocks?12.5:55))+' قطعة']);
+   extra.push(['مساحة الجدران بعد خصم الفتحات',fmtQty(wallNet)+' م²'],['عدد الوحدات النظري',Math.ceil(wallNet*(blocks?12.5:55))+' قطعة'],['تنبيه الوحدات','معدل القطع يتغير حسب أبعاد الآجر/البلوك وسماكة الفواصل.']);
  }else if(k==='ba13'){
    const system=f.get('system'),area=system==='partition'?wallNet*2:system==='lining'?wallNet:ceiling;
    qty=area;unit='م²';label='مساحة ألواح الجبس';
-   const boards=Math.ceil(qty/2.88);addMat('لوح BA13',boards,'لوح');addMat('سكة معدنية',Math.ceil(qty*1.5/3),'قطعة');
-   extra.push(['عدد الألواح 1.2×2.4',boards+' لوح'],['طول القنوات التقريبي',(qty*1.5).toFixed(1)+' م طولي']);
+   const boards=Math.ceil(qty/2.88);addMat('لوح BA13',boards,'لوح');
+   extra.push(['عدد الألواح 1.2×2.4 دون هدر',boards+' لوح'],['الهيكل المعدني','يتطلب تباعد القوائم والقنوات وعدد الطبقات ومحيط الغرفة؛ لم نضع معدل ثابتاً مضللاً.']);
  }else if(k==='painting'){
-   qty=selectedArea;extra.push(['كمية الطلاء لطبقتين',Math.ceil(qty*.2)+' لتر']);addMat('طلاء داخلي',qty*.2,'لتر');
+   qty=selectedArea;extra.push(['كمية الطلاء الافتراضية لطبقتين',fmtQty(qty*.2)+' لتر'],['ملاحظة التغطية','استهلاك 0.20 لتر/م² افتراضي؛ الدقة تتطلب معدل التغطية المكتوب على عبوة الطلاء.']);addMat('طلاء داخلي',qty*.2,'لتر');
  }else if(k==='plaster'){
-   qty=selectedArea;extra.push(['كمية اللياسة التقريبية',Math.ceil(qty*12)+' كغ']);addMat('معجون',qty*12,'كغ');
+   qty=selectedArea;extra.push(['مساحة اللياسة',fmtQty(qty)+' م²'],['ملاحظة السماكة','كمية المونة لا تحسب دون سماكة اللياسة ونوع الخلطة وكثافتها.']);
  }else if(k==='tiling'){
-   qty=selectedArea;const tiles=Math.ceil(qty*1.05/.36);addMat('بلاط الأرضيات',qty*1.05,'م²');addMat('معجون',qty*5,'كغ');
-   extra.push(['مساحة مع هامش قص 5%',(qty*1.05).toFixed(2)+' م²'],['عدد البلاطات 60×60',tiles+' قطعة']);
+   qty=selectedArea;const tiles=Math.ceil(qty/.36);addMat('بلاط الأرضيات',qty,'م²');addMat('معجون',qty*5,'كغ');
+   extra.push(['مساحة البلاط دون هدر',fmtQty(qty)+' م²'],['عدد البلاطات 60×60 دون هدر',tiles+' قطعة'],['تنبيه القص','لا توجد نسبة هدر تلقائية؛ أضف القص بعد تحديد نمط الرصف.']);
  }else if(k==='insulation'){
-   qty=selectedArea;addMat('مادة عزل',qty*1.1,'م²');extra.push(['مساحة مع هامش تراكب 10%',(qty*1.1).toFixed(2)+' م²']);
+   qty=selectedArea;addMat('مادة عزل',qty,'م²');extra.push(['مساحة العزل دون تراكب',fmtQty(qty)+' م²'],['تنبيه التراكب','يضاف حسب مواصفات اللفائف أو الألواح.']);
  }else if(k==='roof'){
    const pitch=Math.max(0,Math.min(100,+f.get('pitch')||20)),slope=Math.sqrt(1+(pitch/100)**2);
    qty=ceiling*slope;extra.push(['ميل السقف',pitch+'%'],['معامل الميل',slope.toFixed(3)],['مساحة التغطية',qty.toFixed(2)+' م²']);
  }else if(k==='plumbing'){
    const points=Math.max(1,+f.get('points')||4);qty=points;unit='نقطة';label='نقاط المياه والصرف';
-   extra.push(['طول الأنابيب التقديري',((L+W+H)*points*.65).toFixed(1)+' م طولي'],['نقاط المياه',points+' نقطة']);
+   extra.push(['نقاط المياه',points+' نقطة'],['ملاحظة الأطوال','يلزم إدخال مسار كل أنبوب وموقع التجهيزات لحساب الطول بدقة؛ لا نستنتجه من عدد النقاط فقط.']);
  }else if(k==='electric'){
    const points=Math.max(1,+f.get('points')||8);qty=points;unit='نقطة';label='نقاط الكهرباء';
-   extra.push(['طول الأسلاك التقديري',(points*6).toFixed(1)+' م'],['طول الأنابيب الواقية',(points*3.5).toFixed(1)+' م']);
+   extra.push(['ملاحظة الأطوال','يلزم تحديد مسارات الأسلاك ومواقع اللوحة والنقاط؛ لا نستنتج أطوالاً دقيقة من عدد النقاط فقط.']);
  }else if(k==='hvac'){
    const units=Math.max(1,+f.get('units')||1);qty=units;unit='وحدة';label='وحدات التكييف';
-   extra.push(['طول مسار النحاس التقديري',(units*(L+W+H)*.8).toFixed(1)+' م'],['مساحة الغرفة المرجعية',floor.toFixed(2)+' م²']);
+   extra.push(['مساحة الغرفة المرجعية',fmtQty(floor)+' م²'],['تنبيه الاختيار','تحديد قدرة التكييف يحتاج الأحمال الحرارية والعزل والواجهات والزجاج؛ المساحة وحدها لا تكفي.']);
  }else if(k==='carpentry'||k==='aluminium'){
-   qty=N;unit='وحدة';label=k==='carpentry'?'عدد الأبواب/النوافذ':'عدد النوافذ/الواجهات';
-   extra.push(['مساحة الفتحات المرجعية',openingArea.toFixed(2)+' م²']);
+   qty=openingCount*N;unit='وحدة';label=k==='carpentry'?'عدد الأبواب/النوافذ':'عدد النوافذ/الواجهات';
+   extra.push(['مساحة الفتحات الإجمالية',fmtQty(openingArea)+' م²']);
  }else if(k==='steel'){
-   qty=floor*thickness*100;unit='كغ تقديري';label='وزن حديد التسليح التقريبي';addMat('حديد التسليح',qty,'كغ');
-   extra.push(['حجم العنصر الخرساني',(floor*thickness).toFixed(2)+' م³'],['معدل التسليح المفترض','100 كغ/م³ (قابل للتعديل حسب المخطط)'],['تنبيه','لا تعتمد هذه القيمة للتنفيذ؛ التسليح يحدده المهندس الإنشائي']);
+   qty=floor*thickness*100;unit='كغ تقديري';label='وزن حديد افتراضي غير تنفيذي';
+   extra.push(['حجم العنصر الخرساني',(floor*thickness).toFixed(2)+' م³'],['معدل افتراضي','100 كغ/م³ للتقدير الأولي فقط، وليس تصميماً إنشائياً.'],['تنبيه','لا تعتمد هذه القيمة للتنفيذ؛ التسليح يحدده المهندس الإنشائي']);
  }else if(k==='decoration'){
    qty=wallNet+floor;unit='م²';label='مساحة التشطيب والديكور';
  }else{
@@ -262,7 +268,7 @@ function calculate(form){
  }
  const laborTotal=qty*rate,materialTotal=materials.reduce((sum,m)=>sum+m.total,0),total=laborTotal+materialTotal;
  calc={trade:k,qty,unit,total,rate,L,W,H,N,extra,materials,laborTotal,materialTotal};
- $('#calc-output').innerHTML=`<div class="result-top"><small>${label}</small><b>${qty.toFixed(2)} ${unit}</b></div><div class="result-line"><span>سعر اليد العاملة للوحدة</span><b>${money(rate)}</b></div>${extra.map(x=>`<div class="result-line"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}${materials.length?`<div class="materials-breakdown"><b>تقدير المواد</b>${materials.map(m=>`<div class="result-line"><span>${m.name} · ${m.quantity.toFixed(2)} ${m.unit}</span><b>${money(m.total)}</b></div>`).join('')}<div class="result-line"><span>إجمالي المواد</span><b>${money(materialTotal)}</b></div></div>`:''}<div class="result-line"><span>إجمالي اليد العاملة</span><b>${money(laborTotal)}</b></div><div class="result-total"><span>التكلفة التقديرية الكاملة</span><b>${money(total)}</b></div><small class="hint">تقديرات أولية قابلة للتعديل؛ تختلف الكميات حسب المخططات وطريقة التنفيذ ومواصفات المورد.</small><button type="button" class="outline-btn full" id="save-calc">حفظ في المشاريع</button>`;
+ $('#calc-output').innerHTML=`<div class="result-top"><small>${label}</small><b>${qty.toFixed(3)} ${unit}</b></div><div class="result-line"><span>سعر اليد العاملة للوحدة</span><b>${money(rate)}</b></div>${extra.map(x=>`<div class="result-line"><span>${x[0]}</span><b>${x[1]}</b></div>`).join('')}${materials.length?`<div class="materials-breakdown"><b>تقدير المواد</b>${materials.map(m=>`<div class="result-line"><span>${m.name} · ${m.quantity.toFixed(3)} ${m.unit}</span><b>${money(m.total)}</b></div>`).join('')}<div class="result-line"><span>إجمالي المواد</span><b>${money(materialTotal)}</b></div></div>`:''}<div class="result-line"><span>إجمالي اليد العاملة</span><b>${money(laborTotal)}</b></div><div class="result-total"><span>التكلفة التقديرية الكاملة</span><b>${money(total)}</b></div><small class="hint">المساحات والأحجام محسوبة من القياسات المدخلة؛ استهلاك المواد يعتمد على مواصفات المنتج وطريقة التنفيذ.</small><button type="button" class="outline-btn full" id="save-calc">حفظ في المشاريع</button>`;
 }
 function priceOf(name){return Math.max(0,Number(data.materials.find(m=>m.name===name)?.price)||0);}
 
