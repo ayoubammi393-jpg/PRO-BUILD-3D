@@ -48,7 +48,17 @@ const money = n=>Number(n||0).toLocaleString('fr-FR')+' دج';
 function toast(s){const el=$('#toast'); if(el){el.textContent=s;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}}
 function persist(){
   localStorage.setItem(STORE,JSON.stringify(data));
-  if(user&&cloudReady) setDoc(doc(db,'users',user.uid,'appData','main'),{data,updatedAt:serverTimestamp()}).catch(e=>{console.error(e);toast('تعذر الحفظ السحابي؛ البيانات المحلية محفوظة');});
+  if(user&&cloudReady) setDoc(doc(db,'users',user.uid,'appData','main'),{data,updatedAt:serverTimestamp()},{merge:true}).catch(e=>{console.error(e);toast('تعذر الحفظ السحابي؛ البيانات المحلية محفوظة');});
+}
+function mergeRecords(local,remote){
+  const merged={...blank(),...remote,settings:{...blank().settings,...(remote.settings||{})}};
+  for(const key of ['projects','clients','workers','materials','documents','designs']){
+    const a=Array.isArray(local[key])?local[key]:[], b=Array.isArray(remote[key])?remote[key]:[];
+    const map=new Map();
+    [...b,...a].forEach(item=>map.set(String(item.id),item));
+    merged[key]=[...map.values()];
+  }
+  return merged;
 }
 onAuthStateChanged(auth,async u=>{
   user=u; cloudReady=false;
@@ -57,8 +67,8 @@ onAuthStateChanged(auth,async u=>{
       const ref=doc(db,'users',u.uid,'appData','main'), snap=await getDoc(ref);
       if(snap.exists()&&snap.data()?.data){
         const remote=snap.data().data;
-        data={...blank(),...remote,settings:{...blank().settings,...(remote.settings||{})}};
-        for(const k of ['projects','clients','workers','materials','documents','designs']) if(!Array.isArray(data[k])) data[k]=blank()[k];
+        data=mergeRecords(data,remote);
+        await setDoc(ref,{data,updatedAt:serverTimestamp()},{merge:true});
         localStorage.setItem(STORE,JSON.stringify(data));
       }else await setDoc(ref,{data,updatedAt:serverTimestamp()});
       cloudReady=true; toast('تمت مزامنة حسابك');
@@ -85,6 +95,10 @@ function tradePage(){
  return title(t[1],'أدخل القياسات لحساب الكميات والتكلفة بدقة.',`<button class="outline-btn" data-page="trades">رجوع للتخصصات</button>`)+
  `<div class="work-grid"><section class="panel"><div class="panel-title"><span class="trade-icon">${t[2]}</span><div><b>حاسبة ${t[1]}</b><small>القياسات بالمتر • الأسعار بالدينار الجزائري</small></div></div><form id="calc-form" class="form-grid">
  <label>الطول (م)<input name="length" type="number" min="0" step=".01" value="5" required></label><label>العرض (م)<input name="width" type="number" min="0" step=".01" value="4" required></label><label>الارتفاع (م)<input name="height" type="number" min="0" step=".01" value="3"></label><label>عدد الوحدات<input name="count" type="number" min="1" step="1" value="1"></label>
+ ${['ba13','masonry','painting','plaster','tiling','insulation','roof','decoration'].includes(t[0])?'<label>عدد الفتحات (أبواب/نوافذ)<input name="openings" type="number" min="0" step="1" value="0"></label><label>عرض الفتحة (م)<input name="openingWidth" type="number" min="0" step=".01" value=".9"></label><label>ارتفاع الفتحة (م)<input name="openingHeight" type="number" min="0" step=".01" value="2.1"></label>':''}
+ ${t[0]==='hvac'?'<label>عدد وحدات التكييف<input name="units" type="number" min="1" value="1"></label>':''}
+ ${t[0]==='electric'?'<label>عدد نقاط الكهرباء<input name="points" type="number" min="1" value="8"></label>':''}
+ ${t[0]==='plumbing'?'<label>عدد نقاط المياه<input name="points" type="number" min="1" value="4"></label>':''}
  ${['ba13','tiling','painting','plaster','insulation','roof'].includes(t[0])?'<label>نوع السطح<select name="surface"><option value="floor">أرضية</option><option value="wall">جدران</option><option value="ceiling">سقف</option></select></label>':''}
  ${t[0]==='ba13'?'<label>نوع التركيب<select name="system"><option value="ceiling">سقف مستعار</option><option value="partition">قاطع مزدوج الوجه</option><option value="lining">تلبيس جدار</option></select></label>':''}
  ${t[0]==='masonry'?'<label>سماكة الجدار (م)<input name="thickness" type="number" value=".15" step=".01"></label>':''}
@@ -175,6 +189,12 @@ document.addEventListener('click',async e=>{
 document.addEventListener('submit',async e=>{
  if(e.target.id==='calc-form'){e.preventDefault();calculate(e.target);return;}
  if(e.target.id==='auth-form'){e.preventDefault();const f=new FormData(e.target);try{if(authMode==='signup')await createUserWithEmailAndPassword(auth,f.get('email'),f.get('password'));else await signInWithEmailAndPassword(auth,f.get('email'),f.get('password'));toast('تم تسجيل الدخول');}catch(err){toast(authError(err.code));}return;}
+});
+document.addEventListener('input',e=>{
+ if(page==='trade'&&e.target.closest('#calc-form')){
+   const form=$('#calc-form');
+   if(form){const v=new FormData(form);mountScene('#trade-scene',+v.get('length')||5,+v.get('width')||4,+v.get('height')||3,'plaster',currentTrade);}
+ }
 });
 document.addEventListener('change',e=>{
  if(e.target.id==='language'){data.settings.language=e.target.value;persist();render();}
