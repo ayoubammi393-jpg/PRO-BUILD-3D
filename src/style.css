@@ -17,3 +17,8 @@
 .object-fields label{display:grid;gap:4px;color:#b9ad96;font-size:10px}
 .object-fields input{width:100%;min-width:0;padding:8px;background:#0d0d0d;border:1px solid #4b402c;border-radius:7px;color:#fff}
 @media(max-width:700px){.object-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.trade-photo{width:64px;height:54px;flex:0 0 64px;object-fit:cover;border-radius:9px;border:1px solid #8b6a35;background:linear-gradient(135deg,#3a2e1b,#111)}
+.trade-copy{min-width:0;flex:1}
+.trade-card{overflow:hidden}
+@media(max-width:700px){.trade-photo{width:46px;height:44px;flex-basis:46px}.all-trades .trade-photo{width:38px;height:40px;flex-basis:38px}}
