@@ -1,4 +1,28 @@
 import './style.css';
+import * as tradeExcavation from '../01.svg';
+import tradeConcrete from '../02.svg';
+import tradeSteel from '../03.svg';
+import tradeMasonry from '../04.svg';
+import tradeStructure from '../05.svg';
+import tradeBa13 from '../06.svg';
+import tradePlaster from '../07.svg';
+import tradeDecoration from '../08.svg';
+import tradeInsulation from '../09.svg';
+import tradeTiling from '../10.svg';
+import tradePainting from '../11.svg';
+import tradeElectric from '../12.svg';
+import tradePlumbing from '../13.svg';
+import tradeOpenings from '../14.svg';
+import tradeFacade from '../15.svg';
+import tradeHvac from '../16.svg';
+import photoBa13 from '../ba13.webp';
+import photoCeilings from '../ceilings.webp';
+import photoMasonry from '../masonry.webp';
+import photoPainting from '../painting.webp';
+import photoTiling from '../tiling.webp';
+import photoInsulation from '../insulation.webp';
+import photoPlumbing from '../plumbing.webp';
+import photoElectricity from '../electricity.webp';
 import { initConstructionScene, updateSelectedConstructionObject, getConstructionSceneSnapshot, applyConstructionSceneSnapshot } from './construction3d.js';
 import { initializeApp } from 'firebase/app';
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, sendPasswordResetEmail } from 'firebase/auth';
@@ -39,23 +63,11 @@ const trades = [
  ['aluminium','الألمنيوم والزجاج','▥','aluminium'],['steel','الحدادة والهياكل المعدنية','⚒','steel'],['excavation','الحفر والردم','▱','excavation'],['decoration','الديكور والتصميم الداخلي','✧','decoration']
 ];
 const servicePhotos = {
- ba13:'https://www.maisonactu.fr/assets/photos/gros-oeuvre/panel-3.png',
- concrete:'https://sujeetengineering.solutions/image/finishing-works.webp',
- masonry:'https://files.cdn-files-a.com/uploads/10965932/800_69037cc163318.png',
- plaster:'https://contractors.net.za/_media/contrac/ceilings-drywall/pretoria-pta-east/bg.jpg',
- painting:'https://www.radioromania.ro/img.php?c=1&h=540&u=https%3A%2F%2Fwww.radioromania.ro%2Fuploads%2Fmodules%2Fnews%2F0%2F2026%2F3%2F21%2F163290%2Fc177-75dc20aa-17740900753619634e.jpg&w=960',
- tiling:'https://d1aj1t8m7tqg8v.cloudfront.net/images/upload/2092/card/657df54c694a25.68909042.jpg',
- roof:'https://www.ndinesipho.co.za/_next/image?q=75&url=%2Fimages%2Fservice-renovation.webp&w=3840',
- insulation:'https://static.ssb.ee/images/universal/TERVIKLIK-KATUSE-JA-FASSAADILAHENDUS-KATUSEEHITUS-KATUSEKATTE-PAIGALDUS-JA-SOOJUSTUSTOOD_00856033_m_xl.jpeg',
- plumbing:'https://resize-image.vocus.cc/resize?norotation=true&quality=80&sign=V2ydO7rNQK9BKBY3NVWBVgrNDXK4aDPH4y2LIPWchvI&url=https%3A%2F%2Fimages.vocus.cc%2Fdcbd4bef-a802-4acb-afbc-682811313a3a.jpg&width=740',
- electric:'https://www.tilecompany.com.au/cdn/shop/files/03_-_Marvel_Pro_Statuario_Select_450x900mm_Polished_Finish_Floor_Tile_1.215m2_box_-_Kitchen_or_Living_Scene_700x700.png?v=1782306749',
- hvac:'https://www.machmal38.de/uploads/subcategories/131/img_699ed95439bcf9.60878046.png',
- carpentry:'https://www.cronista.com/resizer/v2/QKTL3QF675GPPGRBXX4OLKJQRI.jpg?auth=0e7c34dff098c2ea2e3f8d00368546d20d7c42202b57f313e17ccbcc07623ec4&height=630&quality=70&smart=true&width=1200',
- aluminium:'https://www.goafricaonline.com/uploads/media/cms/0008/12/6a143ae47add3-article-gros-second-oeuvre-ci-second.png',
- steel:'https://art.jsviat.edu.cn/_upload/article/images/ef/61/fb6e553a4170807a1a97eacccf50/4d183fe2-9cdc-4d47-84e4-5f30c7de5065.png',
- excavation:'https://www.maisonactu.fr/assets/photos/gros-oeuvre/panel-3.png',
- decoration:'https://www.sujeetengineering.solutions/image/finishing-works.webp'
-};
+ ba13:photoBa13,concrete:tradeConcrete,masonry:photoMasonry,plaster:tradePlaster,
+ painting:photoPainting,tiling:photoTiling,roof:photoCeilings,insulation:photoInsulation,
+ plumbing:photoPlumbing,electric:photoElectricity,hvac:tradeHvac,carpentry:tradeOpenings,
+ aluminium:tradeOpenings,steel:tradeSteel,excavation:tradeExcavation,decoration:tradeDecoration
+}
 const langs = {
  ar:{dir:'rtl',name:'العربية'},fr:{dir:'ltr',name:'Français'},en:{dir:'ltr',name:'English'},es:{dir:'ltr',name:'Español'},de:{dir:'ltr',name:'Deutsch'},it:{dir:'ltr',name:'Italiano'},tr:{dir:'ltr',name:'Türkçe'},pt:{dir:'ltr',name:'Português'},zh:{dir:'ltr',name:'中文'}
 };
