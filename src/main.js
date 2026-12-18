@@ -57,12 +57,15 @@ const initial = {
     { id: 13, name: 'مادة عزل', unit: 'م²', price: 900 }
   ],
   documents: [],
+  designs: [],
   settings: { language: 'ar', currency: 'DZD' }
 };
 
 let data;
 try {
-  data = JSON.parse(localStorage.getItem(KEY)) || structuredClone(initial);
+  const stored = JSON.parse(localStorage.getItem(KEY)) || {};
+  data = { ...structuredClone(initial), ...stored, settings: { ...initial.settings, ...(stored.settings || {}) } };
+  for (const key of ['projects','clients','workers','materials','documents','designs']) if (!Array.isArray(data[key])) data[key] = structuredClone(initial[key]);
 } catch {
   data = structuredClone(initial);
 }
@@ -96,7 +99,7 @@ onAuthStateChanged(auth, async user => {
         const remote = snapshot.data().data;
         const keys = ['projects', 'clients', 'workers', 'materials', 'documents'];
         if (keys.every(key => Array.isArray(remote[key]))) {
-          data = { ...initial, ...remote, settings: { ...initial.settings, ...(remote.settings || {}) } };
+          data = { ...initial, ...remote, designs: Array.isArray(remote.designs) ? remote.designs : [], settings: { ...initial.settings, ...(remote.settings || {}) } };
           localStorage.setItem(KEY, JSON.stringify(data));
         }
       } else {
@@ -326,7 +329,8 @@ function updateCalculatorFields(type) {
   if (['plaster', 'insulation'].includes(type)) visible.add('consumption');
   if (['footing_concrete', 'column_concrete', 'beam_concrete', 'excavation'].includes(type)) visible.add('depth');
   if (type === 'reinforcement') ['diameter', 'barCount'].forEach(x => visible.add(x));
-  if (['electrical', 'plumbing'].includes(type)) visible.add('linearRate');
+  if (['electrical', 'plumbing', 'hvac'].includes(type)) visible.add('linearRate');
+  if (type === 'openings') ['openingCount', 'openingWidth', 'openingHeight'].forEach(x => visible.add(x));
   document.querySelectorAll('#calcForm [data-calc-field]').forEach(field => {
     field.hidden = !visible.has(field.dataset.calcField);
   });
@@ -382,6 +386,8 @@ function calculatorPage(workType = null) {
           <option value="reinforcement">حديد التسليح</option>
           <option value="electrical">تقدير أطوال الكابلات الكهربائية</option>
           <option value="plumbing">تقدير أطوال أنابيب السباكة</option>
+          <option value="openings">الأبواب والنوافذ والفتحات</option>
+          <option value="hvac">مسارات التدفئة والتكييف</option>
         </select></label>
         <label data-calc-field="length">الطول بالمتر<input name="length" type="number" min="0.01" step="0.01" value="5" required></label>
         <label data-calc-field="width">العرض أو الارتفاع بالمتر<input name="width" type="number" min="0.01" step="0.01" value="4"></label>
@@ -395,7 +401,10 @@ function calculatorPage(workType = null) {
         <label data-calc-field="depth">عمق الحفر أو سمك الطبقة بالمتر<input name="depth" type="number" min="0.01" step="0.01" value="0.5"></label>
         <label data-calc-field="diameter">قطر حديد التسليح بالملم<input name="diameter" type="number" min="1" max="50" step="1" value="12"></label>
         <label data-calc-field="barCount">عدد قضبان الحديد<input name="barCount" type="number" min="1" step="1" value="10"></label>
-        <label data-calc-field="linearRate">معدل الكابل أو الأنبوب متر/م²<input name="linearRate" type="number" min="0.01" step="0.01" value="2"></label>
+        <label data-calc-field="linearRate">معدل الكابل أو الأنبوب أو المسار متر/م²<input name="linearRate" type="number" min="0.01" step="0.01" value="2"></label>
+        <label data-calc-field="openingCount">عدد الفتحات<input name="openingCount" type="number" min="1" step="1" value="1"></label>
+        <label data-calc-field="openingWidth">عرض الفتحة بالمتر<input name="openingWidth" type="number" min="0.1" step="0.01" value="0.9"></label>
+        <label data-calc-field="openingHeight">ارتفاع الفتحة بالمتر<input name="openingHeight" type="number" min="0.1" step="0.01" value="2.1"></label>
         <label>سعر الوحدة بالدينار (اختياري)<input name="unitPrice" type="number" min="0" step="1" value="0"></label>
       </div>
       <button class="pb-button" type="submit">احسب الكميات</button>
@@ -703,6 +712,8 @@ function designPage() {
       </div>
       <div class="pb-3d-stage" id="construction3d"><div class="pb-3d-loading">جارٍ تجهيز النموذج ثلاثي الأبعاد…</div></div>
       <div class="pb-3d-caption"><strong>المجسم الهندسي الناتج عن رسمك</strong><span id="sceneDimensions">${design.length} م × ${design.width} م</span></div>
+      <div class="pb-design-save-row"><label>اسم التصميم<input id="designNameInput" maxlength="80" placeholder="مثال: مخطط غرفة النوم"></label><button class="pb-button" id="saveDesignBtn" type="button">حفظ التصميم 2D و3D</button></div>
+      <div class="pb-saved-designs"><h3>التصاميم المحفوظة</h3><div class="pb-list">${data.designs.length ? data.designs.map(item => `<article class="pb-item"><div><strong>${esc(item.name)}</strong><small>${Number(item.length).toFixed(2)} × ${Number(item.width).toFixed(2)} م · ${esc(item.date || '')}</small></div><div class="pb-actions"><button class="pb-button pb-small" data-load-design="${item.id}" type="button">فتح</button><button class="pb-danger" data-delete="designs" data-id="${item.id}" type="button">حذف</button></div></article>`).join('') : '<div class="pb-empty">لا توجد تصاميم محفوظة بعد.</div>'}</div></div>
       <p class="pb-note">يمكنك تحديد ضلع في وضع التعديل ثم إدخال طوله، أو سحب نقاط الزوايا لتغيير شكل الغرفة. المجسم الهندسي يتبع الرسم والقياسات؛ التصيير الفوتوغرافي بالذكاء الاصطناعي يحتاج خدمة توليد صور متصلة بمفتاح API آمن.</p>
     </section>`;
 }
@@ -941,7 +952,8 @@ function importBackup(file) {
     try {
       const incoming = JSON.parse(reader.result);
       const keys = ['projects', 'clients', 'workers', 'materials', 'documents'];
-      if (!incoming || !keys.every(k => Array.isArray(incoming[k]))) throw new Error('invalid');
+      if (!incoming || !['projects', 'clients', 'workers', 'materials', 'documents'].every(k => Array.isArray(incoming[k]))) throw new Error('invalid');
+      if (!Array.isArray(incoming.designs)) incoming.designs = [];
       if (!confirm('سيتم استبدال البيانات الحالية. هل تريد المتابعة؟')) return;
       data = {
         ...initial,
@@ -1000,8 +1012,12 @@ function calculateConstruction(form) {
   } else if (type==='reinforcement') {
     const diameter=value('diameter')||12, bars=value('barCount')||10;
     quantity=length*bars*(diameter*diameter/162); unit='كغ'; details.push('الطول الإجمالي للقضبان: '+round(length*bars)+' م');
-  } else if (['electrical','plumbing'].includes(type)) {
-    quantity=area*(value('linearRate')||2); unit='م طولي'; details.push('المساحة المرجعية: '+round(area)+' م²');
+  } else if (['electrical','plumbing','hvac'].includes(type)) {
+    quantity=area*(value('linearRate')||2); unit='م طولي'; details.push('المساحة المرجعية: '+round(area)+' م² · معدل التمديد المدخل: '+(value('linearRate')||2)+' م/م²');
+  } else if (type === 'openings') {
+    const count=Math.max(1,Math.floor(value('openingCount')||1));
+    const openingArea=(value('openingWidth')||0.9)*(value('openingHeight')||2.1);
+    quantity=count*openingArea; unit='م²'; details.push('عدد الفتحات: '+count+' · مساحة الفتحة الواحدة: '+round(openingArea)+' م² · المساحة الإجمالية: '+round(quantity)+' م²');
   } else if (type.startsWith('ba13_')) {
     quantity=type==='ba13_ceiling'||type==='ba13_double'?Math.ceil(area/2.88)* (type==='ba13_double'?2:1):Math.ceil(area/2.88);
     unit='لوح BA13'; details.push('المساحة: '+round(area)+' م² · اللوح القياسي محسوب على 2.88 م²');
@@ -1041,6 +1057,20 @@ document.addEventListener('click', event => {
   }
   if(button.id==='menuBtn'||button.id==='bottomMore'){document.querySelector('#sidebar')?.classList.toggle('open');return;}
   if(button.id==='sceneReset'){document.dispatchEvent(new Event('pb3d:reset'));return;}
+  if(button.id==='saveDesignBtn'){
+    const name=String(document.querySelector('#designNameInput')?.value||'').trim();
+    if(!name)return notify('اكتب اسماً للتصميم أولاً');
+    if(!design.outline||design.outline.length<3)return notify('أكمل رسم ثلاثة أضلاع على الأقل');
+    const finish=document.querySelector('#sceneFinish')?.value||'plaster';
+    data.designs.push({id:id(),name,length:design.length,width:design.width,height:design.wallHeight||3,finish,outline:design.outline.map(p=>({x:Number(p.x),z:Number(p.z)})),date:new Date().toLocaleDateString('fr-DZ')});
+    save();render();notify('تم حفظ التصميم بنجاح');return;
+  }
+  if(button.dataset.loadDesign){
+    const item=data.designs.find(x=>Number(x.id)===Number(button.dataset.loadDesign));
+    if(!item)return;
+    design={...design,length:Number(item.length)||5,width:Number(item.width)||4,wallHeight:Number(item.height)||3,outline:Array.isArray(item.outline)?item.outline.map(p=>({x:Number(p.x),z:Number(p.z)})):makeFootprint('rectangle',5,4),isDrawing:false,selectedEdge:-1};
+    page='design';render();notify('تم فتح التصميم المحفوظ');return;
+  }
   if(button.id==='sceneCeiling'){document.dispatchEvent(new Event('pb3d:toggle-ceiling'));return;}
   if(button.id==='drawModeBtn'){design.mode='draw';design.isDrawing=false;notify('وضع الرسم: ارسم حدود الغرفة بإصبعك');drawFootprintCanvas();return;}
   if(button.id==='selectModeBtn'){design.mode='edit';design.isDrawing=false;notify('وضع التعديل: اسحب نقاط الزوايا أو اختر ضلعاً');drawFootprintCanvas();return;}
