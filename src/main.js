@@ -91,6 +91,7 @@ let cloudQueue=Promise.resolve();
 function persist(){
   const snapshot=JSON.stringify(data);
   localStorage.setItem(STORE,snapshot);
+  if(user){localStorage.setItem(STORE+'_user_'+user.uid,snapshot);localStorage.setItem(STORE+'_owner',user.uid);}
   if(user&&cloudReady&&navigator.onLine){
     const payload=JSON.parse(snapshot),uid=user.uid;
     cloudQueue=cloudQueue.then(()=>setDoc(doc(db,'users',uid,'appData','main'),{data:payload,updatedAt:serverTimestamp()},{merge:true}))
@@ -99,7 +100,8 @@ function persist(){
 }
 
 function mergeRecords(local,remote){
-  const hasLocalSnapshot=Boolean(localStorage.getItem(STORE));
+  const owner=localStorage.getItem(STORE+'_owner');
+  const hasLocalSnapshot=Boolean(localStorage.getItem(STORE))&&(!owner||owner===user?.uid);
   const merged={...blank(),...remote,settings:{...blank().settings,...(hasLocalSnapshot?(remote.settings||{}):(local.settings||{})),...(hasLocalSnapshot?(local.settings||{}):(remote.settings||{}))}};
   for(const key of ['projects','clients','workers','materials','documents','designs']){
     const a=Array.isArray(local[key])?local[key]:[], b=Array.isArray(remote[key])?remote[key]:[];
@@ -128,8 +130,22 @@ async function syncCloudNow(showMessage=false){
 }
 onAuthStateChanged(auth,async u=>{
  user=u;
- if(u)await syncCloudNow(true);
- else{cloudReady=false;render();}
+ if(u){
+   const owner=localStorage.getItem(STORE+'_owner');
+   if(owner&&owner!==u.uid){
+     const scoped=localStorage.getItem(STORE+'_user_'+u.uid);
+     if(scoped){
+       try{data={...blank(),...JSON.parse(scoped),settings:{...blank().settings,...(JSON.parse(scoped).settings||{})}};}
+       catch{data=blank();}
+       localStorage.setItem(STORE,JSON.stringify(data));
+     }else{
+       data=blank();
+       localStorage.removeItem(STORE);
+     }
+   }
+   localStorage.setItem(STORE+'_owner',u.uid);
+   await syncCloudNow(true);
+ }else{cloudReady=false;render();}
 });
 window.addEventListener('online',()=>{if(user)syncCloudNow(true);});
 window.addEventListener('offline',()=>toast('انقطع الإنترنت؛ يستمر الحفظ على الهاتف'));
