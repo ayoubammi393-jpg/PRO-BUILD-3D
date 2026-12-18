@@ -220,6 +220,7 @@ function shell(content) {
           <div class="pb-logo">PB<span>3D</span></div>
           <div><strong>PRO BUILD 3D</strong><small>منصة البناء والديكور الاحترافية</small></div>
         </div>
+        <button class="pb-language-shortcut" data-page="settings" type="button" aria-label="تغيير اللغة">🌐 العربية</button>
         <div class="pb-network-status" id="networkStatus" role="status" aria-live="polite"><span class="pb-network-dot"></span><span>جارٍ فحص الاتصال…</span></div>
         <button class="pb-menu" id="menuBtn" aria-label="القائمة">☰</button>
       </header>
@@ -258,36 +259,43 @@ function homePage() {
   const clients = data.clients.length;
   const materials = data.materials.length;
   const docs = data.documents.length;
+  const dashboardTiles = [
+    ['work','BA13','▦','أعمال البلاكو وحساباته'],
+    ['design','التصميم 3D','◇','الرسم الهندسي والمجسمات'],
+    ['projects','المشاريع','▤','مشاريعك المحفوظة'],
+    ['materials','المواد والأسعار','▥','المواد والتكاليف'],
+    ['clients','الزبائن','♙','إدارة العملاء'],
+    ['documents','الفواتير والعروض','▧','التقارير وعروض الأسعار']
+  ];
   return `
-    ${heading('مرحباً بك في PRO BUILD 3D', 'أدوات حساب وإدارة مختلف أشغال البناء والتشطيب والديكور.')}
-    <section class="pb-hero">
+    <section class="pb-hero pb-hero-reference">
       <div><span class="pb-kicker">PROFESSIONAL CONSTRUCTION</span>
-        <h2>أنجز مشاريعك<br>بدقة واحترافية</h2>
-        <p>احسب كميات الأشغال، نظّم مشاريعك، وتابع المواد والتكاليف.</p>
-        <button class="pb-button" data-page="calculator">ابدأ حساب الكميات ←</button>
+        <h1>مرحباً بك في PRO BUILD 3D</h1>
+        <p>منصة احترافية لحسابات البناء والتصميم الهندسي ثلاثي الأبعاد.</p>
       </div>
-      <div class="pb-hero-visual">
-        <div class="pb-hero-visual-label"><span class="pb-live-dot"></span> معاينة بناء ثلاثية الأبعاد</div>
-        <div class="pb-hero-scene" id="homeConstruction3d"><div class="pb-3d-loading">جارٍ تجهيز المشهد ثلاثي الأبعاد…</div></div>
-        <div class="pb-hero-visual-foot"><span>تصميم · بناء · تشطيب</span><strong>PRO BUILD <b>3D</b></strong></div>
-      </div>
+      <div class="pb-hero-mark">PRO BUILD <strong>3D</strong></div>
     </section>
+    <h2 class="pb-section-title">أدوات التطبيق</h2>
+    <div class="pb-cards pb-dashboard-six">
+      ${dashboardTiles.map(([key,label,icon,description]) => `
+        <button class="pb-card" data-page="${key}" type="button">
+          <span class="pb-card-icon">${icon}</span><strong>${label}</strong>
+          <small>${description}</small>
+        </button>`).join('')}
+    </div>
+    <h2 class="pb-section-title">مساحة العمل</h2>
     <div class="pb-stats">
       ${stat('المشاريع', total, '▤')}
       ${stat('الزبائن', clients, '♙')}
       ${stat('المواد', materials, '▥')}
       ${stat('الفواتير والعروض', docs, '▧')}
     </div>
-    <h2 class="pb-section-title">أدوات التطبيق</h2>
-    <div class="pb-cards">
-      ${nav.slice(1, 9).map(([key, label, icon]) => `
-        <button class="pb-card" data-page="${key}">
-          <span class="pb-card-icon">${icon}</span><strong>${label}</strong>
-          <small>فتح القسم ←</small>
-        </button>`).join('')}
+    <div class="pb-workspace-shortcut">
+      <div><strong>التصميم الهندسي ثلاثي الأبعاد</strong><small>ارسم مخططك 2D وحوّله إلى مجسم قابل للتعديل.</small></div>
+      <button class="pb-button" data-page="design" type="button">فتح مساحة العمل</button>
     </div>
     <h2 class="pb-section-title">جميع تخصصات البناء والتشطيب</h2>
-    <p class="pb-services-intro">من الأساسات إلى أدق تفاصيل الديكور والتجهيزات، في منصة واحدة.</p>
+    <p class="pb-services-intro">كل تخصص يفتح مساحة عمل مستقلة بحساباته ومجسمه وأدواته.</p>
     <div class="pb-service-gallery">
       ${[
         ['الحفر والردم',serviceImage1,'excavation'],['الأساسات والخرسانة',serviceImage2,'footing_concrete'],['الحديد والتسليح',serviceImage3,'reinforcement'],['البناء بالطوب والحجر',serviceImage4,'brick_wall'],
@@ -297,10 +305,11 @@ function homePage() {
       ].map(([label,image,work]) => `
         <button class="pb-service-tile" data-work="${work}" type="button">
           <img src="${image}" alt="${label}" loading="lazy">
-          <span>${label}</span><small>افتح ملف العمل ←</small>
+          <span>${label}</span><small>افتح مساحة التخصص ←</small>
         </button>`).join('')}
     </div>
-    <div class="pb-note">الحاسبات والبيانات المحلية تعمل دون اتصال. تسجيل الدخول إلى Firebase يتيح مزامنة بياناتك عند توفر الإنترنت.</div>`;
+    <div class="pb-note">تُحفظ الحسابات والمشاريع محلياً، ويمكن مزامنتها عبر Firebase عند تسجيل الدخول وتوفر الإنترنت.</div>
+    <footer class="pb-app-footer">PRO BUILD 3D © 2026</footer>`;
 }
 
 function updateCalculatorFields(type) {
