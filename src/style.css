@@ -839,3 +839,6 @@ body { background: radial-gradient(ellipse at 82% 0%, #2b2110 0, transparent 36%
 .pb-ai-form{display:grid;gap:14px;padding:18px 0}
 .pb-ai-form textarea{width:100%;min-height:110px;resize:vertical;background:#0b0b0b;color:#f5f1e7;border:1px solid #554526;border-radius:13px;padding:13px}
 .pb-ai-reply{min-height:90px;padding:16px;border:1px solid var(--border);border-radius:13px;background:#0b0b0b;color:#f5f1e7;white-space:pre-wrap;line-height:1.8}
+
+/* Persisted 2D/3D design controls */
+.pb-design-save-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end;margin:18px 0}.pb-design-save-row label{min-width:0}.pb-saved-designs{margin-top:20px}.pb-saved-designs h3{color:var(--gold-light);font-size:16px}@media(max-width:600px){.pb-design-save-row{grid-template-columns:1fr}.pb-design-save-row .pb-button{width:100%}}
