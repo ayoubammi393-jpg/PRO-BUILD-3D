@@ -811,3 +811,22 @@ body{background:radial-gradient(ellipse at 50% -10%,#352713 0%,#111 40%,#080808 
  .pb-service-tile span{font-size:11px!important}
  .pb-section-title{font-size:17px!important}
 }
+
+/* Approved dashboard layout */
+:root { --bg: #090909; --panel: #141414; --panel2: #1b1b1b; }
+body { background: radial-gradient(ellipse at 82% 0%, #2b2110 0, transparent 36%), #090909; }
+.pb-language-shortcut { border:1px solid var(--gold); border-radius:14px; padding:9px 13px; background:#17130b; color:var(--gold-light); font-weight:700; }
+.pb-hero-reference { min-height:150px; align-items:center; padding:26px; border:1px solid #d6ad5555; border-radius:18px; background:radial-gradient(ellipse at 85% 15%,#352813 0,transparent 50%),linear-gradient(145deg,#171717,#0b0b0b); }
+.pb-hero-reference h1 { color:#f4dfae; margin:8px 0; font-size:clamp(22px,4vw,32px); }
+.pb-hero-mark { color:var(--gold); font-weight:900; font-size:clamp(22px,4vw,36px); letter-spacing:2px; text-shadow:0 0 24px #d6ad5533; }
+.pb-hero-mark strong { color:#fff; }
+.pb-dashboard-six { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.pb-dashboard-six .pb-card { min-height:128px; border:1px solid #d6ad5560; border-radius:14px; background:linear-gradient(145deg,#1d1a14,#111); }
+.pb-dashboard-six .pb-card-icon { color:var(--gold-light); }
+.pb-dashboard-six .pb-card small { color:#b7ad98; }
+.pb-workspace-shortcut { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:18px; margin:14px 0 24px; border:1px solid #d6ad5555; border-radius:16px; background:#141414; }
+.pb-workspace-shortcut strong,.pb-workspace-shortcut small { display:block; }
+.pb-workspace-shortcut small { color:var(--muted); margin-top:5px; }
+.pb-app-footer { padding:22px 0 80px; text-align:center; color:var(--gold); font-size:12px; letter-spacing:1px; }
+@media(min-width:760px){.pb-dashboard-six{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(max-width:540px){.pb-header{padding:0 12px;gap:8px}.pb-language-shortcut{font-size:11px;padding:7px 8px}.pb-hero-reference{flex-direction:column;align-items:flex-start}.pb-workspace-shortcut{align-items:flex-start;flex-direction:column}.pb-workspace-shortcut .pb-button{width:100%;}}
