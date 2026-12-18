@@ -150,7 +150,7 @@ function render(){
 }
 function mountScene(selector,L,W,H,finish,type,angle=90){
  const host=$(selector);if(!host)return;
- const sceneTypes={ba13:'ceiling',concrete:'footing',masonry:'masonry',plaster:'plaster',painting:'paint',tiling:'floor',roof:'beam',insulation:'insulation',plumbing:'plumbing',electric:'electrical',hvac:'hvac',carpentry:'openings',aluminium:'openings',steel:'rebar',excavation:'excavation',decoration:'facade',room:'room'};
+ const sceneTypes={ba13:'ceiling',concrete:'footing',masonry:'masonry',plaster:'plaster',painting:'paint',tiling:'floor',roof:'roof',insulation:'insulation',plumbing:'plumbing',electric:'electrical',hvac:'hvac',carpentry:'openings',aluminium:'openings',steel:'rebar',excavation:'excavation',decoration:'facade',room:'room'};
  initConstructionScene(host,{width:L,length:W,height:H,finish,type:sceneTypes[type]||'room',angle});
 }
 function refreshDesign(){
