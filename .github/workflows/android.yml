@@ -43,6 +43,9 @@ jobs:
       - name: Build web application
         run: npm run build
 
+      - name: Record source revision
+        run: echo "Building $GITHUB_SHA"
+
       - name: Generate Android project
         run: npx cap add android
 
