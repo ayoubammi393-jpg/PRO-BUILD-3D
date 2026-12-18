@@ -28,7 +28,7 @@ const blank = () => ({
   ],
   settings:{language:'ar',currency:'DZD'}
 });
-let data = loadLocal(), user = null, cloudReady = false, page = 'home', currentTrade = null, calc = null, authMode='login', sceneTimer=null, aiMessages=[];
+let data = loadLocal(), user = null, cloudReady = false, authReady = false, page = 'home', currentTrade = null, calc = null, authMode='login', sceneTimer=null, aiMessages=[];
 function loadLocal(){
   try { const v=JSON.parse(localStorage.getItem(STORE)||'{}'); const d={...blank(),...v}; for(const k of ['projects','clients','workers','materials','documents','designs']) if(!Array.isArray(d[k])) d[k]=blank()[k]; d.settings={...blank().settings,...(v.settings||{})}; return d; } catch { return blank(); }
 }
@@ -150,7 +150,8 @@ onAuthStateChanged(auth,async u=>{
    }
    localStorage.setItem(STORE+'_owner',u.uid);
    await syncCloudNow(true);
- }else{cloudReady=false;render();}
+   authReady=true;render();
+ }else{cloudReady=false;authReady=true;render();}
 });
 window.addEventListener('online',()=>{if(user)syncCloudNow(true);});
 window.addEventListener('offline',()=>toast('انقطع الإنترنت؛ يستمر الحفظ على الهاتف'));
@@ -271,6 +272,7 @@ function assistantPage(){
 function accountPage(){return title('الحساب والمزامنة','سجّل الدخول لحفظ مشاريعك وتصاميمك في السحابة واسترجاعها على هاتف آخر.')+`<section class="panel auth-panel"><div class="brand-mark big">PB<span>3D</span></div><h2>${user?'حسابك متصل':'الدخول إلى PRO BUILD 3D'}</h2>${user?`<p>${esc(user.email)}</p><p class="success-text">المزامنة ${cloudReady?'مفعّلة':'غير جاهزة حالياً'}</p><button class="outline-btn" id="sync-now">مزامنة الآن</button><button class="outline-btn" data-action="logout">تسجيل الخروج</button>`:`<div class="auth-tabs"><button class="${authMode==='login'?'selected':''}" data-authmode="login">تسجيل الدخول</button><button class="${authMode==='signup'?'selected':''}" data-authmode="signup">إنشاء حساب</button></div><form id="auth-form"><label>البريد الإلكتروني<input name="email" type="email" required autocomplete="email"></label><label>كلمة المرور<input name="password" type="password" minlength="6" required autocomplete="current-password"></label><button class="gold-btn full">${authMode==='login'?'دخول آمن':'إنشاء الحساب'}</button>${authMode==='login'?'<button type="button" class="text-btn" id="reset-password">نسيت كلمة المرور؟ أرسل رابط الاستعادة</button>':''}</form><small class="hint">يتطلب اتصالاً بالإنترنت. الحاسبات والتصاميم المحلية متاحة دون تسجيل الدخول.</small>`}</section>`;}
 function render(){
  const root=$('#app'); if(!root)return;
+ if(!authReady){root.innerHTML='<div class="boot-screen"><div class="brand-mark big">PB<span>3D</span></div><b>PRO BUILD 3D</b><small>جاري تجهيز بياناتك بأمان…</small></div>';return;}
  const lang=langs[data.settings.language]||langs.ar;document.documentElement.lang=data.settings.language;document.documentElement.dir=lang.dir;
  let body='';
  if(page==='home')body=home();else if(page==='trades')body=tradesPage();else if(page==='trade')body=tradePage();else if(page==='design')body=designPage();else if(['projects','clients','workers'].includes(page))body=listPage(page);else if(page==='materials')body=materialsPage();else if(page==='documents')body=docsPage();else if(page==='assistant')body=assistantPage();else body=accountPage();
